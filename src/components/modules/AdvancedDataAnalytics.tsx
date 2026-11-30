@@ -26,6 +26,7 @@ import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
 import { AuditLogger } from '../../services/auditLogger';
 import { CrossModuleAnalyticsService } from '../../services/crossModuleAnalyticsService';
 import { CrossModuleQualityObservatory } from '../analytics/CrossModuleQualityObservatory';
+import { D3StatisticalCorrelationPanel } from '../analytics/D3StatisticalCorrelationPanel';
 import { ActiveModuleId } from '../layout/Sidebar';
 
 interface AdvancedDataAnalyticsProps {
@@ -114,7 +115,11 @@ export const AdvancedDataAnalytics: React.FC<AdvancedDataAnalyticsProps> = ({
   activeSubModule,
   onNavigateToModule
 }) => {
-  const [activeView, setActiveView] = useState<'OBSERVATOIRE' | 'POLICY_BRIEFS'>('OBSERVATOIRE');
+  const [activeView, setActiveView] = useState<'OBSERVATOIRE' | 'STATISTIQUES_D3' | 'POLICY_BRIEFS'>(() => {
+    if (activeSubModule === 'ana_statistiques_d3') return 'STATISTIQUES_D3';
+    if (activeSubModule === 'ana_briefs' || activeSubModule === 'ana_gemini') return 'POLICY_BRIEFS';
+    return 'OBSERVATOIRE';
+  });
   const [briefs, setBriefs] = useState<PolicyBrief[]>(PRECOMPUTED_POLICY_BRIEFS);
   const [selectedBrief, setSelectedBrief] = useState<PolicyBrief>(PRECOMPUTED_POLICY_BRIEFS[0]);
 
@@ -128,6 +133,8 @@ export const AdvancedDataAnalytics: React.FC<AdvancedDataAnalyticsProps> = ({
     if (!activeSubModule) return;
     if (activeSubModule === 'ana_observatoire' || activeSubModule === 'ana_comparatif') {
       setActiveView('OBSERVATOIRE');
+    } else if (activeSubModule === 'ana_statistiques_d3') {
+      setActiveView('STATISTIQUES_D3');
     } else if (activeSubModule === 'ana_briefs' || activeSubModule === 'ana_gemini') {
       setActiveView('POLICY_BRIEFS');
     }
@@ -324,6 +331,19 @@ Rédige une Note Stratégique synthétique sur : "${themeStrategique}". Zone : $
 
           <button
             type="button"
+            onClick={() => setActiveView('STATISTIQUES_D3')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+              activeView === 'STATISTIQUES_D3'
+                ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <Activity className="w-4 h-4" />
+            <span>Corrélations &amp; Projections D3</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveView('POLICY_BRIEFS')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
               activeView === 'POLICY_BRIEFS'
@@ -332,16 +352,31 @@ Rédige une Note Stratégique synthétique sur : "${themeStrategique}". Zone : $
             }`}
           >
             <Sparkles className="w-4 h-4" />
-            <span>Policy Briefs & Synthèses IA ({briefs.length})</span>
+            <span>Policy Briefs &amp; Synthèses IA ({briefs.length})</span>
           </button>
         </div>
       </div>
 
       {/* VUE PRINCIPALE 1 : OBSERVATOIRE TRANSVERSAL QUALITÉ, FIABILITÉ & PLANIFICATION */}
       {activeView === 'OBSERVATOIRE' && (
-        <CrossModuleQualityObservatory
+        <div className="space-y-6">
+          <CrossModuleQualityObservatory
+            currentUser={currentUser}
+            onNavigateToModule={onNavigateToModule}
+          />
+          <D3StatisticalCorrelationPanel
+            currentUser={currentUser}
+            compact
+            contextTag="Observatoire Inter-Modules · Modélisation D3"
+          />
+        </div>
+      )}
+
+      {/* VUE 1B : CORRELATIONS D3 & PLANIFICATION STRATEGIQUE */}
+      {activeView === 'STATISTIQUES_D3' && (
+        <D3StatisticalCorrelationPanel
           currentUser={currentUser}
-          onNavigateToModule={onNavigateToModule}
+          contextTag="Analyses Transversales · Statistique D3"
         />
       )}
 

@@ -28,13 +28,16 @@ import {
   MapPin,
   ChevronRight,
   ExternalLink,
-  Table as TableIcon
+  Table as TableIcon,
+  Award,
+  FileDown
 } from 'lucide-react';
 import { SIGEAUser } from '../../../types/sigea';
 import { useSahelianTheme } from '../../../context/ThemeContext';
 import { AnnuaireStatistiqueService } from '../../../services/annuaireStatistiqueService';
 import { AnnuaireWordGeneratorService, ContributionSectionMen } from '../../../services/annuaireWordGeneratorService';
 import { DocumentExportService } from '../../../services/documentExport';
+import { MinisterialPdfExportService } from '../../../utils/ministerialPdfExport';
 import { AuditLogger } from '../../../services/auditLogger';
 
 interface AnnuaireMenReportSuiteProps {
@@ -226,6 +229,70 @@ export const AnnuaireMenReportSuite: React.FC<AnnuaireMenReportSuiteProps> = ({
     }
   };
 
+  // Exportation PDF officiel avec en-tête du Ministère réutilisant MinisterialPdfExportService
+  const handleDownloadOfficialPdf = () => {
+    try {
+      MinisterialPdfExportService.exportReportToPdf({
+        title: "Annuaire Statistique National de l'Éducation de Base et de l'Alphabétisation (2025-2026)",
+        subtitle: "Consolidation Officielle DEP / DS · Données DREN, Financement Éducation & Recensement Inspections",
+        category: 'ANNUAIRE_STATISTIQUE_MEN',
+        referenceCode: 'MEN/DEP/ANNUAIRE/2025-2026',
+        legalBase: 'Loi N° 98-12 & Décret N° 2021-349/PRN/MEN',
+        authorName: `${currentUser.prenom} ${currentUser.nom}`,
+        authorRole: currentUser.role,
+        authorStructure: 'Direction des Études et de la Programmation (DEP) & DS',
+        metrics: [
+          { label: 'TBS Primaire National', value: `${synthesePrimaire.tbsNationalPct}%`, sublabel: `Filles ${synthesePrimaire.elevesFillesPct}%` },
+          { label: 'TBA CI National', value: `${synthesePrimaire.tbaNationalPct}%`, sublabel: `CFEPD ${synthesePrimaire.reussiteCfepdPct}%` },
+          { label: 'DRENs Consolidées', value: regionsPrimaire.length, sublabel: 'Couverture 100% territoire' },
+          { label: 'Inspections (ICEP)', value: inspections.length, sublabel: 'Recensement terrain' }
+        ],
+        sections: [
+          {
+            title: '1. Indicateurs Régionaux du Cycle Primaire (Base 1) par DREN',
+            columns: [
+              { header: 'DREN', key: 'region', width: 1.5 },
+              { header: 'TBA CI %', key: 'tba', width: 1.0, align: 'right' },
+              { header: 'TBS Global %', key: 'tbs', width: 1.1, align: 'right' },
+              { header: 'TBS Filles %', key: 'tbsF', width: 1.1, align: 'right' },
+              { header: 'Parité F/G', key: 'parite', width: 1.0, align: 'right' },
+              { header: 'CFEPD %', key: 'cfepd', width: 1.0, align: 'right' }
+            ],
+            data: regionsPrimaire.map(r => ({
+              region: r.region,
+              tba: `${r.tbaCi.total}%`,
+              tbs: `${r.tbs.total}%`,
+              tbsF: `${r.tbs.filles}%`,
+              parite: r.tbs.indicePariteFG,
+              cfepd: `${r.cfepdReussitePct.total}%`
+            }))
+          },
+          {
+            title: '2. Contributions Analytiques des Directions Techniques',
+            paragraphs: Object.values(contributions).map(
+              c => `${c.titre} (${c.directionContributrice}) : ${c.commentaireOfficiel}`
+            )
+          }
+        ],
+        recommendations: Object.values(contributions).flatMap(c => c.recommandations).slice(0, 5),
+        notes: [
+          'Document généré avec en-tête officiel de la République du Niger et sceau ministériel via MinisterialPdfExportService.',
+          `Causes diagnostiquées de retard historique résolues : ${diagnostic.causesPrincipales.length} axes · Gain de délai ${diagnostic.solutionSigeaMen.gainsTempsPct}%.`
+        ],
+        includeSeal: true,
+        includeSignature: true,
+        signataireTitre: 'Le Secrétaire Général du Ministère',
+        signataireAutorite: `${currentUser.prenom} ${currentUser.nom}`,
+        filename: 'SIGEA_MEN_Annuaire_Statistique_Officiel_2025_2026'
+      });
+
+      setSuccessToast('PDF officiel du Ministère généré et téléchargé avec en-tête républicain !');
+      setTimeout(() => setSuccessToast(null), 4500);
+    } catch (err) {
+      console.error('Erreur export PDF officiel Annuaire :', err);
+    }
+  };
+
   // Téléchargement du classeur Excel complet
   const handleDownloadExcel = () => {
     try {
@@ -345,8 +412,17 @@ export const AnnuaireMenReportSuite: React.FC<AnnuaireMenReportSuiteProps> = ({
             </button>
 
             <button
+              onClick={handleDownloadOfficialPdf}
+              className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="Exporter l'Annuaire Officiel au format PDF avec en-tête du Ministère"
+            >
+              <Award className="w-4 h-4 text-amber-100" />
+              <span>Exporter PDF Officiel MEN</span>
+            </button>
+
+            <button
               onClick={handleDownloadExcel}
-              className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+              className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title="Télécharger l'ensemble des données statistiques au format Excel"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-200" />

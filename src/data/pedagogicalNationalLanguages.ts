@@ -432,6 +432,16 @@ export const MODULE_TOOLS_CATALOG: Record<string, ModuleProfessionalToolsSpec> =
       { id: 'grille_resilience_commune', label: 'Grille de Résilience Scolaire par Commune', actionType: 'SIMULATOR', description: 'Calcul instantané du taux réfugiés, ratio personnel/élèves en crise et couverture radio/Kolibri.', badge: 'KPI ESU' }
     ],
     regulatoryReferences: ['Déclaration sur la Sécurité dans les Écoles (Niger)', 'Plan National de Contingence ESU']
+  },
+  GESTION_RESILIENCE_SCOLAIRE: {
+    moduleId: 'GESTION_RESILIENCE_SCOLAIRE',
+    category: 'Résilience Scolaire & Continuité Pédagogique',
+    pedagogicalFocus: 'Centralisation des élèves PDI et réfugiés, workflow de suivi pédagogique adapté aux crises, transferts Action Sociale / Santé et indicateurs communaux.',
+    quickTools: [
+      { id: 'workflow_pedago_crise', label: 'Workflow Pédagogique Adapté Crise (5 Étapes)', actionType: 'COMPLIANCE', description: 'Positionnement sans acte, placement SSA-P / ETAPE / Kolibri, tutorat et dérogation DEXCO.', badge: '5 Étapes' },
+      { id: 'fiche_transfert_social_sante', label: 'Fiche Transfert Action Sociale (MASPFPE) & Santé (MSP)', actionType: 'DOCUMENT', description: 'Émission de bordereaux de transfert certifiés pour prise en charge sociale ou sanitaire urgente.', badge: 'MASPFPE/MSP' }
+    ],
+    regulatoryReferences: ['Directive ESU Sans Exclusion Documentaire', 'Protocole Interministériel Protection Enfant & Santé']
   }
 };
 

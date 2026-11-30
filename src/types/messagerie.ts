@@ -25,6 +25,13 @@ export interface MessageAttachment {
   estScelle: boolean;
 }
 
+export interface MessageActionLink {
+  label: string;
+  moduleId: string;
+  subModuleId?: string;
+  entityId?: string;
+}
+
 export interface InternalMessage {
   id: string;
   referenceOfficielle: string;
@@ -55,4 +62,8 @@ export interface InternalMessage {
     signatureHash: string;
   }[];
   statutTransmission: 'TRANSMIS' | 'RECU' | 'EN_TRAITEMENT' | 'CLOTURE';
+  actionLink?: MessageActionLink;
+  deadlineIso?: string;
+  isAutomatedReportNotice?: boolean;
 }
+

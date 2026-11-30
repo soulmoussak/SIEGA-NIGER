@@ -30,6 +30,8 @@ import {
 } from '../../utils/reportPdfExportUtil';
 import { ActeRegalienPdfService } from '../../services/acteRegalienPdfService';
 import { AnnuaireMenReportSuite } from './rapports/AnnuaireMenReportSuite';
+import { AutomatedPeriodicReportingPanel } from './rapports/AutomatedPeriodicReportingPanel';
+import { AutomatedReportsService } from '../../services/automatedReportsService';
 import { AudioDocReader } from '../common/AudioDocReader';
 import { CrossModuleAnalyticsService } from '../../services/crossModuleAnalyticsService';
 import { CrossModuleQualityObservatory } from '../analytics/CrossModuleQualityObservatory';
@@ -42,15 +44,23 @@ interface ModuleRapportsProps {
 }
 
 export const ModuleRapports: React.FC<ModuleRapportsProps> = ({ currentUser, activeSubModule, onNavigateToModule }) => {
-  const [activeMainSection, setActiveMainSection] = useState<'ANNUAIRE_MEN_SUITE' | 'CATALOGUE_50_FORMATS' | 'OBSERVATOIRE_QUALITE'>('ANNUAIRE_MEN_SUITE');
+  const [activeMainSection, setActiveMainSection] = useState<'RAPPORTS_AUTO_COLLAB' | 'ANNUAIRE_MEN_SUITE' | 'CATALOGUE_50_FORMATS' | 'OBSERVATOIRE_QUALITE'>(() =>
+    AutomatedReportsService.hasPendingReportId() || activeSubModule === 'rap_campagnes_auto'
+      ? 'RAPPORTS_AUTO_COLLAB'
+      : 'ANNUAIRE_MEN_SUITE'
+  );
   const [reportType, setReportType] = useState<string>('ANNUEL');
   const [selectedReport, setSelectedReport] = useState<string>('REP-ANN-01');
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportSuccessMsg, setExportSuccessMsg] = useState<string | null>(null);
   const { theme } = useSahelianTheme();
 
-  // Handle activeSubModule from Sidebar
+  // Handle activeSubModule from Sidebar & deep-links from Messagerie
   React.useEffect(() => {
+    if (AutomatedReportsService.hasPendingReportId() || activeSubModule === 'rap_campagnes_auto') {
+      setActiveMainSection('RAPPORTS_AUTO_COLLAB');
+      return;
+    }
     if (!activeSubModule) return;
     if (activeSubModule === 'rap_observatoire_qualite') {
       setActiveMainSection('OBSERVATOIRE_QUALITE');
@@ -399,8 +409,23 @@ export const ModuleRapports: React.FC<ModuleRapportsProps> = ({ currentUser, act
         </div>
       )}
 
-      {/* Sélecteur de Mode Principal : Annuaire Word Officiel, Observatoire Qualité Inter-Modules & Catalogue 50+ Formats */}
+      {/* Sélecteur de Mode Principal : Rapports Périodiques Auto Word/Comité, Annuaire Word Officiel, Observatoire Qualité & Catalogue 50+ Formats */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-1.5 gap-y-1 rounded-t-xl shadow-xs ">
+        <button
+          onClick={() => setActiveMainSection('RAPPORTS_AUTO_COLLAB')}
+          className={`px-4 py-3 text-xs font-black flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+            activeMainSection === 'RAPPORTS_AUTO_COLLAB'
+              ? 'border-emerald-700 text-emerald-900 dark:text-emerald-200 bg-emerald-50/70 dark:bg-emerald-950/40 rounded-t-lg shadow-2xs'
+              : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
+          }`}
+        >
+          <PenTool className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+          <span>Rapports Périodiques & Annuels Auto (Word · Messagerie · Comité)</span>
+          <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-mono font-bold">
+            Auto · Word · PDF
+          </span>
+        </button>
+
         <button
           onClick={() => setActiveMainSection('ANNUAIRE_MEN_SUITE')}
           className={`px-4 py-3 text-xs font-black flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
@@ -446,6 +471,14 @@ export const ModuleRapports: React.FC<ModuleRapportsProps> = ({ currentUser, act
           </span>
         </button>
       </div>
+
+      {/* VUE 0 : RÉDACTION AUTOMATIQUE MULTI-PÉRIODICITÉS, RÉVISION WORD & COMITÉ NATIONAL */}
+      {activeMainSection === 'RAPPORTS_AUTO_COLLAB' && (
+        <AutomatedPeriodicReportingPanel
+          currentUser={currentUser}
+          onNavigateToModule={onNavigateToModule}
+        />
+      )}
 
       {/* VUE 1 : RAPPORT ANNUEL OFFICIEL DU MINISTÈRE & MOTEUR WORD COLLABORATIF */}
       {activeMainSection === 'ANNUAIRE_MEN_SUITE' && (
@@ -636,6 +669,39 @@ export const ModuleRapports: React.FC<ModuleRapportsProps> = ({ currentUser, act
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedReport(r.id);
+                          ReportPdfExportUtil.downloadMinisterialReportPdf({
+                            reportTitle: r.titre,
+                            reportCategory: r.cat,
+                            reportId: r.id,
+                            reportDescription: r.desc,
+                            authorName: customSignataire,
+                            authorRole: currentUser.role,
+                            documentType: 'RAPPORT_MINISTERIEL_COMPLET',
+                            sealColor: selectedSealColor,
+                            includeSeal: true,
+                            includeWatermark: true,
+                            includeQrCode: true,
+                            statsCards: Object.entries(r.stats || {}).map(([k, v]) => ({
+                              label: k.toUpperCase(),
+                              value: String(v),
+                              sublabel: 'SIGEA-MEN Officiel'
+                            })),
+                            filename: `MEN_OFFICIEL_${r.id}_${new Date().toISOString().slice(0, 10)}.pdf`
+                          });
+                          setExportSuccessMsg(`PDF officiel du Ministère téléchargé pour « ${r.titre} ».`);
+                          setTimeout(() => setExportSuccessMsg(null), 4000);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                        title="Exporter ce rapport en PDF avec en-tête officiel du Ministère"
+                      >
+                        <FileDown className="w-3 h-3" />
+                        <span>PDF MEN</span>
+                      </button>
                       <AudioDocReader
                         variant="compact"
                         title={r.titre}

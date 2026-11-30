@@ -1567,6 +1567,17 @@ const ALL_SIGEA_MODULE_META: Record<string, ModuleMetaDescriptor> = {
     entitePrincipale: 'ConflictZoneAlert / SchoolSecurityIncidentReport',
     regleCles: { id: 'RG-M86-01', condition: 'Incident sécuritaire de gravité P0 déclaré dans un établissement scolaire', resultat: 'Escalade immédiate Cabinet/DPPS/FDS et déclenchement repli ETA', exception: 'Aucune', message: 'Tout incident critique requiert la mise en sécurité immédiate des élèves et du personnel.' }
   },
+  GESTION_RESILIENCE_SCOLAIRE: {
+    code: 'MOD-87-RESILIENCE',
+    nom: 'Gestion de la Résilience Scolaire (PDI, Réfugiés, Suivi Crise & Transferts)',
+    domaine: 'Résilience & ESU',
+    proprietaire: 'Cellule ESU / DEP / Inspections Pédagogiques MEN',
+    criticite: 'VITALE',
+    dependances: ['MOD-83-REFUGPDI', 'MOD-84-REFINTER', 'MOD-86-VEILLE'],
+    vuesCles: ['Centralisation Élèves PDI & Réfugiés', 'Workflow Suivi Pédagogique Crise (5 Étapes)', 'Fiches Transfert Action Sociale & Santé', 'Indicateurs Continuité par Commune'],
+    entitePrincipale: 'SuiviPedagogiqueCriseRecord / CommuneResilienceKpi',
+    regleCles: { id: 'RG-M87-01', condition: 'Élève PDI signalé avec risque décrochage critique ou besoin médical/social urgent', resultat: 'Ouverture immédiate fiche de transfert MASPFPE/MSP et plan de rattrapage accéléré', exception: 'Aucune', message: 'Tout apprenant en contexte de crise doit disposer d\'une modalité active de continuité pédagogique.' }
+  },
   ADMIN_PLATEFORME: {
     code: 'MOD-81-ADMIN',
     nom: 'Administration Technique Plateforme & Super-Administration DSI',

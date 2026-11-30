@@ -168,6 +168,7 @@ export type ActiveModuleId =
   | 'REFERENCEMENT_INTERMINISTERIEL'
   | 'URGENCES_HUMANITAIRES'
   | 'VEILLE_INTELLIGENCE_SCOLAIRE'
+  | 'GESTION_RESILIENCE_SCOLAIRE'
   | 'ADMIN_PLATEFORME';
 
 import type { ContextualToolboxTab } from '../toolbox/ContextualModuleToolboxModal';
@@ -292,6 +293,7 @@ export const getNavSections = (
             { id: 'dash_map', label: 'Carte de Présence Scolaire' },
             { id: 'dash_alerts', label: 'Vigilance & Alertes Nationales' },
             { id: 'dash_resilience', label: 'Résilience Scolaire par Commune', badge: 'ESU' },
+            { id: 'dash_statistiques_d3', label: 'Corrélations & Projections D3', badge: 'D3.js' },
             { id: 'dash_indicateurs_etendus', label: 'Indicateurs Étendus (5 Niveaux)', badge: '5 Niv.' },
             { id: 'dash_operations_se', label: 'Anticipation Tâches & Suivi-Éval', badge: 'S&E' },
             { id: 'dash_calendrier_personnel', label: 'Calendrier Personnel (Tâches & Réunions)', badge: 'Agenda' }
@@ -1241,6 +1243,19 @@ export const getNavSections = (
           ]
         },
         {
+          id: 'GESTION_RESILIENCE_SCOLAIRE',
+          label: 'Gestion de la Résilience Scolaire',
+          icon: <ShieldCheck className="w-4 h-4 text-emerald-700 font-bold" />,
+          subLabel: 'PDI/Réfugiés, suivi crise, Social/Santé & communes',
+          badge: 'Résilience',
+          subMenus: [
+            { id: 'res_eleves_pdi', label: 'Centralisation Élèves PDI & Réfugiés' },
+            { id: 'res_suivi_pedago', label: 'Workflow Pédagogique de Crise', badge: '5 Étapes' },
+            { id: 'res_fiches_social_sante', label: 'Fiches Transfert Action Sociale & Santé', badge: 'MASPFPE/MSP' },
+            { id: 'res_continuite_communes', label: 'Continuité Pédagogique par Commune', badge: 'KPIs' }
+          ]
+        },
+        {
           id: 'SCOLARISATION_REFUGIES_PDI',
           label: 'Scolarisation Réfugiés & Déplacés (PDI)',
           icon: <GraduationCap className="w-4 h-4 text-amber-600 font-bold" />,
@@ -1334,6 +1349,7 @@ export const getNavSections = (
           subLabel: 'Annuaire Officiel Word, Observatoire IQSE & +50 formats',
           badge: 'Word .docx',
           subMenus: [
+            { id: 'rap_campagnes_auto', label: 'Rapports Périodiques & Annuels Auto (Word/PDF)', badge: 'Auto' },
             { id: 'rap_observatoire_qualite', label: 'Observatoire Qualité, Fiabilité & Rapports Croisés', badge: 'Live' },
             { id: 'rap_audit_men', label: 'Audit Ligne à Ligne Rapport Annuel MEN', badge: 'Audit' },
             { id: 'rap_annuaire_word', label: 'Moteur MS Word (.docx Éditable & Collaboratif)', badge: 'Word' },
@@ -1368,6 +1384,7 @@ export const getNavSections = (
           allowedNiveaux: [0, 1, 2, 3, 4, 5, 6, 8, 9, 22, 23],
           subMenus: [
             { id: 'ana_observatoire', label: 'Observatoire Qualité, Fiabilité & Planification', badge: 'IQSE' },
+            { id: 'ana_statistiques_d3', label: 'Corrélations D3 & Planification Stratégique', badge: 'D3.js' },
             { id: 'ana_briefs', label: 'Notes de Cadrage Stratégique' },
             { id: 'ana_gemini', label: 'Générateur de Synthèses IA' },
             { id: 'ana_comparatif', label: 'Analyse Multi-Sectorielle' }

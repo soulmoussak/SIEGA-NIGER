@@ -293,8 +293,21 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
       ],
       suivants: [
         { moduleId: 'DASHBOARD', label: 'KPIs Résilience Communale', roleActors: 'Cabinet / DEP', relation: 'Consolidation par commune' },
-        { moduleId: 'SCOLARISATION_REFUGIES_PDI', label: 'Scolarisation Réfugiés & PDI', roleActors: 'Écoles Hôtes / ETAPE', relation: 'Intégration & NIM provisoire' },
+        { moduleId: 'GESTION_RESILIENCE_SCOLAIRE', label: 'Gestion Résilience Scolaire', roleActors: 'Cellule ESU / Écoles', relation: 'Suivi PDI & transferts' },
         { moduleId: 'PLAN_CONTINUITE', label: 'Plan de Continuité', roleActors: 'DREN / DSI', relation: 'Bascule ETA / Radio / Kolibri' }
+      ]
+    },
+    GESTION_RESILIENCE_SCOLAIRE: {
+      titreLigne: 'Chaîne Résilience Scolaire : Centralisation PDI/Réfugiés → Suivi Pédagogique → Transferts Action Sociale & Santé',
+      descriptionLogique: 'Fédère le suivi pédagogique adapté aux contextes de crise, l\'orientation vers l\'Action Sociale (MASPFPE) et la Santé (MSP), et la mesure de continuité pédagogique par commune.',
+      acteursImpliques: ['Chefs d\'Établissement & Centres ETAPE (N18)', 'Conseillers Pédagogiques & ICEP (N13)', 'MASPFPE & MSP (Partenaires)', 'Cellule ESU & DEP (N4-7)'],
+      precedents: [
+        { moduleId: 'VEILLE_INTELLIGENCE_SCOLAIRE', label: 'Veille & Intelligence Scolaire', roleActors: 'DPPS / Veille', relation: 'Alertes conflits & sites vulnérables' },
+        { moduleId: 'SCOLARISATION_REFUGIES_PDI', label: 'Scolarisation Réfugiés & PDI', roleActors: 'Écoles Hôtes', relation: 'Enrôlement NIM Provisoire' }
+      ],
+      suivants: [
+        { moduleId: 'REFERENCEMENT_INTERMINISTERIEL', label: 'Guichet Action Sociale & Santé', roleActors: 'MASPFPE / MSP', relation: 'Prise en charge sociale & sanitaire' },
+        { moduleId: 'DASHBOARD', label: 'Tableau de Bord & Corrélations D3', roleActors: 'Cabinet / DEP', relation: 'Indicateurs de continuité communale' }
       ]
     }
   };

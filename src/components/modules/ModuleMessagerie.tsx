@@ -26,28 +26,54 @@ import {
   FileSpreadsheet,
   X,
   Radio,
-  FileSignature
+  FileSignature,
+  ExternalLink
 } from 'lucide-react';
 import { SIGEAUser } from '../../types/sigea';
 import { InternalMessage, MessagePriority, MessageCategory } from '../../types/messagerie';
-import { INITIAL_INTERNAL_MESSAGES } from '../../data/messagerieData';
+import { MessagerieStorageService } from '../../services/messagerieStorageService';
+import { AutomatedReportsService } from '../../services/automatedReportsService';
 import { DocumentExportService } from '../../services/documentExport';
 import { AuditLogger } from '../../services/auditLogger';
 import { useSahelianTheme } from '../../context/ThemeContext';
+import { ActiveModuleId } from '../layout/Sidebar';
 
 interface ModuleMessagerieProps {
   currentUser: SIGEAUser;
   activeSubModule?: string;
+  onNavigateToModule?: (moduleId: ActiveModuleId, subModuleId?: string) => void;
 }
 
-export const ModuleMessagerie: React.FC<ModuleMessagerieProps> = ({ currentUser, activeSubModule }) => {
-  const [messages, setMessages] = useState<InternalMessage[]>(INITIAL_INTERNAL_MESSAGES);
-  const [selectedMessageId, setSelectedMessageId] = useState<string>(INITIAL_INTERNAL_MESSAGES[0].id);
+export const ModuleMessagerie: React.FC<ModuleMessagerieProps> = ({
+  currentUser,
+  activeSubModule,
+  onNavigateToModule
+}) => {
+  const [messages, setMessages] = useState<InternalMessage[]>(() =>
+    MessagerieStorageService.getMessages()
+  );
+  const [selectedMessageId, setSelectedMessageId] = useState<string>(() => {
+    const initial = MessagerieStorageService.getMessages();
+    return initial[0]?.id || '';
+  });
   const [activeFolder, setActiveFolder] = useState<'INBOX' | 'SENT' | 'URGENT' | 'CONFIDENTIAL'>('INBOX');
   const [searchQuery, setSearchQuery] = useState('');
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [successNotification, setSuccessNotification] = useState<string | null>(null);
   const { theme } = useSahelianTheme();
+
+  useEffect(() => {
+    const syncMessages = () => {
+      const latest = MessagerieStorageService.getMessages();
+      setMessages(latest);
+      if (latest[0] && latest.some((m) => m.isAutomatedReportNotice)) {
+        const newestAuto = latest.find((m) => m.isAutomatedReportNotice);
+        if (newestAuto) setSelectedMessageId(newestAuto.id);
+      }
+    };
+    window.addEventListener('sigea:messagerie_updated', syncMessages);
+    return () => window.removeEventListener('sigea:messagerie_updated', syncMessages);
+  }, []);
 
   // Sync with activeSubModule from Sidebar
   useEffect(() => {
@@ -104,17 +130,11 @@ export const ModuleMessagerie: React.FC<ModuleMessagerieProps> = ({ currentUser,
       signatureHash
     };
 
-    const updated = messages.map(m => {
-      if (m.id === selectedMessage.id) {
-        return {
-          ...m,
-          accusesReception: [...m.accusesReception, newReceipt],
-          statutTransmission: 'RECU' as const
-        };
-      }
-      return m;
-    });
-
+    const updated = MessagerieStorageService.signReceipt(
+      selectedMessage.id,
+      newReceipt.destinataireRole,
+      signatureHash
+    );
     setMessages(updated);
 
     // Audit WORM
@@ -181,7 +201,8 @@ export const ModuleMessagerie: React.FC<ModuleMessagerieProps> = ({ currentUser,
       statutTransmission: 'TRANSMIS'
     };
 
-    setMessages([newMsg, ...messages]);
+    const updatedMessages = MessagerieStorageService.addMessage(newMsg);
+    setMessages(updatedMessages);
     setSelectedMessageId(newMsg.id);
     setIsComposeOpen(false);
 
@@ -565,6 +586,41 @@ export const ModuleMessagerie: React.FC<ModuleMessagerieProps> = ({ currentUser,
                   {selectedMessage.corps}
                 </div>
               </div>
+
+              {/* Lien direct vers le rapport automatisé pour avis, révision Word & validation */}
+              {selectedMessage.actionLink && (
+                <div className="p-4 rounded-xl border border-emerald-300 bg-emerald-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+                      <FileText className="w-4 h-4 text-emerald-700" />
+                      <span>Lien Direct vers le Rapport Automatisé</span>
+                    </div>
+                    {selectedMessage.deadlineIso && (
+                      <div className="text-[11px] font-mono font-bold text-amber-800 tabular-nums">
+                        Délai attribué de transmission & validation : {selectedMessage.deadlineIso}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const link = selectedMessage.actionLink;
+                      if (!link) return;
+                      MessagerieStorageService.markAsRead(selectedMessage.id);
+                      if (link.entityId) {
+                        AutomatedReportsService.setPendingReportId(link.entityId);
+                      }
+                      if (onNavigateToModule) {
+                        onNavigateToModule(link.moduleId as ActiveModuleId, link.subModuleId);
+                      }
+                    }}
+                    className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>{selectedMessage.actionLink.label}</span>
+                  </button>
+                </div>
+              )}
 
               {/* Pièces jointes scellées numériquement */}
               {selectedMessage.piecesJointes.length > 0 && (

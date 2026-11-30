@@ -38,6 +38,7 @@ import {
   DecisionUrgenteSG
 } from '../../../services/pilotageTransversalService';
 import { GlobalPerformanceIndexCard } from '../../dashboard/GlobalPerformanceIndexCard';
+import { D3StatisticalCorrelationPanel } from '../../analytics/D3StatisticalCorrelationPanel';
 
 interface TableauBordPilotageTransversalSGProps {
   currentUser: SIGEAUser;
@@ -258,6 +259,15 @@ export const TableauBordPilotageTransversalSG: React.FC<TableauBordPilotageTrans
             </div>
           ))}
         </div>
+
+        <D3StatisticalCorrelationPanel
+          currentUser={currentUser}
+          title="Corrélation Budgétaire, Ratio RH & Résultats Pédagogiques (D3.js)"
+          subtitle="Analyse transversale D3 des 8 DRENs appuyant les arbitrages budgétaires et déploiements RH du Secrétaire Général."
+          initialScope="DREN"
+          compact
+          contextTag="Pilotage Transversal SG · D3"
+        />
       </div>
       )}
 

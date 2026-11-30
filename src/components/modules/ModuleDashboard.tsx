@@ -88,6 +88,8 @@ import { RealTimeCrisisAlertsWidget } from '../dashboard/RealTimeCrisisAlertsWid
 import { ProactiveHrVacancyAlertsWidget } from '../dashboard/ProactiveHrVacancyAlertsWidget';
 import { CommuneResilienceKpiSection } from '../dashboard/CommuneResilienceKpiSection';
 import { VeilleIntelligenceService } from '../../services/veilleIntelligenceService';
+import { D3StatisticalCorrelationPanel } from '../analytics/D3StatisticalCorrelationPanel';
+import { D3MonthlyEnrollmentEvolutionChart } from '../dashboard/D3MonthlyEnrollmentEvolutionChart';
 
 interface ModuleDashboardProps {
   currentUser: SIGEAUser;
@@ -99,7 +101,7 @@ interface ModuleDashboardProps {
 
 // Types des données analytiques
 type EducationCycle = 'GLOBAL' | 'PRIMAIRE' | 'COLLEGE' | 'LYCEE';
-type ChartSection = 'ALL' | 'ENROLLMENT' | 'RATIO' | 'INFRASTRUCTURE' | 'REGIONAL_DETAIL' | 'INSPECTIONS_TRENDS' | 'RESILIENCE';
+type ChartSection = 'ALL' | 'ENROLLMENT' | 'RATIO' | 'INFRASTRUCTURE' | 'REGIONAL_DETAIL' | 'INSPECTIONS_TRENDS' | 'RESILIENCE' | 'STATISTIQUES_D3';
 type SummaryGridCategory = 'ALL' | 'SCHOOLS' | 'STUDENTS' | 'INSPECTIONS' | 'RESILIENCE';
 type GridDensity = 'cols-4' | 'cols-3' | 'cols-2';
 
@@ -176,6 +178,11 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       setSummaryCategory('RESILIENCE');
       setTimeout(() => {
         document.getElementById('section-resilience-communes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    } else if (activeSubModule === 'dash_statistiques_d3') {
+      setActiveTab('STATISTIQUES_D3');
+      setTimeout(() => {
+        document.getElementById('section-statistiques-d3')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     }
   }, [activeSubModule]);
@@ -2046,6 +2053,18 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
             <ShieldCheck className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             Résilience Communale
           </button>
+
+          <button
+            onClick={() => setActiveTab('STATISTIQUES_D3')}
+            className={`px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+              activeTab === 'STATISTIQUES_D3'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+            Corrélations &amp; Projections D3
+          </button>
         </div>
 
         {/* Sélecteurs de Cycle et Boutons d'export Excel / PDF */}
@@ -2284,6 +2303,8 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               </div>
             </div>
           </div>
+
+          <D3MonthlyEnrollmentEvolutionChart />
         </div>
       )}
 
@@ -2964,6 +2985,17 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       {/* SECTION 4.6 : BIBLIOTHÈQUE KPIs DE RÉSILIENCE SCOLAIRE PAR COMMUNE */}
       {(activeTab === 'ALL' || activeTab === 'RESILIENCE') && (
         <CommuneResilienceKpiSection onNavigateToModule={onNavigateToModule} />
+      )}
+
+      {/* SECTION 4.7 : COUCHE STATISTIQUE AVANCÉE D3 (BUDGET ↔ RATIO RH ↔ RÉSULTATS) */}
+      {(activeTab === 'ALL' || activeTab === 'STATISTIQUES_D3') && (
+        <div id="section-statistiques-d3">
+          <D3StatisticalCorrelationPanel
+            currentUser={currentUser}
+            compact={activeTab === 'ALL'}
+            contextTag="Tableau de Bord Exécutif · Statistique D3"
+          />
+        </div>
       )}
 
       {/* 5. TABLEAU RÉCAPITULATIF TERRITORIAL COMPLET DES 8 DRENs */}

@@ -43,6 +43,7 @@ import { AuditLogger } from '../../services/auditLogger';
 import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
 import { MoteurPredictionRecrutementView } from '../prospective/MoteurPredictionRecrutementView';
 import { CrossModuleAnalyticsService } from '../../services/crossModuleAnalyticsService';
+import { D3StatisticalCorrelationPanel } from '../analytics/D3StatisticalCorrelationPanel';
 
 interface ModuleProspectiveStrategiqueProps {
   currentUser: SIGEAUser;
@@ -895,6 +896,16 @@ export const ModuleProspectiveStrategique: React.FC<ModuleProspectiveStrategique
           </div>
         </div>
       )}
+
+      {/* COUCHE STATISTIQUE D3 CORRELATIONS & PLANIFICATION */}
+      <D3StatisticalCorrelationPanel
+        currentUser={currentUser}
+        title="Modélisation Statistique D3 : Élasticités Budget ↔ Ratio STR ↔ Résultats"
+        subtitle="Analyse économétrique consolidée appuyant les arbitrages budgétaires et cibles de recrutement pluriannuel."
+        initialScope="ALL"
+        compact
+        contextTag="Prospective & Planification Stratégique · D3"
+      />
 
       {/* REGISTRE DES SCÉNARIOS & INDICATEURS ENREGISTRÉS */}
       <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs space-y-3">

@@ -27,6 +27,7 @@ import {
   Compass
 } from 'lucide-react';
 import { SIGEAUser } from '../../../types/sigea';
+import { D3StatisticalCorrelationPanel } from '../../analytics/D3StatisticalCorrelationPanel';
 
 export interface RemonteeActiviteTerritoriale {
   id: string;
@@ -527,6 +528,15 @@ export const ModulePilotageTerritorial: React.FC<ModulePilotageTerritorialProps>
               </table>
             </div>
           </div>
+
+          <D3StatisticalCorrelationPanel
+            currentUser={currentUser}
+            title="Corrélations DREN (D3.js) : Ressources Budgétaires ↔ Ratio Personnel/Élèves ↔ Résultats"
+            subtitle="Benchmark économétrique des 8 DRENs et simulation des réallocations territoriales 2026-2029."
+            initialScope="DREN"
+            compact
+            contextTag="Pilotage Territorial DREN · D3"
+          />
         </div>
       )}
 

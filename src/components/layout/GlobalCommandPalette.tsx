@@ -265,6 +265,24 @@ const COMMAND_LIST: CommandItem[] = [
     keywords: ['veille', 'intelligence', 'conflit', 'pdi', 'incident', 'sécurité', 'carte', 'vulnérable', 'dpps']
   },
   {
+    id: 'cmd-gestion-resilience-scolaire',
+    moduleId: 'GESTION_RESILIENCE_SCOLAIRE',
+    subModuleId: 'res_suivi_pedago',
+    title: 'Gestion de la Résilience Scolaire (PDI, Réfugiés, Workflow & Transferts)',
+    category: 'PILOTAGE',
+    description: 'Centralisation PDI/réfugiés, suivi pédagogique de crise, fiches transfert Action Sociale / Santé et continuité communale',
+    keywords: ['résilience', 'pdi', 'réfugié', 'workflow', 'transfert', 'action sociale', 'santé', 'continuité', 'commune']
+  },
+  {
+    id: 'cmd-statistiques-correlations-d3',
+    moduleId: 'DASHBOARD',
+    subModuleId: 'dash_statistiques_d3',
+    title: 'Analyse Statistique D3 : Corrélations Budget ↔ Ratio Personnel ↔ Résultats',
+    category: 'PILOTAGE',
+    description: 'Régression MCO, matrices de Pearson et projections stratégiques 2026-2029 pour décideurs MEN',
+    keywords: ['statistique', 'corrélation', 'd3', 'régression', 'budget', 'ratio', 'résultats', 'projection', 'planification']
+  },
+  {
     id: 'cmd-observatoire-qualite',
     moduleId: 'RAPPORTS',
     subModuleId: 'rap_observatoire_qualite',
