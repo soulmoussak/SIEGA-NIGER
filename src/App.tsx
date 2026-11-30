@@ -88,6 +88,7 @@ import { ModuleGouvernanceTerritorialeVillages } from './components/modules/terr
 import { ModuleScolarisationRefugiesPdi } from './components/modules/esu/ModuleScolarisationRefugiesPdi';
 import { ModuleReferencementInterministeriel } from './components/modules/interministeriel/ModuleReferencementInterministeriel';
 import { ModuleUrgencesHumanitaires } from './components/modules/esu/ModuleUrgencesHumanitaires';
+import { ModuleVeilleIntelligenceScolaire } from './components/modules/ModuleVeilleIntelligenceScolaire';
 import { DelegationManagementModal } from './components/delegation/DelegationManagementModal';
 import { ActorInterconnectionModal } from './components/interconnection/ActorInterconnectionModal';
 import { GuidedJoyrideTour } from './components/tour/GuidedJoyrideTour';
@@ -992,6 +993,16 @@ function AppContent() {
               currentUser={currentUser}
               activeSubModule={activeSubModule}
               onNavigateToModule={handleSelectModule}
+            />
+          )}
+
+          {activeModule === 'VEILLE_INTELLIGENCE_SCOLAIRE' && (
+            <ModuleVeilleIntelligenceScolaire
+              currentUser={currentUser}
+              activeSubModule={activeSubModule}
+              onNavigateToModule={handleSelectModule}
+              onOpenDelegationModal={() => setIsDelegationModalOpen(true)}
+              onOpenInterconnectionModal={() => setIsInterconnectionModalOpen(true)}
             />
           )}
 

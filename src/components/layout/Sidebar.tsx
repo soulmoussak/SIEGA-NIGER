@@ -167,6 +167,7 @@ export type ActiveModuleId =
   | 'SCOLARISATION_REFUGIES_PDI'
   | 'REFERENCEMENT_INTERMINISTERIEL'
   | 'URGENCES_HUMANITAIRES'
+  | 'VEILLE_INTELLIGENCE_SCOLAIRE'
   | 'ADMIN_PLATEFORME';
 
 import type { ContextualToolboxTab } from '../toolbox/ContextualModuleToolboxModal';
@@ -290,6 +291,7 @@ export const getNavSections = (
             { id: 'dash_kpi', label: 'Synthèse Républicaine des Ratios' },
             { id: 'dash_map', label: 'Carte de Présence Scolaire' },
             { id: 'dash_alerts', label: 'Vigilance & Alertes Nationales' },
+            { id: 'dash_resilience', label: 'Résilience Scolaire par Commune', badge: 'ESU' },
             { id: 'dash_indicateurs_etendus', label: 'Indicateurs Étendus (5 Niveaux)', badge: '5 Niv.' },
             { id: 'dash_operations_se', label: 'Anticipation Tâches & Suivi-Éval', badge: 'S&E' },
             { id: 'dash_calendrier_personnel', label: 'Calendrier Personnel (Tâches & Réunions)', badge: 'Agenda' }
@@ -920,6 +922,7 @@ export const getNavSections = (
           subLabel: 'Stocks, distribution & dotations',
           subMenus: [
             { id: 'log_stocks', label: 'Stocks & Entrepôts Régionaux' },
+            { id: 'log_flux_d3', label: 'Cartographie Flux & Goulots (D3.js)', badge: 'D3' },
             { id: 'log_manuels', label: 'Dotations en Manuels CP-CM2' },
             { id: 'log_bancs', label: 'Réquisitions Tables-Bancs' },
             { id: 'log_bordereaux', label: 'Bordereaux de Livraison Officiels' }
@@ -1206,6 +1209,21 @@ export const getNavSections = (
             { id: 'cri_deplaces', label: 'Passerelle Réfugiés, PDI & Référencement' },
             { id: 'cri_plans', label: 'Plans de Contingence & Continuité' },
             { id: 'cri_fiche30', label: 'Fiche Déclaration Crise ESU (30 Champs)', badge: '30 Ch.' }
+          ]
+        },
+        {
+          id: 'VEILLE_INTELLIGENCE_SCOLAIRE',
+          label: 'Veille & Intelligence Scolaire',
+          icon: <Radio className="w-4 h-4 text-rose-600 font-bold" />,
+          subLabel: 'Alertes conflits, PDI, incidents & carte vulnérabilité',
+          badge: 'Veille',
+          isSensitive: true,
+          allowedNiveaux: [0, 1, 2, 3, 4, 7, 8, 9, 10, 12, 13, 16, 22, 23],
+          subMenus: [
+            { id: 'veille_carte', label: 'Cartographie Établissements Vulnérables', badge: 'SIG D3' },
+            { id: 'veille_conflits', label: 'Alertes Zones de Conflits' },
+            { id: 'veille_pdi', label: 'Suivi Déplacés Internes (PDI)' },
+            { id: 'veille_incidents', label: 'Rapports d\'Incidents Sécuritaires', badge: 'DPPS' }
           ]
         },
         {

@@ -282,6 +282,20 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
         { moduleId: 'SCOLARISATION_REFUGIES_PDI', label: 'Réfugiés & PDI', roleActors: 'Centres ETAPE', relation: 'Accueil élèves déplacés' },
         { moduleId: 'REFERENCEMENT_INTERMINISTERIEL', label: 'Action Sociale & Santé', roleActors: 'MASPFPE / MSP', relation: 'Fiches transfert structurées' }
       ]
+    },
+    VEILLE_INTELLIGENCE_SCOLAIRE: {
+      titreLigne: 'Chaîne de Veille Sécuritaire, Suivi PDI & Protection des Établissements Vulnérables',
+      descriptionLogique: 'Centralise les alertes des zones de conflits, les effectifs déplacés internes (PDI), les incidents DPPS et la cartographie des écoles vulnérables en lien direct avec le Tableau de Bord Exécutif.',
+      acteursImpliques: ['Directeurs & Comités CGDES (N18)', 'ICEP / DDEP / DREN (N9-13)', 'DPPS / Cellule ESU (N4-7)', 'Cabinet & FDS (N0-2)'],
+      precedents: [
+        { moduleId: 'CRISES_URGENCE', label: 'Crises Multi-Aléas ESU', roleActors: 'Cellule Veille', relation: 'Signalement chocs sécuritaires' },
+        { moduleId: 'POLICE_PROTECTION_SCOLAIRE', label: 'Police & Protection (DPPS)', roleActors: 'DPPS / FDS', relation: 'Escortes & enquêtes terrain' }
+      ],
+      suivants: [
+        { moduleId: 'DASHBOARD', label: 'KPIs Résilience Communale', roleActors: 'Cabinet / DEP', relation: 'Consolidation par commune' },
+        { moduleId: 'SCOLARISATION_REFUGIES_PDI', label: 'Scolarisation Réfugiés & PDI', roleActors: 'Écoles Hôtes / ETAPE', relation: 'Intégration & NIM provisoire' },
+        { moduleId: 'PLAN_CONTINUITE', label: 'Plan de Continuité', roleActors: 'DREN / DSI', relation: 'Bascule ETA / Radio / Kolibri' }
+      ]
     }
   };
 

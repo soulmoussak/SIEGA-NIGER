@@ -1556,6 +1556,17 @@ const ALL_SIGEA_MODULE_META: Record<string, ModuleMetaDescriptor> = {
     entitePrincipale: 'HumanitarianSchoolStatusRecord',
     regleCles: { id: 'RG-M85-01', condition: 'École signalée en conflit actif ou sinistre majeur sans fiche infrastructure ou dotation kits', resultat: 'Alerte prioritaire DREN/Cellule ESU et ouverture rapide fiche dégâts/kits', exception: 'Aucune', message: 'Tout établissement sinistré doit faire l\'objet d\'un constat infrastructure et d\'une évaluation kits sous 48h.' }
   },
+  VEILLE_INTELLIGENCE_SCOLAIRE: {
+    code: 'MOD-86-VEILLE',
+    nom: 'Veille & Intelligence Scolaire (Conflits, PDI, Incidents & Cartographie)',
+    domaine: 'Résilience & ESU',
+    proprietaire: 'Cellule Veille & DPPS / ESU MEN',
+    criticite: 'VITALE',
+    dependances: ['MOD-56-CRISES', 'MOD-83-REFUGPDI', 'MOD-85-URGHUM'],
+    vuesCles: ['Cartographie Interactive Établissements Vulnérables', 'Alertes Zones de Conflits', 'Données Déplacés Internes (PDI)', 'Rapports d\'Incidents Sécuritaires'],
+    entitePrincipale: 'ConflictZoneAlert / SchoolSecurityIncidentReport',
+    regleCles: { id: 'RG-M86-01', condition: 'Incident sécuritaire de gravité P0 déclaré dans un établissement scolaire', resultat: 'Escalade immédiate Cabinet/DPPS/FDS et déclenchement repli ETA', exception: 'Aucune', message: 'Tout incident critique requiert la mise en sécurité immédiate des élèves et du personnel.' }
+  },
   ADMIN_PLATEFORME: {
     code: 'MOD-81-ADMIN',
     nom: 'Administration Technique Plateforme & Super-Administration DSI',

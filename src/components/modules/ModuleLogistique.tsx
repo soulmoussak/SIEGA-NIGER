@@ -58,6 +58,7 @@ import { AuditLogger } from '../../services/auditLogger';
 import { useSahelianTheme } from '../../context/ThemeContext';
 import { DocumentExportService } from '../../services/documentExport';
 import { ValidationService } from '../../services/validationService';
+import { D3LogistiqueFluxCartographie } from './logistique/D3LogistiqueFluxCartographie';
 
 interface ModuleLogistiqueProps {
   currentUser: SIGEAUser;
@@ -446,15 +447,29 @@ const INITIAL_DEMANDES: DemandeMateriel[] = [
 
 export const ModuleLogistique: React.FC<ModuleLogistiqueProps> = ({ currentUser, activeSubModule }) => {
   const { currentTheme } = useSahelianTheme();
-  const [activeTab, setActiveTab] = useState<'STOCKS' | 'DISTRIBUTIONS' | 'DEMANDES' | 'INDICATEURS'>('STOCKS');
+  const [activeTab, setActiveTab] = useState<'STOCKS' | 'DISTRIBUTIONS' | 'DEMANDES' | 'INDICATEURS' | 'FLUX_D3'>(() => {
+    if (activeSubModule === 'log_flux_d3') return 'FLUX_D3';
+    if (activeSubModule === 'log_expeditions' || activeSubModule === 'log_bordereaux') return 'DISTRIBUTIONS';
+    if (activeSubModule === 'log_requisitions' || activeSubModule === 'log_bancs') return 'DEMANDES';
+    if (activeSubModule === 'log_reappro' || activeSubModule === 'log_inventaires') return 'INDICATEURS';
+    return 'STOCKS';
+  });
 
   // Sync activeSubModule from Sidebar
   useEffect(() => {
     if (!activeSubModule) return;
-    if (activeSubModule === 'log_stocks') setActiveTab('STOCKS');
-    else if (activeSubModule === 'log_expeditions') setActiveTab('DISTRIBUTIONS');
-    else if (activeSubModule === 'log_requisitions') setActiveTab('DEMANDES');
-    else if (activeSubModule === 'log_reappro' || activeSubModule === 'log_inventaires') setActiveTab('INDICATEURS');
+    if (activeSubModule === 'log_flux_d3') setActiveTab('FLUX_D3');
+    else if (activeSubModule === 'log_stocks') setActiveTab('STOCKS');
+    else if (activeSubModule === 'log_manuels') {
+      setActiveTab('STOCKS');
+      setSelectedCategorie('MANUELS_LIVRETS');
+    } else if (activeSubModule === 'log_expeditions' || activeSubModule === 'log_bordereaux') {
+      setActiveTab('DISTRIBUTIONS');
+    } else if (activeSubModule === 'log_requisitions' || activeSubModule === 'log_bancs') {
+      setActiveTab('DEMANDES');
+    } else if (activeSubModule === 'log_reappro' || activeSubModule === 'log_inventaires') {
+      setActiveTab('INDICATEURS');
+    }
   }, [activeSubModule]);
   
   // États de données
@@ -1249,6 +1264,21 @@ export const ModuleLogistique: React.FC<ModuleLogistiqueProps> = ({ currentUser,
         >
           <BarChart3 className="w-3.5 h-3.5" />
           Tableau de Bord & Équité Régionale
+        </button>
+
+        <button
+          onClick={() => setActiveTab('FLUX_D3')}
+          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors whitespace-nowrap flex items-center gap-2 ${
+            activeTab === 'FLUX_D3' ? 'border-t border-x shadow-xs font-extrabold' : 'hover:opacity-80'
+          }`}
+          style={{
+            backgroundColor: activeTab === 'FLUX_D3' ? currentTheme.colors.bgSurface : 'transparent',
+            borderColor: currentTheme.colors.borderColorHex,
+            color: activeTab === 'FLUX_D3' ? currentTheme.colors.accentPrimary : currentTheme.colors.textSecondary
+          }}
+        >
+          <Network className="w-3.5 h-3.5" />
+          Cartographie Flux &amp; Goulots (D3.js)
         </button>
       </div>
 
@@ -2165,6 +2195,22 @@ export const ModuleLogistique: React.FC<ModuleLogistiqueProps> = ({ currentUser,
             </div>
           </div>
         </div>
+      )}
+
+      {/* CONTENU ONGLET 5 : CARTOGRAPHIE INTERACTIVE D3 DES FLUX & GOULOTS LOGISTIQUES */}
+      {activeTab === 'FLUX_D3' && (
+        <D3LogistiqueFluxCartographie
+          currentUser={currentUser}
+          stocks={stocks}
+          distributions={distributions}
+          demandes={demandes}
+          onNavigateTab={(tab) => setActiveTab(tab)}
+          onTriggerAutoReplenishment={(article) => handleAutoReplenishment(article)}
+          onOpenAdjustStock={(article) => {
+            setSelectedStockToAdjust(article);
+            setIsAdjustStockModalOpen(true);
+          }}
+        />
       )}
 
       {/* MODAL : NOUVELLE DEMANDE DE MATÉRIEL D'ÉTABLISSEMENT */}

@@ -86,6 +86,8 @@ import { PersonalCalendarWidget } from '../dashboard/PersonalCalendarWidget';
 import { ProactiveWorkflowAdviceWidget } from '../dashboard/ProactiveWorkflowAdviceWidget';
 import { RealTimeCrisisAlertsWidget } from '../dashboard/RealTimeCrisisAlertsWidget';
 import { ProactiveHrVacancyAlertsWidget } from '../dashboard/ProactiveHrVacancyAlertsWidget';
+import { CommuneResilienceKpiSection } from '../dashboard/CommuneResilienceKpiSection';
+import { VeilleIntelligenceService } from '../../services/veilleIntelligenceService';
 
 interface ModuleDashboardProps {
   currentUser: SIGEAUser;
@@ -97,8 +99,8 @@ interface ModuleDashboardProps {
 
 // Types des données analytiques
 type EducationCycle = 'GLOBAL' | 'PRIMAIRE' | 'COLLEGE' | 'LYCEE';
-type ChartSection = 'ALL' | 'ENROLLMENT' | 'RATIO' | 'INFRASTRUCTURE' | 'REGIONAL_DETAIL' | 'INSPECTIONS_TRENDS';
-type SummaryGridCategory = 'ALL' | 'SCHOOLS' | 'STUDENTS' | 'INSPECTIONS';
+type ChartSection = 'ALL' | 'ENROLLMENT' | 'RATIO' | 'INFRASTRUCTURE' | 'REGIONAL_DETAIL' | 'INSPECTIONS_TRENDS' | 'RESILIENCE';
+type SummaryGridCategory = 'ALL' | 'SCHOOLS' | 'STUDENTS' | 'INSPECTIONS' | 'RESILIENCE';
 type GridDensity = 'cols-4' | 'cols-3' | 'cols-2';
 
 interface RegionData {
@@ -169,6 +171,12 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       setTimeout(() => {
         document.getElementById('section-calendrier-personnel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
+    } else if (activeSubModule === 'dash_resilience') {
+      setActiveTab('RESILIENCE');
+      setSummaryCategory('RESILIENCE');
+      setTimeout(() => {
+        document.getElementById('section-resilience-communes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
     }
   }, [activeSubModule]);
   const [selectedRegionCode, setSelectedRegionCode] = useState<string>('MAR'); // Maradi sélectionné par défaut
@@ -212,7 +220,11 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
     'card-inspections-missions',
     'card-inspections-teachers',
     'card-inspections-inspectors',
-    'card-inspections-compliance'
+    'card-inspections-compliance',
+    'card-resilience-refugees',
+    'card-resilience-ratio',
+    'card-resilience-continuity',
+    'card-resilience-pdi-communes'
   ]);
 
   // États pour la personnalisation Drag-and-Drop, Favoris et Partage URL
@@ -294,7 +306,11 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       'card-inspections-missions',
       'card-inspections-teachers',
       'card-inspections-inspectors',
-      'card-inspections-compliance'
+      'card-inspections-compliance',
+      'card-resilience-refugees',
+      'card-resilience-ratio',
+      'card-resilience-continuity',
+      'card-resilience-pdi-communes'
     ]);
     setGridDensity('cols-4');
     setSummaryCategory('ALL');
@@ -704,11 +720,20 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
     return regionsData.reduce((acc, r) => acc + r.ratioElevesEnseignant.deficitEnseignants, 0);
   }, [regionsData]);
 
-  // --- GRILLE PERSONNALISABLE DE CARTES DE SYNTHÈSE (ÉCOLES, ÉLÈVES, INSPECTIONS PÉDAGOGIQUES) ---
+  // --- GRILLE PERSONNALISABLE DE CARTES DE SYNTHÈSE (ÉCOLES, ÉLÈVES, INSPECTIONS, RÉSILIENCE COMMUNALE) ---
   const activeInspectionsCount = 142 + (telemetryCounter % 5);
   const inspectedTeachersCount = 3840 + (telemetryCounter % 9);
   const activePointageCount = 4125000 + (telemetryCounter * 12);
   const presenceToday = (94.6 + ((telemetryCounter % 3) * 0.1)).toFixed(1);
+
+  const communeResilienceList = useMemo(
+    () => VeilleIntelligenceService.getCommuneResilienceKpis(),
+    []
+  );
+  const resilienceSummary = useMemo(
+    () => VeilleIntelligenceService.getNationalResilienceSummary(communeResilienceList),
+    [communeResilienceList]
+  );
 
   const summaryCards = useMemo(() => [
     // --- 1. ÉCOLES & ÉTABLISSEMENTS (SCHOOLS) ---
@@ -895,8 +920,70 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       colorBorder: 'hover:border-amber-400',
       colorBgIcon: 'bg-amber-50 text-amber-700',
       targetModule: 'INSPECTION'
+    },
+
+    // --- 4. RÉSILIENCE SCOLAIRE PAR COMMUNE (RESILIENCE) ---
+    {
+      id: 'card-resilience-refugees',
+      category: 'RESILIENCE' as const,
+      categoryLabel: 'Résilience Scolaire',
+      title: 'Scolarisation Enfants Réfugiés',
+      value: `${resilienceSummary.tauxScolarisationRefugiesPct}%`,
+      trend: `${resilienceSummary.enfantsRefugiesScolarises.toLocaleString('fr-FR')} / ${resilienceSummary.enfantsRefugiesScolarisables.toLocaleString('fr-FR')} scolarisés`,
+      trendType: 'positive' as const,
+      sublabel: `Suivi communal sur ${resilienceSummary.totalCommunesSuivies} communes d'accueil`,
+      badge: 'ESU · RÉFUGIÉS',
+      icon: GraduationCap,
+      colorBorder: 'hover:border-emerald-400',
+      colorBgIcon: 'bg-emerald-50 text-emerald-700',
+      targetModule: 'VEILLE_INTELLIGENCE_SCOLAIRE'
+    },
+    {
+      id: 'card-resilience-ratio',
+      category: 'RESILIENCE' as const,
+      categoryLabel: 'Résilience Scolaire',
+      title: 'Ratio Pers./Élèves (Zone Crise)',
+      value: `${resilienceSummary.ratioMoyenZoneCrise} : 1`,
+      trend: `${resilienceSummary.personnelActifCrise.toLocaleString('fr-FR')} personnels actifs`,
+      trendType: 'warning' as const,
+      sublabel: 'Norme UNESCO 40:1 · Renforts ETA inclus',
+      badge: 'ZONE DE CRISE',
+      icon: Users,
+      colorBorder: 'hover:border-rose-400',
+      colorBgIcon: 'bg-rose-50 text-rose-700',
+      targetModule: 'VEILLE_INTELLIGENCE_SCOLAIRE'
+    },
+    {
+      id: 'card-resilience-continuity',
+      category: 'RESILIENCE' as const,
+      categoryLabel: 'Résilience Scolaire',
+      title: 'Continuité Pédagogique (ESU)',
+      value: `${resilienceSummary.tauxMoyenContinuitePct}%`,
+      trend: 'ETA, Double Flux, Radio ORTN & Kolibri',
+      trendType: 'live' as const,
+      sublabel: 'Maintien des apprentissages malgré interruptions',
+      badge: 'CONTINUITÉ SCOLAIRE',
+      icon: Radio,
+      colorBorder: 'hover:border-blue-400',
+      colorBgIcon: 'bg-blue-50 text-blue-700',
+      targetModule: 'VEILLE_INTELLIGENCE_SCOLAIRE'
+    },
+    {
+      id: 'card-resilience-pdi-communes',
+      category: 'RESILIENCE' as const,
+      categoryLabel: 'Résilience Scolaire',
+      title: 'Veille Communale & Élèves PDI',
+      value: `${resilienceSummary.totalElevesPdi.toLocaleString('fr-FR')} PDI`,
+      trend: `${resilienceSummary.communesCritiques} communes critiques · ${resilienceSummary.ecolesRelocaliseesOuFermees} sites ETA/fermés`,
+      trendType: 'warning' as const,
+      sublabel: 'Couplé au module Veille & Intelligence Scolaire',
+      badge: 'VEILLE COMMUNALE',
+      icon: AlertTriangle,
+      colorBorder: 'hover:border-amber-400',
+      colorBgIcon: 'bg-amber-50 text-amber-700',
+      targetModule: 'VEILLE_INTELLIGENCE_SCOLAIRE'
     }
-  ], [telemetryCounter, totalInfrastructures, presenceToday, activeInspectionsCount, inspectedTeachersCount, activePointageCount]);
+  ], [telemetryCounter, totalInfrastructures, presenceToday, activeInspectionsCount, inspectedTeachersCount, activePointageCount, resilienceSummary]);
 
   // Données régionales des inspections pédagogiques pour les visualisations graphiques Recharts
   const regionalInspectionsData = useMemo(() => [
@@ -966,13 +1053,26 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
         'Ratio STR Moyen': `${h.ratioMoyen}:1`
       }));
 
+      const sheetResilience = communeResilienceList.map(c => ({
+        'Code Commune': c.codeCommune,
+        'Commune': c.commune,
+        'Région (DREN)': c.region,
+        'Vigilance': c.niveauZone,
+        'Scolarisation Réfugiés (%)': `${c.tauxScolarisationRefugiesPct}%`,
+        'Élèves PDI': c.elevesPdi,
+        'Ratio Pers./Élèves Crise': `${c.ratioPersonnelEleves}:1`,
+        'Continuité Pédagogique (%)': `${c.tauxContinuitePedagogiquePct}%`,
+        'Jours Interruption': c.joursInterruptionTrimestre
+      }));
+
       DocumentExportService.exportToExcel(
         `SIGEA_Tableau_Bord_National_Indicateurs_${new Date().toISOString().slice(0, 10)}.xlsx`,
         [
           { sheetName: 'Scolarisation Régionale', data: sheetScolarisation },
           { sheetName: 'Ratios Élèves-Enseignants', data: sheetRatios },
           { sheetName: 'Infrastructures & WASH', data: sheetInfrastructures },
-          { sheetName: 'Trajectoire 2022-2027', data: sheetTrajectoire }
+          { sheetName: 'Trajectoire 2022-2027', data: sheetTrajectoire },
+          { sheetName: 'Résilience Communes', data: sheetResilience }
         ]
       );
 
@@ -1094,6 +1194,26 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               eauStr: `${r.infrastructures.accesEauPct}%`,
               latrinesStr: `${r.infrastructures.latrinesSepareesPct}%`,
               solaireStr: `${r.infrastructures.energieSolairePct}%`
+            }))
+          },
+          {
+            title: "3. Indicateurs de Résilience Scolaire par Commune (Réfugiés, PDI, Continuité)",
+            description: "Suivi communal du taux de scolarisation des enfants réfugiés, du ratio personnel/élèves en zone de crise et de la continuité pédagogique.",
+            columns: [
+              { header: 'Commune', key: 'commune', width: 1.8 },
+              { header: 'DREN', key: 'region', width: 1.2 },
+              { header: 'Réfugiés (%)', key: 'refPct', width: 1.2 },
+              { header: 'Élèves PDI', key: 'pdi', width: 1.1 },
+              { header: 'Ratio Crise', key: 'ratio', width: 1.1 },
+              { header: 'Continuité', key: 'continuite', width: 1.2 }
+            ],
+            data: communeResilienceList.map(c => ({
+              commune: c.commune,
+              region: c.region,
+              refPct: `${c.tauxScolarisationRefugiesPct}%`,
+              pdi: c.elevesPdi.toLocaleString('fr-FR'),
+              ratio: `${c.ratioPersonnelEleves}:1`,
+              continuite: `${c.tauxContinuitePedagogiquePct}%`
             }))
           }
         ],
@@ -1577,6 +1697,17 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               <ClipboardCheck className="w-3.5 h-3.5" />
               Inspections Pédagogiques ({summaryCards.filter(c => c.category === 'INSPECTIONS' && visibleCardIds.includes(c.id)).length})
             </button>
+            <button
+              onClick={() => setSummaryCategory('RESILIENCE')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+                summaryCategory === 'RESILIENCE'
+                  ? 'bg-rose-700 text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Résilience Scolaire ({summaryCards.filter(c => c.category === 'RESILIENCE' && visibleCardIds.includes(c.id)).length})
+            </button>
           </div>
 
           {/* Outils de personnalisation et gouvernance (multi-lignes sans glissement horizontal) */}
@@ -1902,6 +2033,18 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
           >
             <ClipboardCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             Inspections &amp; Effectifs
+          </button>
+
+          <button
+            onClick={() => setActiveTab('RESILIENCE')}
+            className={`px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+              activeTab === 'RESILIENCE'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+            Résilience Communale
           </button>
         </div>
 
@@ -2818,6 +2961,11 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
         </div>
       )}
 
+      {/* SECTION 4.6 : BIBLIOTHÈQUE KPIs DE RÉSILIENCE SCOLAIRE PAR COMMUNE */}
+      {(activeTab === 'ALL' || activeTab === 'RESILIENCE') && (
+        <CommuneResilienceKpiSection onNavigateToModule={onNavigateToModule} />
+      )}
+
       {/* 5. TABLEAU RÉCAPITULATIF TERRITORIAL COMPLET DES 8 DRENs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div 
@@ -3100,7 +3248,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                     onClick={() => setVisibleCardIds(summaryCards.map(c => c.id))}
                     className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold cursor-pointer transition-colors"
                   >
-                    Toutes les cartes (12)
+                    Toutes les cartes ({summaryCards.length})
                   </button>
                   <button
                     type="button"
@@ -3122,6 +3270,13 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                     className="px-2.5 py-1.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold cursor-pointer transition-colors"
                   >
                     Focus Inspections (4)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCardIds(summaryCards.filter(c => c.category === 'RESILIENCE').map(c => c.id))}
+                    className="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold cursor-pointer transition-colors"
+                  >
+                    Focus Résilience (4)
                   </button>
                   <button
                     type="button"
@@ -3202,7 +3357,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               {/* Sélection individuelle des cartes */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-2">
-                  Activer / Désactiver les Cartes Individuellement ({visibleCardIds.length} / 12) :
+                  Activer / Désactiver les Cartes Individuellement ({visibleCardIds.length} / {summaryCards.length}) :
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {summaryCards.map(card => {

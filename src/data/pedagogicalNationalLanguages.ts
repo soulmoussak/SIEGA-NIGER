@@ -422,6 +422,16 @@ export const MODULE_TOOLS_CATALOG: Record<string, ModuleProfessionalToolsSpec> =
       { id: 'protocole_transfert_ss', label: 'Protocole Transfert Élève Vulnérable Social/Santé', actionType: 'COMPLIANCE', description: 'Critères d\'urgence 24h pour orientation CRENI/CRENAS et Protection Enfant.', badge: 'MASPFPE/MSP' }
     ],
     regulatoryReferences: ['Plan National de Contingence ESU', 'Standards INEE Éducation en Situations d\'Urgence']
+  },
+  VEILLE_INTELLIGENCE_SCOLAIRE: {
+    moduleId: 'VEILLE_INTELLIGENCE_SCOLAIRE',
+    category: 'Veille Sécuritaire & Intelligence Territoriale',
+    pedagogicalFocus: 'Suivi temps réel des zones de conflits, élèves PDI, incidents DPPS et continuité pédagogique des écoles vulnérables.',
+    quickTools: [
+      { id: 'protocole_ecoles_sures', label: 'Protocole Écoles Sûres & Confinement Terrain', actionType: 'COMPLIANCE', description: 'Procédure d\'alerte rapide directeur → ICEP → DPPS/FDS et évacuation préventive ETA.', badge: 'DPPS' },
+      { id: 'grille_resilience_commune', label: 'Grille de Résilience Scolaire par Commune', actionType: 'SIMULATOR', description: 'Calcul instantané du taux réfugiés, ratio personnel/élèves en crise et couverture radio/Kolibri.', badge: 'KPI ESU' }
+    ],
+    regulatoryReferences: ['Déclaration sur la Sécurité dans les Écoles (Niger)', 'Plan National de Contingence ESU']
   }
 };
 

@@ -256,6 +256,15 @@ const COMMAND_LIST: CommandItem[] = [
     keywords: ['humanitaire', 'conflit', 'sinistre', 'infrastructure', 'enseignant déplacé', 'kit urgence', 'temps réel']
   },
   {
+    id: 'cmd-veille-intelligence-scolaire',
+    moduleId: 'VEILLE_INTELLIGENCE_SCOLAIRE',
+    subModuleId: 'veille_carte',
+    title: 'Veille & Intelligence Scolaire (Conflits, PDI, Incidents & Carte)',
+    category: 'PILOTAGE',
+    description: 'Alertes zones de conflits, données déplacés internes (PDI), incidents sécuritaires et cartographie des établissements vulnérables',
+    keywords: ['veille', 'intelligence', 'conflit', 'pdi', 'incident', 'sécurité', 'carte', 'vulnérable', 'dpps']
+  },
+  {
     id: 'cmd-observatoire-qualite',
     moduleId: 'RAPPORTS',
     subModuleId: 'rap_observatoire_qualite',

@@ -56,6 +56,7 @@ const MODULE_FRIENDLY_NAMES: Record<string, string> = {
   OFFLINE_SYNC: 'Synchronisation Hors-Ligne',
   STRATEGIC_DECISION_SUPPORT: 'Support à la Décision Stratégique',
   FINANCIAL_TRANSPARENCY_PARTNER_OVERSIGHT: 'Transparence Financière & Partenaires',
+  VEILLE_INTELLIGENCE_SCOLAIRE: 'Veille & Intelligence Scolaire',
   ADMIN_PLATEFORME: 'Administration Plateforme'
 };
 
