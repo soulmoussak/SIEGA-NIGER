@@ -1,0 +1,6 @@
+{
+  "name": "SIGEA-MEN Niger",
+  "description": "Système Intégré de Gestion de l'Éducation et de l'Administration du Niger - Plateforme officielle V5.0 de gouvernance scolaire, administrative, RH et pédagogique du Ministère de l'Éducation Nationale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,641 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   SIGEA-MEN NIGER V5.0 - FEUILLE DE STYLE MAÎTRESSE HAUTE LISIBILITÉ & ACCESSIBILITÉ
+   Normes d'ergonomie visuelle sahélienne : Plein soleil, fort contraste WCAG AAA
+   ========================================================================== */
+
+html,
+body,
+#root {
+  max-width: 100vw;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Scrollbars sobres et ultra-compactes */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(51, 65, 85, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Protection anti-débordement des tableaux et conteneurs de commandes */
+table {
+  max-width: 100%;
+}
+
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.toolbar-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   ENVIRONNEMENT WINDOWMEN · STYLE MICROSOFT OFFICE 365 DYNAMIQUE & HAUTE DENSITÉ
+   ========================================================================== */
+.windowmen-ribbon {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+}
+
+html.dark .windowmen-ribbon {
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+  border-color: #334155;
+}
+
+.windowmen-ribbon-tab {
+  position: relative;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.windowmen-ribbon-tab.active {
+  color: var(--theme-accent-text, #0067B8) !important;
+  border-bottom: 2.5px solid var(--theme-accent-text, #0067B8) !important;
+  background-color: var(--theme-accent-light, rgba(0, 103, 184, 0.10)) !important;
+  font-weight: 800 !important;
+}
+
+html.dark .windowmen-ribbon-tab.active {
+  color: var(--theme-accent-text, #60A5FA) !important;
+  border-bottom: 2.5px solid var(--theme-accent-text, #60A5FA) !important;
+  background-color: rgba(51, 65, 85, 0.75) !important;
+  font-weight: 800 !important;
+}
+
+.windowmen-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem;
+  border-right: 1px solid #E2E8F0;
+  min-height: 100%;
+}
+
+html.dark .windowmen-group {
+  border-right-color: #334155;
+}
+
+.windowmen-group-label {
+  font-size: 0.5625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  text-align: center;
+  color: #475569;
+  margin-top: 0.25rem;
+}
+
+html.dark .windowmen-group-label {
+  color: #CBD5E1;
+}
+
+/* Densité compacte WindowMEN 365 */
+.compact-density .card-compact,
+.compact-density [class*="p-5"],
+.compact-density [class*="p-6"],
+.windowmen-compact {
+  padding: 0.875rem !important;
+}
+
+.compact-density table th,
+.compact-density table td {
+  padding-top: 0.375rem !important;
+  padding-bottom: 0.375rem !important;
+}
+
+/* ==========================================================================
+   1. MODE CLAIR HAUTE LISIBILITÉ (ANTIBROUILLARD & CONTRASTE WCAG AAA)
+   Garantit des surfaces claires et des textes sombres nets, jamais de noir sur noir
+   ========================================================================== */
+html:not(.dark) {
+  background-color: #f8fafc;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+html:not(.dark) body,
+html:not(.dark) #root {
+  color: #0f172a;
+}
+
+/* Typographies nettes en mode clair (rehausse les gris trop pâles sans casser les textes blancs des boutons colorés) */
+html:not(.dark) .text-slate-900,
+html:not(.dark) .text-slate-800 {
+  color: #0f172a;
+}
+
+html:not(.dark) .text-slate-700 {
+  color: #1e293b;
+}
+
+html:not(.dark) .text-slate-600 {
+  color: #334155;
+}
+
+html:not(.dark) .text-slate-500 {
+  color: #475569;
+}
+
+html:not(.dark) .text-slate-400 {
+  color: #475569;
+}
+
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  color: #0f172a;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Neutralisation des fonds noirs/charbon égarés dans les barres de navigation et cartes de contenu en mode clair */
+html:not(.dark) nav[class*="bg-slate-9"],
+html:not(.dark) nav[class*="bg-black"]:not([class*="bg-black/"]),
+html:not(.dark) aside[class*="bg-slate-9"],
+html:not(.dark) aside[class*="bg-black"]:not([class*="bg-black/"]),
+html:not(.dark) header[class*="bg-slate-9"],
+html:not(.dark) header[class*="bg-black"]:not([class*="bg-black/"]) {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+/* Filet de sécurité : si un conteneur carte dans <main> reste en bg-slate-900/* ou bg-slate-950 en mode clair,
+   il est automatiquement converti en carte claire lisible avec texte ardoise foncé */
+html:not(.dark) main .bg-slate-950,
+html:not(.dark) main [class*="bg-slate-950/"],
+html:not(.dark) main [class*="bg-slate-900/"]:not([class*="bg-slate-900/1"]):not([class*="bg-slate-900/2"]):not([class*="bg-slate-900/5"]) {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+html:not(.dark) main .bg-slate-950 .text-white,
+html:not(.dark) main [class*="bg-slate-950/"] .text-white,
+html:not(.dark) main [class*="bg-slate-900/"] .text-white {
+  color: #0F172A !important;
+}
+
+html:not(.dark) main .bg-slate-950 .text-slate-300,
+html:not(.dark) main .bg-slate-950 .text-slate-400,
+html:not(.dark) main [class*="bg-slate-950/"] .text-slate-300,
+html:not(.dark) main [class*="bg-slate-950/"] .text-slate-400,
+html:not(.dark) main [class*="bg-slate-900/"] .text-slate-300,
+html:not(.dark) main [class*="bg-slate-900/"] .text-slate-400 {
+  color: #475569 !important;
+}
+
+/* ==========================================================================
+   2. MODE SOMBRE PROFESSIONNEL (ARDOISE DOUCE SANS NOIR PUR NI TEXTE SOMBRE ILLISIBLE)
+   Fonds : #0F172A (Canvas), #1E293B (Cartes/Menus), #334155 (Surfaces interactives)
+   Texte : #F8FAFC (Principal), #E2E8F0 (Secondaire), #CBD5E1 (Discret)
+   ========================================================================== */
+html.dark,
+html.dark body,
+html.dark #root {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  color-scheme: dark;
+}
+
+/* Neutralisation des fonds blancs ou beiges/pastels directs en mode sombre */
+html.dark .bg-white,
+html.dark [class*="bg-[#F"],
+html.dark [class*="bg-[#f"],
+html.dark [class*="bg-[#E"],
+html.dark [class*="bg-[#e"] {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+/* Suppression de tout noir pur (#000000) sur panneaux/menus en mode sombre -> Ardoise lisible #1E293B */
+html.dark .bg-black:not([class*="bg-black/"]) {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+html.dark aside {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html.dark header {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html.dark main {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-slate-50,
+html.dark [class*="bg-slate-50/"] {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+html.dark .bg-slate-100,
+html.dark [class*="bg-slate-100/"],
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+/* Pastilles et cartes d'information colorées en mode sombre : contraste lumineux garanti */
+html.dark .bg-emerald-50,
+html.dark [class*="bg-emerald-50/"],
+html.dark .bg-emerald-100 {
+  background-color: rgba(6, 95, 70, 0.35) !important;
+  color: #a7f3d0 !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark [class*="bg-amber-50/"],
+html.dark .bg-amber-100 {
+  background-color: rgba(146, 64, 14, 0.35) !important;
+  color: #fde68a !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark [class*="bg-rose-50/"],
+html.dark .bg-rose-100,
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  background-color: rgba(159, 18, 57, 0.35) !important;
+  color: #fecdd3 !important;
+  border-color: rgba(244, 63, 94, 0.45) !important;
+}
+
+html.dark .bg-blue-50,
+html.dark [class*="bg-blue-50/"],
+html.dark .bg-blue-100 {
+  background-color: rgba(30, 64, 175, 0.35) !important;
+  color: #bfdbfe !important;
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+html.dark .bg-purple-50,
+html.dark [class*="bg-purple-50/"],
+html.dark .bg-purple-100,
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-100 {
+  background-color: rgba(79, 70, 229, 0.3) !important;
+  color: #e0e7ff !important;
+  border-color: rgba(129, 140, 248, 0.45) !important;
+}
+
+/* Typographie en mode sombre : zéro texte noir sur fond sombre */
+html.dark .text-slate-950,
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-emerald-950,
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+html.dark .text-rose-950,
+html.dark .text-rose-900,
+html.dark .text-rose-800,
+html.dark .text-rose-700 {
+  color: #fda4af !important;
+}
+
+html.dark .text-blue-950,
+html.dark .text-blue-900,
+html.dark .text-blue-800,
+html.dark .text-blue-700 {
+  color: #93c5fd !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.dark table thead {
+  background-color: #1e293b !important;
+}
+
+html.dark table thead th {
+  color: #f1f5f9 !important;
+}
+
+html.dark table tbody tr:hover {
+  background-color: rgba(51, 65, 85, 0.5) !important;
+}
+
+html.dark pre {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(203, 213, 225, 0.3);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(203, 213, 225, 0.5);
+}
+
+/* ==========================================================================
+   3. MODE HAUTE LISIBILITÉ FORCÉ (NOIR SUR BLANC PUR - WCAG AAA & PLEIN SOLEIL)
+   S'applique proprement même si .dark est présent, sans filtre flou.
+   ========================================================================== */
+html.high-contrast,
+html.high-contrast body,
+html.high-contrast #root,
+html.high-contrast header,
+html.high-contrast aside,
+html.high-contrast main,
+html.high-contrast div,
+html.high-contrast section,
+html.high-contrast article,
+html.high-contrast nav,
+html.high-contrast table,
+html.high-contrast thead,
+html.high-contrast tbody,
+html.high-contrast tr,
+html.high-contrast td,
+html.high-contrast th,
+html.high-contrast ul,
+html.high-contrast li,
+html.high-contrast .bg-white,
+html.high-contrast .bg-slate-50,
+html.high-contrast .bg-slate-100,
+html.high-contrast .bg-slate-200,
+html.high-contrast [class*="bg-"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+html.high-contrast,
+html.high-contrast * {
+  border-color: #000000 !important;
+  outline-color: #000000 !important;
+}
+
+html.high-contrast p,
+html.high-contrast span,
+html.high-contrast a,
+html.high-contrast td,
+html.high-contrast th,
+html.high-contrast label,
+html.high-contrast h1,
+html.high-contrast h2,
+html.high-contrast h3,
+html.high-contrast h4,
+html.high-contrast h5,
+html.high-contrast h6,
+html.high-contrast strong,
+html.high-contrast b,
+html.high-contrast em,
+html.high-contrast i,
+html.high-contrast small,
+html.high-contrast [class*="text-"] {
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+html.high-contrast button,
+html.high-contrast [role="button"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: 800 !important;
+  box-shadow: 2px 2px 0px #000000 !important;
+}
+
+html.high-contrast button:hover,
+html.high-contrast [role="button"]:hover {
+  background-color: #f1f5f9 !important;
+  color: #000000 !important;
+}
+
+html.high-contrast input,
+html.high-contrast select,
+html.high-contrast textarea {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: 700 !important;
+}
+
+html.high-contrast input::placeholder,
+html.high-contrast textarea::placeholder {
+  color: #333333 !important;
+  font-weight: 600 !important;
+}
+
+html.high-contrast svg {
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+
+/* ==========================================================================
+   4. MODE TYPOGRAPHIE ACCESSIBLE DYSLEXIE (OPENDYSLEXIC & INTERLIGNAGE AUGMENTÉ)
+   ========================================================================== */
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: local('OpenDyslexic'), local('OpenDyslexic-Regular'),
+       url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Regular.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: local('OpenDyslexic-Bold'),
+       url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Bold.woff') format('woff');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+html.font-accessible,
+html.font-accessible body,
+html.font-accessible #root,
+html.font-accessible * {
+  font-family: 'OpenDyslexic', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  letter-spacing: 0.05em !important;
+  word-spacing: 0.12em !important;
+  line-height: 1.85 !important;
+}
+
+html.font-accessible h1,
+html.font-accessible h2,
+html.font-accessible h3,
+html.font-accessible h4 {
+  line-height: 1.6 !important;
+  letter-spacing: 0.06em !important;
+  margin-bottom: 0.4rem !important;
+}
+
+/* ==========================================================================
+   5. ÉRADICATION DES BOUTONS & MENUS NOIRS OPAQUES (LISIBILITÉ GARANTIE)
+   Remplace tout fond noir/quasi-noir sur les boutons par la couleur d'accent du thème
+   ========================================================================== */
+button.bg-slate-900,
+button.bg-slate-950,
+button.bg-black,
+[role="button"].bg-slate-900,
+[role="button"].bg-slate-950,
+[role="button"].bg-black,
+a.bg-slate-900,
+a.bg-slate-950,
+a.bg-black,
+.btn-theme-primary {
+  background-color: var(--theme-accent-primary, #0067B8) !important;
+  color: #FFFFFF !important;
+  border-color: var(--theme-accent-primary, #0067B8) !important;
+  font-weight: 700 !important;
+}
+
+button.bg-slate-900:hover,
+button.bg-slate-950:hover,
+button.bg-black:hover,
+[role="button"].bg-slate-900:hover,
+[role="button"].bg-slate-950:hover,
+[role="button"].bg-black:hover,
+a.bg-slate-900:hover,
+a.bg-slate-950:hover,
+a.bg-black:hover,
+.btn-theme-primary:hover {
+  background-color: var(--theme-accent-hover, #005293) !important;
+  color: #FFFFFF !important;
+}
+
+button[class*="hover:bg-black"]:hover,
+button[class*="hover:bg-slate-950"]:hover,
+[role="button"][class*="hover:bg-black"]:hover,
+[role="button"][class*="hover:bg-slate-950"]:hover {
+  background-color: var(--theme-accent-hover, #005293) !important;
+  color: #FFFFFF !important;
+}
+
+/* Classes utilitaires de thème */
+.bg-theme-accent {
+  background-color: var(--theme-accent-primary, #0067B8) !important;
+  color: #FFFFFF !important;
+}
+
+.text-theme-accent {
+  color: var(--theme-accent-text, #0067B8) !important;
+}
+
+.border-theme-accent {
+  border-color: var(--theme-accent-primary, #0067B8) !important;
+}
+
+.bg-theme-accent-light {
+  background-color: var(--theme-accent-light, #EFF6FC) !important;
+}
+
+nav button,
+aside button,
+header button,
+.windowmen-ribbon button {
+  text-shadow: none !important;
+}
+
+
