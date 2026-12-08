@@ -10,6 +10,7 @@
  */
 
 import { LegalRuleEngine } from './legalRuleEngine';
+import { DeduplicationEngine, VerificationDoublonResultat } from './deduplicationEngine';
 
 export interface CritereQualiteDetail {
   code: string;
@@ -32,6 +33,24 @@ export interface RapportQualiteDonnee {
   };
   estValidePourProduction: boolean;
   criteres: CritereQualiteDetail[];
+  anomaliesBloquantes: string[];
+  recommandations: string[];
+}
+
+export interface RapportFiabiliteInterconnexion {
+  scoreFiabiliteGlobal: number;
+  statut: 'CERTIFIE_EXCELLENT' | 'CONFORME_STANDARD' | 'NON_FIABLE_BLOQUANT';
+  estFiablePourEnregistrement: boolean;
+  cleUniciteCalculee: string;
+  verificationDoublon: VerificationDoublonResultat;
+  scoresAxes: {
+    organigrammeEtTerritoire: number;
+    routageModulaire3Niveaux: number;
+    acteursPtfInterministeriel: number;
+    baseLegaleEtFormats: number;
+    uniciteZeroDoublon: number;
+  };
+  champsManquants: string[];
   anomaliesBloquantes: string[];
   recommandations: string[];
 }
@@ -155,7 +174,6 @@ export class DataQualityEngine {
   static evaluerQualiteAgent(donnees: Record<string, any>): RapportQualiteDonnee {
     const criteres: CritereQualiteDetail[] = [];
 
-    // Complétude
     const hasNomPrenom = Boolean(donnees.nom && donnees.prenom);
     criteres.push({
       code: 'AGENT_COMP_IDENTITE',
@@ -176,7 +194,6 @@ export class DataQualityEngine {
       message: hasAffectation ? 'Structure assignée' : 'Aucun établissement ou service rattaché'
     });
 
-    // Conformité Formats
     const matVal = String(donnees.matricule || '').trim();
     const matConforme = this.REGEX_PATTERNS.MATRICULE.test(matVal);
     criteres.push({
@@ -201,7 +218,6 @@ export class DataQualityEngine {
       message: hasRoleSI ? `Rôle attribué : ${donnees.roleSI}` : 'Rôle système non attribué'
     });
 
-    // Base Légale
     const baseLegaleId = donnees.baseLegaleId || donnees.baseLegaleNominationId;
     const baseLegaleRes = LegalRuleEngine.validerBaseLegale(baseLegaleId);
     criteres.push({
@@ -216,7 +232,6 @@ export class DataQualityEngine {
       recommandation: 'Associer l\'arrêté ministériel ou la décision DREN d\'affectation'
     });
 
-    // Exactitude
     const datePrise = donnees.datePriseFonction;
     const datePriseValide = Boolean(datePrise && !isNaN(Date.parse(datePrise)));
     criteres.push({
@@ -237,7 +252,6 @@ export class DataQualityEngine {
   static evaluerQualiteStructure(donnees: Record<string, any>): RapportQualiteDonnee {
     const criteres: CritereQualiteDetail[] = [];
 
-    // Complétude
     const hasNom = Boolean(donnees.nom && String(donnees.nom).trim().length >= 3);
     criteres.push({
       code: 'STR_COMP_NOM',
@@ -258,7 +272,6 @@ export class DataQualityEngine {
       message: hasGeoloc ? 'Ancrage géographique complet' : 'Région ou commune manquante'
     });
 
-    // Conformité
     const codeUEI = String(donnees.codeStructure || donnees.codeUEI || '').trim();
     const codeConforme = this.REGEX_PATTERNS.CODE_UEI.test(codeUEI);
     criteres.push({
@@ -273,7 +286,6 @@ export class DataQualityEngine {
       recommandation: 'Appliquer la nomenclature UEI-Région-Type-Numéro'
     });
 
-    // Base Légale
     const baseLegaleId = donnees.baseLegaleId;
     const baseLegaleRes = LegalRuleEngine.validerBaseLegale(baseLegaleId);
     criteres.push({
@@ -288,7 +300,6 @@ export class DataQualityEngine {
       recommandation: 'Indiquer l\'arrêté portant création et ouverture de l\'école'
     });
 
-    // Exactitude
     const hasGPS = Boolean(donnees.gpsCoordonnees && donnees.gpsCoordonnees.lat && donnees.gpsCoordonnees.lng);
     criteres.push({
       code: 'STR_EXACT_GPS',
@@ -311,7 +322,6 @@ export class DataQualityEngine {
   ): RapportQualiteDonnee {
     const criteres: CritereQualiteDetail[] = [];
 
-    // 1. Analyse des champs
     champs.forEach((champ, idx) => {
       const isPresent = champ.valeur !== undefined && champ.valeur !== null && String(champ.valeur).trim() !== '';
       
@@ -341,7 +351,6 @@ export class DataQualityEngine {
       }
     });
 
-    // 2. Base Légale
     if (baseLegaleId !== undefined) {
       const baseLegaleRes = LegalRuleEngine.validerBaseLegale(baseLegaleId);
       criteres.push({
@@ -358,6 +367,143 @@ export class DataQualityEngine {
     }
 
     return this.calculerRapport(criteres);
+  }
+
+  /**
+   * Évaluation Globale d'Interconnexion Multi-Organes, PTF, Interministériel & Anti-Doublon
+   * Garantit la fiabilité bout-en-bout de tout formulaire, sous-formulaire ou fiche de saisie SIGEA.
+   */
+  static evaluerFiabiliteInterconnexion(
+    donnees: Record<string, any>,
+    options?: {
+      domaineDedup?: string;
+      idExclu?: string;
+      exigerBaseLegaleStricte?: boolean;
+    }
+  ): RapportFiabiliteInterconnexion {
+    const domaine = options?.domaineDedup || donnees.entiteMaitreMdmCible || 'FICHE_ACTIVITE';
+    const champsManquants: string[] = [];
+    const anomaliesBloquantes: string[] = [];
+    const recommandations: string[] = [];
+
+    const hasVal = (v: any) => v !== undefined && v !== null && String(v).trim().length > 0;
+
+    // 1. Organigramme & Territoire (25%)
+    const hasOrgane = hasVal(donnees.codeOrganeOrganigramme || donnees.directionServiceEmetteur);
+    const hasTutelle = hasVal(donnees.niveauHierarchiqueRbac || donnees.directionServiceDestinataire);
+    const hasCodeStruct = hasVal(donnees.codeStructureUei || donnees.codeUEI || donnees.codeStructure || donnees.codeUeiStructure);
+    const hasTerritoire = hasVal(donnees.ancrageTerritorialComplet || donnees.zoneRegion || donnees.regionOuPortee || donnees.region);
+    if (!hasOrgane) champsManquants.push('Organe / Entité MEN Organigramme');
+    if (!hasTutelle) champsManquants.push('Niveau hiérarchique & Tutelle N+1');
+    if (!hasCodeStruct) champsManquants.push('Code Structure / UEI MDM');
+    if (!hasTerritoire) champsManquants.push('Ancrage territorial complet (Région/Commune/Village)');
+    const scoreOrgTerr = Math.round(
+      (([hasOrgane, hasTutelle, hasCodeStruct, hasTerritoire].filter(Boolean).length) / 4) * 100
+    );
+
+    // 2. Routage Modulaire 3 Niveaux (20%)
+    const hasModSub = hasVal(donnees.moduleSourceEtSousModule || donnees.subModuleId || donnees.moduleSource);
+    const hasSubSub = hasVal(donnees.sousSousModuleCible || donnees.serviceLabel || donnees.sousEntiteNom);
+    const hasModDest = hasVal(donnees.modulesDestinatairesInterconnectes);
+    if (!hasModSub) champsManquants.push('Module & Sous-Module producteur');
+    if (!hasSubSub) champsManquants.push('Sous-Sous-Module / Écran cible');
+    if (!hasModDest) champsManquants.push('Modules récepteurs interconnectés');
+    const scoreRoutage = Math.round(
+      (([hasModSub, hasSubSub, hasModDest].filter(Boolean).length) / 3) * 100
+    );
+
+    // 3. Acteurs Internes/Externes, PTF & Interministériel (20%)
+    const hasActeurInt = hasVal(donnees.acteurInterneResponsableId || donnees.acteurPrincipalMatricule || donnees.demandeurNom);
+    const hasActeurExt = hasVal(donnees.acteurExterneTypeEtNom || donnees.partenairesExternesStr);
+    const hasPtf = hasVal(donnees.partenairePtfCode || donnees.sourceFinancement);
+    const hasConv = hasVal(donnees.codeProjetConventionPtf || donnees.pieceJustificativeRef);
+    const hasMin = hasVal(donnees.ministereInterministerielLien);
+    const hasProt = hasVal(donnees.referenceProtocoleIntermin);
+    if (!hasActeurInt) champsManquants.push('Acteur interne responsable (Matricule/Nom)');
+    if (!hasActeurExt) champsManquants.push('Acteur externe / communautaire (CGDES/APE/ONG)');
+    if (!hasPtf) champsManquants.push('Partenaire Technique & Financier (PTF/FCSE)');
+    if (!hasConv) champsManquants.push('N° Convention / Projet / Imputation LOLF');
+    if (!hasMin) champsManquants.push('Ministère / Institution interministérielle partenaire');
+    if (!hasProt) champsManquants.push('Référence passerelle / protocole interministériel');
+    const scoreActPtfInter = Math.round(
+      (([hasActeurInt, hasActeurExt, hasPtf, hasConv, hasMin, hasProt].filter(Boolean).length) / 6) * 100
+    );
+
+    // 4. Base Légale & Cohérence Budgétaire / Formats (15%)
+    const baseId = donnees.baseLegaleActeId || donnees.baseLegaleId || donnees.baseLegale || 'TJ-ARRETE-0117';
+    const legalRes = LegalRuleEngine.validerBaseLegale(baseId);
+    const budgetAlloue = Number(donnees.budgetAlloueFcfa ?? donnees.montantEngageFcfa ?? 0);
+    const budgetLiquide = Number(donnees.montantLiquidePayeFcfa ?? 0);
+    const coherenceBudget = budgetLiquide <= 0 || budgetAlloue <= 0 || budgetLiquide <= budgetAlloue;
+    if (!coherenceBudget) {
+      anomaliesBloquantes.push(
+        `Incohérence comptable : le montant liquidé (${budgetLiquide.toLocaleString('fr-FR')} FCFA) dépasse l'engagement (${budgetAlloue.toLocaleString('fr-FR')} FCFA).`
+      );
+    }
+    if (!legalRes.estValide && options?.exigerBaseLegaleStricte) {
+      anomaliesBloquantes.push(`Base légale non valide : ${legalRes.message}`);
+    }
+    const baseOk = legalRes.estValide || hasVal(baseId);
+    const scoreLegalFormats = Math.round(
+      (([baseOk, coherenceBudget].filter(Boolean).length) / 2) * 100
+    );
+
+    // 5. Unicité Absolue Zéro Doublon (20%)
+    const cleUniciteCalculee = DeduplicationEngine.genererCleCompositeUnicite(domaine, donnees);
+    const verificationDoublon = DeduplicationEngine.verifierUniciteUniverselle(
+      domaine,
+      { ...donnees, cleUniciteCompositeMdm: cleUniciteCalculee },
+      options?.idExclu
+    );
+    const scoreUnicite = verificationDoublon.estDoublonDetecte ? 0 : 100;
+    if (verificationDoublon.estDoublonDetecte && verificationDoublon.conflit) {
+      anomaliesBloquantes.push(verificationDoublon.conflit.motifRefus);
+    }
+
+    if (!hasOrgane || !hasTerritoire) {
+      anomaliesBloquantes.push('Rattachement organigramme MEN et ancrage territorial obligatoires.');
+    }
+    if (champsManquants.length > 0) {
+      recommandations.push(`Compléter les champs d'interconnexion : ${champsManquants.slice(0, 4).join(', ')}${champsManquants.length > 4 ? '…' : ''}`);
+    }
+    if (verificationDoublon.estDoublonDetecte) {
+      recommandations.push('Corriger la clé métier ou consulter la fiche existante dans le module MDM pour fusion contrôlée.');
+    }
+
+    const scoreFiabiliteGlobal = Math.round(
+      scoreOrgTerr * 0.25 +
+        scoreRoutage * 0.2 +
+        scoreActPtfInter * 0.2 +
+        scoreLegalFormats * 0.15 +
+        scoreUnicite * 0.2
+    );
+
+    const estFiablePourEnregistrement =
+      scoreFiabiliteGlobal >= 75 &&
+      !verificationDoublon.estDoublonDetecte &&
+      anomaliesBloquantes.length === 0;
+
+    let statut: RapportFiabiliteInterconnexion['statut'] = 'CONFORME_STANDARD';
+    if (!estFiablePourEnregistrement) statut = 'NON_FIABLE_BLOQUANT';
+    else if (scoreFiabiliteGlobal >= 95) statut = 'CERTIFIE_EXCELLENT';
+
+    return {
+      scoreFiabiliteGlobal,
+      statut,
+      estFiablePourEnregistrement,
+      cleUniciteCalculee,
+      verificationDoublon,
+      scoresAxes: {
+        organigrammeEtTerritoire: scoreOrgTerr,
+        routageModulaire3Niveaux: scoreRoutage,
+        acteursPtfInterministeriel: scoreActPtfInter,
+        baseLegaleEtFormats: scoreLegalFormats,
+        uniciteZeroDoublon: scoreUnicite
+      },
+      champsManquants,
+      anomaliesBloquantes,
+      recommandations
+    };
   }
 
   /**

@@ -23,6 +23,16 @@ import { AuditLogger } from '../../services/auditLogger';
 import { useSahelianTheme } from '../../context/ThemeContext';
 import { DocumentExportService } from '../../services/documentExport';
 import { VoiceInput, VoiceTextarea, VoiceMicButton } from '../common/VoiceInput';
+import { InterconnectedSigeaFieldsBlock } from '../common/InterconnectedSigeaFieldsBlock';
+import { AntiDoublonModal } from '../common/AntiDoublonModal';
+import { DeduplicationEngine, ConflitDoublon } from '../../services/deduplicationEngine';
+import { DataQualityEngine } from '../../services/dataQualityEngine';
+import {
+  ORGANES_MEN_REFERENTIEL,
+  PTF_PARTENAIRES_REFERENTIEL,
+  MINISTERES_INTERMINISTERIELS_REFERENTIEL,
+  ACTEURS_EXTERNES_TYPES
+} from '../../data/sigeaInterconnectedFormsRegistry';
 
 interface ActorModulesAndFormsViewProps {
   currentUser: SIGEAUser;
@@ -43,21 +53,42 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
   const [rows, setRows] = useState<Array<Record<string, any>>>([]);
   // Action notifications
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [conflitDoublon, setConflitDoublon] = useState<ConflitDoublon | null>(null);
+  const [isAntiDoublonModalOpen, setIsAntiDoublonModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastSavedRef, setLastSavedRef] = useState<string | null>(null);
 
   // Initialize form state when actor level changes
   useEffect(() => {
     if (config) {
-      const initial: Record<string, any> = {};
+      const initial: Record<string, any> = {
+        codeOrganeOrganigramme: ORGANES_MEN_REFERENTIEL[currentUser.niveau >= 9 ? 13 : 5] || ORGANES_MEN_REFERENTIEL[1],
+        niveauHierarchiqueRbac: `Niveau ${currentUser.niveau} (${linkDef.titreCourt}) -> Visa N+1 : ${linkDef.superieurAdminTitre}`,
+        codeStructureUei: currentUser.structureId || `STR-NIV-${currentUser.niveau}`,
+        ancrageTerritorialComplet: `${currentUser.region || 'National'} / ${currentUser.structureNom}`,
+        moduleSourceEtSousModule: `${linkDef.modulesHabilites[0] || 'GOUVERNANCE'} -> ${config.codeFormulaire}`,
+        sousSousModuleCible: config.titreMaster,
+        modulesDestinatairesInterconnectes: `${linkDef.modulesHabilites.slice(0, 3).join(', ')}, CAMOS_PRIMATURE, MDM`,
+        acteurInterneResponsableId: `${currentUser.matricule || currentUser.login} · ${currentUser.prenom} ${currentUser.nom}`,
+        acteurExterneTypeEtNom: ACTEURS_EXTERNES_TYPES[0],
+        partenairePtfCode: PTF_PARTENAIRES_REFERENTIEL[0],
+        codeProjetConventionPtf: `LOLF-${config.codeFormulaire}-2026`,
+        ministereInterministerielLien: MINISTERES_INTERMINISTERIELS_REFERENTIEL[1],
+        referenceProtocoleIntermin: `PASS-${config.codeFormulaire}-2026`,
+        baseLegaleActeId: linkDef.baseLegale
+      };
       config.champsMaster.forEach(c => {
-        initial[c.id] = c.defaultValue || '';
+        if (initial[c.id] === undefined || initial[c.id] === '') {
+          initial[c.id] = c.defaultValue || '';
+        }
       });
       setMasterState(initial);
       setRows(config.lignesInitiales ? JSON.parse(JSON.stringify(config.lignesInitiales)) : []);
       setLastSavedRef(null);
+      setErrorMsg(null);
     }
-  }, [config]);
+  }, [config, currentUser, linkDef]);
 
   const handleMasterChange = (fieldId: string, val: any) => {
     setMasterState(prev => ({ ...prev, [fieldId]: val }));
@@ -98,10 +129,55 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
     return res;
   }, [rows, config]);
 
+  const verifierFiabiliteEtDoublon = (): { ok: boolean; cleComposite: string; score: number } => {
+    setErrorMsg(null);
+    const payload = {
+      ...masterState,
+      id: lastSavedRef || `${config.codeFormulaire}-${currentUser.login}`,
+      nom: masterState.titre || masterState.objet || config.titreMaster,
+      moduleId: linkDef.modulesHabilites[0] || 'GOUVERNANCE',
+      region: currentUser.region || 'National'
+    };
+    const rapport = DataQualityEngine.evaluerFiabiliteInterconnexion(payload, {
+      domaineDedup: 'FORMULAIRE_MAITRE',
+      idExclu: lastSavedRef || undefined
+    });
+
+    if (rapport.verificationDoublon.estDoublonDetecte && rapport.verificationDoublon.conflit) {
+      setConflitDoublon(rapport.verificationDoublon.conflit);
+      setIsAntiDoublonModalOpen(true);
+      setErrorMsg(rapport.verificationDoublon.conflit.motifRefus);
+      return { ok: false, cleComposite: rapport.cleUniciteCalculee, score: rapport.scoreFiabiliteGlobal };
+    }
+
+    if (!rapport.estFiablePourEnregistrement) {
+      setErrorMsg(
+        `Fiabilité insuffisante (${rapport.scoreFiabiliteGlobal}%). ${rapport.anomaliesBloquantes.join(' ')} ${
+          rapport.champsManquants.length ? `Champs requis : ${rapport.champsManquants.join(', ')}` : ''
+        }`
+      );
+      return { ok: false, cleComposite: rapport.cleUniciteCalculee, score: rapport.scoreFiabiliteGlobal };
+    }
+
+    return { ok: true, cleComposite: rapport.cleUniciteCalculee, score: rapport.scoreFiabiliteGlobal };
+  };
+
   // Save draft
   const handleSaveDraft = async () => {
+    const check = verifierFiabiliteEtDoublon();
+    if (!check.ok) return;
+
     setIsSubmitting(true);
     const ref = `${config.codeFormulaire}-DRF-${Date.now().toString().slice(-5)}`;
+    DeduplicationEngine.enregistrerEmpreinteUnique('FORMULAIRE_MAITRE', {
+      id: ref,
+      nom: masterState.titre || masterState.objet || config.titreMaster,
+      codeStructureUei: masterState.codeStructureUei,
+      codeOrganeOrganigramme: masterState.codeOrganeOrganigramme,
+      region: currentUser.region || 'National',
+      codeProjetConventionPtf: masterState.codeProjetConventionPtf,
+      cleUniciteCompositeMdm: check.cleComposite
+    });
     await AuditLogger.log({
       login: currentUser.login,
       role: currentUser.role,
@@ -109,19 +185,31 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
       entite: 'FORMULAIRE_MAITRE_SOUS_FORMULAIRE',
       entiteId: ref,
       baseLegaleConcernee: linkDef.baseLegale,
-      donneesApres: JSON.stringify({ master: masterState, lignes: rows }),
+      donneesApres: JSON.stringify({ master: masterState, lignes: rows, indiceFiabilitePct: check.score }),
       statut: 'SUCCES'
     });
     setLastSavedRef(ref);
-    setSuccessMsg(`Brouillon enregistré avec succès (${ref}). Données persistées.`);
+    setSuccessMsg(`Brouillon enregistré (${ref} · Fiabilité ${check.score}%, 0 Doublon).`);
     setIsSubmitting(false);
     setTimeout(() => setSuccessMsg(null), 5000);
   };
 
   // Submit to hierarchical superior
   const handleSubmitToSuperior = async () => {
+    const check = verifierFiabiliteEtDoublon();
+    if (!check.ok) return;
+
     setIsSubmitting(true);
     const ref = `${config.codeFormulaire}-VAL-${Date.now().toString().slice(-6)}`;
+    DeduplicationEngine.enregistrerEmpreinteUnique('FORMULAIRE_MAITRE', {
+      id: ref,
+      nom: masterState.titre || masterState.objet || config.titreMaster,
+      codeStructureUei: masterState.codeStructureUei,
+      codeOrganeOrganigramme: masterState.codeOrganeOrganigramme,
+      region: currentUser.region || 'National',
+      codeProjetConventionPtf: masterState.codeProjetConventionPtf,
+      cleUniciteCompositeMdm: check.cleComposite
+    });
     await AuditLogger.log({
       login: currentUser.login,
       role: currentUser.role,
@@ -133,12 +221,14 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
         superieurCible: linkDef.superieurAdminTitre,
         master: masterState, 
         totaux: totals, 
-        lignesCount: rows.length 
+        lignesCount: rows.length,
+        indiceFiabilitePct: check.score,
+        cleUniciteCompositeMdm: check.cleComposite
       }),
       statut: 'SUCCES'
     });
     setLastSavedRef(ref);
-    setSuccessMsg(`Dossier officiel scellé et transmis à ${linkDef.superieurAdminTitre} pour arbitrage (Réf: ${ref}).`);
+    setSuccessMsg(`Dossier scellé (Fiabilité ${check.score}%, 0 Doublon) et transmis à ${linkDef.superieurAdminTitre} (Réf: ${ref}).`);
     setIsSubmitting(false);
     setTimeout(() => setSuccessMsg(null), 6000);
   };
@@ -263,12 +353,22 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
                   <ShieldCheck className="w-3 h-3 text-emerald-600" />
                   {config.badgeLoi}
                 </span>
+                {config.nombreChampsAjoutes && (
+                  <span className="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 tabular-nums">
+                    +{config.nombreChampsAjoutes} champs interconnectés
+                  </span>
+                )}
               </div>
               <h3 className="text-lg font-black text-slate-900">
                 {config.titreMaster}
               </h3>
               <p className="text-xs text-slate-600 max-w-3xl">
                 {config.description}
+                {config.cleUniciteComposite && (
+                  <span className="block font-mono text-[11px] text-slate-500 mt-0.5">
+                    Clé anti-doublon : {config.cleUniciteComposite}
+                  </span>
+                )}
               </p>
             </div>
 
@@ -304,6 +404,11 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
             <div className="mt-4 p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl text-xs font-bold flex items-center gap-2 animate-in fade-in">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{successMsg}</span>
+            </div>
+          )}
+          {errorMsg && (
+            <div className="mt-4 p-3 bg-rose-50 border border-rose-300 text-rose-900 rounded-xl text-xs font-bold flex items-center gap-2">
+              <span>{errorMsg}</span>
             </div>
           )}
         </div>
@@ -347,9 +452,25 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
                     placeholder={champ.placeholder || "Saisie manuelle ou dictée vocale au micro..."}
                   />
                 )}
+                {champ.description && (
+                  <p className="text-[10px] text-slate-500 mt-1 leading-snug">
+                    {champ.description}
+                  </p>
+                )}
               </div>
             ))}
           </div>
+
+          <InterconnectedSigeaFieldsBlock
+            moduleId={linkDef.modulesHabilites[0] || 'GOUVERNANCE'}
+            subModuleId={config.codeFormulaire}
+            domaineDedup="FORMULAIRE_MAITRE"
+            idExclu={lastSavedRef || undefined}
+            values={masterState}
+            onChange={handleMasterChange}
+            compact={true}
+            defaultExpanded={false}
+          />
         </div>
 
         {/* Corps 2 : Sous-Formulaire Interactif en Tableau avec Lignes et Totaux */}
@@ -480,6 +601,14 @@ export const ActorModulesAndFormsView: React.FC<ActorModulesAndFormsViewProps> =
           </div>
         </div>
       </div>
+
+      <AntiDoublonModal
+        isOpen={isAntiDoublonModalOpen}
+        onClose={() => setIsAntiDoublonModalOpen(false)}
+        conflit={conflitDoublon}
+        donneesSaisies={masterState}
+        onCorrigerSaisie={() => setIsAntiDoublonModalOpen(false)}
+      />
     </div>
   );
 };

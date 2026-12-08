@@ -74,7 +74,8 @@ import {
   X,
   Filter,
   CornerDownRight,
-  Activity
+  Activity,
+  Landmark
 } from 'lucide-react';
 import { SIGEAUser, SupportedLanguage, HierarchyLevel } from '../../types/sigea';
 import { TRANSLATIONS } from '../../data/translations';
@@ -169,6 +170,7 @@ export type ActiveModuleId =
   | 'URGENCES_HUMANITAIRES'
   | 'VEILLE_INTELLIGENCE_SCOLAIRE'
   | 'GESTION_RESILIENCE_SCOLAIRE'
+  | 'CAMOS_PRIMATURE'
   | 'ADMIN_PLATEFORME';
 
 import type { ContextualToolboxTab } from '../toolbox/ContextualModuleToolboxModal';
@@ -332,6 +334,27 @@ export const getNavSections = (
             { id: 'strat_radar', label: 'Radar des 8 Régions & Équilibre' },
             { id: 'strat_arbitrages', label: 'Matrice des Arbitrages Décisionnels', badge: 'Alertes' },
             { id: 'strat_simulator', label: 'Simulateur d’Impact Stratégique (What-If)' }
+          ]
+        },
+        {
+          id: 'CAMOS_PRIMATURE',
+          label: 'CAMOS Primature · Cockpit 3D eGov',
+          icon: <Landmark className="w-4 h-4 text-amber-500 font-bold" />,
+          subLabel: 'PSEF/FCSE, 6 Ministères, 8 PTF, ANFICT, CGDES & Villages',
+          badge: '3D eGov',
+          isSensitive: true,
+          allowedNiveaux: [0, 1, 2, 3, 4, 8, 9, 22, 23],
+          subMenus: [
+            { id: 'camos_cockpit_3d', label: 'Observatoire 3D & Cascade Cabinet → Villages', badge: '3D' },
+            { id: 'camos_acteurs_defis', label: 'Performance, Défis & Solutions Acteurs', badge: 'Acteurs' },
+            { id: 'camos_gouvernance_echanges', label: 'Gouvernance PSEF, Arbitrage N+1 & Protocoles', badge: 'Échanges' },
+            { id: 'camos_interop_eportail', label: 'Interopérabilité SIGEA & e-Portail Saisie', badge: 'e-Portail' },
+            { id: 'camos_dialogue_acteurs', label: 'Dialogue, Relances & Suggestions Acteurs', badge: 'Dialogue' },
+            { id: 'camos_ministeres_psef', label: 'Coordination 6 Ministères, MFPTE & EPA', badge: '6 Min.' },
+            { id: 'camos_fcse_bailleurs', label: 'Fonds Commun FCSE, 8 PTF, ILD & Audits', badge: '8 PTF' },
+            { id: 'camos_anfict_cgdes', label: 'ANFICT Péréquation, Normes 63m² & Villages/CGDES', badge: 'ANFICT' },
+            { id: 'camos_marches_approbations', label: 'Marchés SIGMAP/ARCOP & Approbations eGov', badge: 'Visas' },
+            { id: 'camos_kpi_360', label: 'Matrice KPIs Tous Modules SIGEA (1 Clic)', badge: '360°' }
           ]
         },
         {

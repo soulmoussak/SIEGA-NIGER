@@ -58,6 +58,7 @@ const MODULE_FRIENDLY_NAMES: Record<string, string> = {
   FINANCIAL_TRANSPARENCY_PARTNER_OVERSIGHT: 'Transparence Financière & Partenaires',
   VEILLE_INTELLIGENCE_SCOLAIRE: 'Veille & Intelligence Scolaire',
   GESTION_RESILIENCE_SCOLAIRE: 'Gestion de la Résilience Scolaire',
+  CAMOS_PRIMATURE: 'Primature · CAMOS Cockpit 3D & FCSE',
   ADMIN_PLATEFORME: 'Administration Plateforme'
 };
 

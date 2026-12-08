@@ -31,6 +31,16 @@ import { ValidationService } from '../../services/validationService';
 import { LegalRuleEngine } from '../../services/legalRuleEngine';
 import { AdministrativeWordEditor } from './AdministrativeWordEditor';
 import { VoiceInput, VoiceTextarea, VoiceMicButton } from '../common/VoiceInput';
+import { InterconnectedSigeaFieldsBlock } from '../common/InterconnectedSigeaFieldsBlock';
+import { AntiDoublonModal } from '../common/AntiDoublonModal';
+import { DeduplicationEngine, ConflitDoublon } from '../../services/deduplicationEngine';
+import { DataQualityEngine } from '../../services/dataQualityEngine';
+import {
+  ORGANES_MEN_REFERENTIEL,
+  PTF_PARTENAIRES_REFERENTIEL,
+  MINISTERES_INTERMINISTERIELS_REFERENTIEL,
+  ACTEURS_EXTERNES_TYPES
+} from '../../data/sigeaInterconnectedFormsRegistry';
 
 export type SubFormTemplateType = 
   | 'LOGISTIQUE_ARTICLES' 
@@ -66,6 +76,21 @@ export interface MasterFormState {
   baseLegaleId: string;
   motifRejet?: string;
   observationGenerale: string;
+  codeOrganeOrganigramme?: string;
+  niveauHierarchiqueRbac?: string;
+  codeStructureUei?: string;
+  ancrageTerritorialComplet?: string;
+  moduleSourceEtSousModule?: string;
+  sousSousModuleCible?: string;
+  modulesDestinatairesInterconnectes?: string;
+  acteurInterneResponsableId?: string;
+  acteurExterneTypeEtNom?: string;
+  partenairePtfCode?: string;
+  codeProjetConventionPtf?: string;
+  ministereInterministerielLien?: string;
+  referenceProtocoleIntermin?: string;
+  cleUniciteCompositeMdm?: string;
+  indiceFiabiliteDonneePct?: number;
 }
 
 interface MasterSubFormEngineProps {
@@ -102,7 +127,20 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
     urgence: initialMaster?.urgence || 'NORMALE',
     statutGlobal: initialMaster?.statutGlobal || 'EN_ATTENTE_VALIDATION',
     baseLegaleId: initialMaster?.baseLegaleId || 'TJ-ARRETE-0117',
-    observationGenerale: initialMaster?.observationGenerale || 'Demande instruite conformément aux ratios officiels de la scolarisation nigérienne.'
+    observationGenerale: initialMaster?.observationGenerale || 'Demande instruite conformément aux ratios officiels de la scolarisation nigérienne.',
+    codeOrganeOrganigramme: initialMaster?.codeOrganeOrganigramme || ORGANES_MEN_REFERENTIEL[6],
+    niveauHierarchiqueRbac: initialMaster?.niveauHierarchiqueRbac || `Niveau ${currentUser.niveau} -> Visa N+1 : Tutelle Directe`,
+    codeStructureUei: initialMaster?.codeStructureUei || initialMaster?.codeUEI || 'UEI-NIA-EP-0012',
+    ancrageTerritorialComplet: initialMaster?.ancrageTerritorialComplet || `${initialMaster?.region || currentUser.region || 'Niamey'} / ${initialMaster?.departement || 'Niamey 1'} / Commune`,
+    moduleSourceEtSousModule: initialMaster?.moduleSourceEtSousModule || `${initialMaster?.moduleSource || 'LOGISTIQUE'} -> master_subform`,
+    sousSousModuleCible: initialMaster?.sousSousModuleCible || 'Dossier Maître & Sous-Formulaire Multi-Lignes',
+    modulesDestinatairesInterconnectes: initialMaster?.modulesDestinatairesInterconnectes || 'DAF, CAMOS_PRIMATURE, RAPPORTS, MDM',
+    acteurInterneResponsableId: initialMaster?.acteurInterneResponsableId || `${currentUser.matricule || 'MEN-2026'} · ${currentUser.prenom} ${currentUser.nom}`,
+    acteurExterneTypeEtNom: initialMaster?.acteurExterneTypeEtNom || ACTEURS_EXTERNES_TYPES[0],
+    partenairePtfCode: initialMaster?.partenairePtfCode || PTF_PARTENAIRES_REFERENTIEL[0],
+    codeProjetConventionPtf: initialMaster?.codeProjetConventionPtf || `LOLF-${(initialMaster?.moduleSource || 'LOG').slice(0, 4)}-2026`,
+    ministereInterministerielLien: initialMaster?.ministereInterministerielLien || MINISTERES_INTERMINISTERIELS_REFERENTIEL[1],
+    referenceProtocoleIntermin: initialMaster?.referenceProtocoleIntermin || `PASS-MSF-${Date.now().toString(36).toUpperCase().slice(-5)}`
   });
 
   // Sous-Formulaire : Lignes métier dynamiques
@@ -137,6 +175,9 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
   // Modal d'édition dans l'éditeur de traitement de texte Word
   const [isWordEditorOpen, setIsWordEditorOpen] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [conflitDoublon, setConflitDoublon] = useState<ConflitDoublon | null>(null);
+  const [isAntiDoublonModalOpen, setIsAntiDoublonModalOpen] = useState(false);
   const [motifRejetModal, setMotifRejetModal] = useState(false);
   const [motifRejetInput, setMotifRejetInput] = useState('');
 
@@ -237,8 +278,63 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
     setLines(lines.filter(line => line.id !== id));
   };
 
+  const verifierFiabiliteEtUnicite = (): { ok: boolean; cleComposite: string; score: number } => {
+    setErrorBanner(null);
+    const payload = {
+      ...master,
+      id: master.reference,
+      nom: master.titre,
+      moduleId: master.moduleSource,
+      region: master.region,
+      periode: master.dateSoumission.slice(0, 7)
+    };
+    const rapport = DataQualityEngine.evaluerFiabiliteInterconnexion(payload, {
+      domaineDedup: 'FORMULAIRE_MAITRE',
+      idExclu: master.reference
+    });
+
+    if (rapport.verificationDoublon.estDoublonDetecte && rapport.verificationDoublon.conflit) {
+      setConflitDoublon(rapport.verificationDoublon.conflit);
+      setIsAntiDoublonModalOpen(true);
+      setErrorBanner(rapport.verificationDoublon.conflit.motifRefus);
+      return { ok: false, cleComposite: rapport.cleUniciteCalculee, score: rapport.scoreFiabiliteGlobal };
+    }
+
+    if (!rapport.estFiablePourEnregistrement) {
+      setErrorBanner(
+        `Fiabilité insuffisante (${rapport.scoreFiabiliteGlobal}%). ${rapport.anomaliesBloquantes.join(' ')} ${
+          rapport.champsManquants.length ? `Champs requis : ${rapport.champsManquants.join(', ')}` : ''
+        }`
+      );
+      return { ok: false, cleComposite: rapport.cleUniciteCalculee, score: rapport.scoreFiabiliteGlobal };
+    }
+
+    return { ok: true, cleComposite: rapport.cleUniciteCalculee, score: rapport.scoreFiabiliteGlobal };
+  };
+
   // Enregistrer le dossier (Brouillon)
   const handleSaveDraft = async () => {
+    const check = verifierFiabiliteEtUnicite();
+    if (!check.ok) return;
+
+    const savedMaster: MasterFormState = {
+      ...master,
+      cleUniciteCompositeMdm: check.cleComposite,
+      indiceFiabiliteDonneePct: check.score
+    };
+    setMaster(savedMaster);
+
+    DeduplicationEngine.enregistrerEmpreinteUnique('FORMULAIRE_MAITRE', {
+      id: master.reference,
+      nom: master.titre,
+      codeStructureUei: master.codeStructureUei || master.codeUEI,
+      codeOrganeOrganigramme: master.codeOrganeOrganigramme,
+      region: master.region,
+      periode: master.dateSoumission.slice(0, 7),
+      codeProjetConventionPtf: master.codeProjetConventionPtf,
+      cleUniciteCompositeMdm: check.cleComposite
+    });
+
     await AuditLogger.log({
       login: currentUser.login,
       role: currentUser.role,
@@ -247,7 +343,7 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
       entiteId: master.reference,
       baseLegaleConcernee: master.baseLegaleId,
       donneesApres: JSON.stringify({
-        master,
+        master: savedMaster,
         lignesCount: lines.length,
         montantTotal: totals.totalMontantFCFA
       }),
@@ -255,20 +351,36 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
     });
 
     if (onSaveSuccess) {
-      onSaveSuccess(master, lines);
+      onSaveSuccess(savedMaster, lines);
     }
 
-    setNotification('Dossier maître et sous-formulaires enregistrés en brouillon sécurisé !');
+    setNotification(`Dossier maître enregistré (Fiabilité ${check.score}%, 0 Doublon) !`);
     setTimeout(() => setNotification(null), 3500);
   };
 
   // Valider et Faire suivre dans le circuit hiérarchique
   const handleTransmitWorkflow = async () => {
+    const check = verifierFiabiliteEtUnicite();
+    if (!check.ok) return;
+
     const updatedMaster: MasterFormState = {
       ...master,
-      statutGlobal: 'EN_ATTENTE_VALIDATION'
+      statutGlobal: 'EN_ATTENTE_VALIDATION',
+      cleUniciteCompositeMdm: check.cleComposite,
+      indiceFiabiliteDonneePct: check.score
     };
     setMaster(updatedMaster);
+
+    DeduplicationEngine.enregistrerEmpreinteUnique('FORMULAIRE_MAITRE', {
+      id: master.reference,
+      nom: master.titre,
+      codeStructureUei: master.codeStructureUei || master.codeUEI,
+      codeOrganeOrganigramme: master.codeOrganeOrganigramme,
+      region: master.region,
+      periode: master.dateSoumission.slice(0, 7),
+      codeProjetConventionPtf: master.codeProjetConventionPtf,
+      cleUniciteCompositeMdm: check.cleComposite
+    });
 
     await AuditLogger.log({
       login: currentUser.login,
@@ -283,6 +395,8 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
         demandeur: master.demandeurNom,
         lignesCount: lines.length,
         totalMontantFCFA: totals.totalMontantFCFA,
+        indiceFiabilitePct: check.score,
+        cleUniciteCompositeMdm: check.cleComposite,
         statutFinal: 'EN_ATTENTE_VALIDATION'
       }),
       statut: 'SUCCES'
@@ -292,7 +406,7 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
       onTransmitSuccess(updatedMaster, lines);
     }
 
-    setNotification(`Dossier ${master.reference} transmis avec succès à l'échelon supérieur du circuit !`);
+    setNotification(`Dossier ${master.reference} transmis (Fiabilité ${check.score}%, Clé ${check.cleComposite}) !`);
     setTimeout(() => setNotification(null), 4000);
   };
 
@@ -344,7 +458,7 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
               <span className="text-xs text-emerald-100 font-mono">
                 Réf: {master.reference} • {master.moduleSource}
               </span>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                 master.statutGlobal === 'VALIDE_DEFINITIF'
                   ? 'bg-emerald-100 text-emerald-800'
                   : master.statutGlobal === 'REJETE'
@@ -418,6 +532,12 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
           <div className="mt-4 p-3 bg-emerald-950/80 border border-emerald-700 text-emerald-300 rounded-lg text-xs flex items-center gap-2 animate-fadeIn">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{notification}</span>
+          </div>
+        )}
+        {errorBanner && (
+          <div className="mt-4 p-3 bg-rose-950/80 border border-rose-700 text-rose-200 rounded-lg text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>{errorBanner}</span>
           </div>
         )}
       </div>
@@ -498,6 +618,27 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
             />
           </div>
         </div>
+
+        {/* INTERCONNEXION ORGANES, PTF, INTERMINISTÉRIEL & FIABILITÉ */}
+        <InterconnectedSigeaFieldsBlock
+          moduleId={master.moduleSource}
+          values={{
+            ...master,
+            baseLegaleActeId: master.baseLegaleId,
+            budgetAlloueFcfa: totals.totalMontantFCFA
+          }}
+          domaineDedup="FORMULAIRE_MAITRE"
+          idExclu={master.reference}
+          onChange={(field, value) =>
+            setMaster((prev) => ({
+              ...prev,
+              [field]: value,
+              ...(field === 'codeStructureUei' ? { codeUEI: value } : {})
+            }))
+          }
+          compact={false}
+          defaultExpanded={false}
+        />
 
         {/* 3. SOUS-FORMULAIRE : TABLEAU DE LIGNES DÉTAILLÉES (MASTER-DETAIL) */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
@@ -681,27 +822,27 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3 bg-white border-l-4 border-emerald-600 rounded-lg shadow-2xs">
-              <span className="text-[10px] font-bold text-emerald-700 block">Étape 1 : Établissement</span>
-              <span className="font-bold text-slate-900 block mt-0.5">{master.demandeurNom}</span>
+            <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 rounded-lg shadow-2xs">
+              <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block">Étape 1 : Établissement</span>
+              <span className="font-bold text-slate-900 dark:text-white block mt-0.5">{master.demandeurNom}</span>
               <span className="text-[10px] text-slate-500 font-mono">Visa Apposé • {master.dateSoumission}</span>
             </div>
 
-            <div className="p-3 bg-white border-l-4 border-amber-500 rounded-lg shadow-2xs">
-              <span className="text-[10px] font-bold text-amber-700 block">Étape 2 : Inspection (ICEP)</span>
-              <span className="font-bold text-slate-900 block mt-0.5">Inspecteur de Circonscription</span>
-              <span className="text-[10px] text-amber-600 font-semibold">En attente de revue</span>
+            <div className="p-3 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 rounded-lg shadow-2xs">
+              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">Étape 2 : Inspection (ICEP)</span>
+              <span className="font-bold text-slate-900 dark:text-white block mt-0.5">Inspecteur de Circonscription</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">En attente de revue</span>
             </div>
 
-            <div className="p-3 bg-white border-l-4 border-slate-300 rounded-lg shadow-2xs opacity-70">
+            <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xs opacity-75">
               <span className="text-[10px] font-bold text-slate-500 block">Étape 3 : Région (DREN)</span>
-              <span className="font-bold text-slate-700 block mt-0.5">Directeur Régional</span>
+              <span className="font-bold text-slate-700 dark:text-slate-300 block mt-0.5">Directeur Régional</span>
               <span className="text-[10px] text-slate-400">Échelon suivant</span>
             </div>
 
-            <div className="p-3 bg-white border-l-4 border-slate-300 rounded-lg shadow-2xs opacity-70">
+            <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xs opacity-75">
               <span className="text-[10px] font-bold text-slate-500 block">Étape 4 : Niveau Central (SG/MEN)</span>
-              <span className="font-bold text-slate-700 block mt-0.5">Parapheur & Sceau de l'État</span>
+              <span className="font-bold text-slate-700 dark:text-slate-300 block mt-0.5">Parapheur & Sceau de l&apos;État</span>
               <span className="text-[10px] text-slate-400">Signature finale</span>
             </div>
           </div>
@@ -775,6 +916,14 @@ export const MasterSubFormEngine: React.FC<MasterSubFormEngineProps> = ({
           </div>
         </div>
       )}
+
+      <AntiDoublonModal
+        isOpen={isAntiDoublonModalOpen}
+        onClose={() => setIsAntiDoublonModalOpen(false)}
+        conflit={conflitDoublon}
+        donneesSaisies={master}
+        onCorrigerSaisie={() => setIsAntiDoublonModalOpen(false)}
+      />
     </div>
   );
 };

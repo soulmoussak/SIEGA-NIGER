@@ -1,5 +1,6 @@
 import { MDMEntityCode, MDMEntityMeta, VerificationDeduplicationResult } from '../types/sigea';
 import { MDM_ENTITIES_REGISTRY } from '../data/masterData';
+import { DeduplicationEngine, UniversalDedupDomain } from './deduplicationEngine';
 
 export interface DoublonCandidat {
   id: string;
@@ -98,20 +99,17 @@ export class MDMEngine {
 
   /**
    * VÉRIFICATION ANTI-DOUBLON STRICTE EN TEMPS RÉEL (ZÉRO DOUBLONS)
-   * Analyse phonétique, exacte et multi-critères avant insertion ou mise à jour
    */
   static verifierDoublonTempsReel(
     entiteCode: MDMEntityCode, 
     donnees: Record<string, any>
   ): VerificationDeduplicationResult {
-    // 1. Contrôle d'unicité Élève
     if (entiteCode === 'REF_ELEVE') {
       const npiSaisi = String(donnees.idEleveNational || donnees.npi || '').trim().toUpperCase();
       const nomSaisi = String(donnees.nom || '').trim().toLowerCase();
       const prenomSaisi = String(donnees.prenom || '').trim().toLowerCase();
       const dateNaissSaisie = String(donnees.dateNaissance || '').trim();
 
-      // Vérification NPI exact
       if (npiSaisi) {
         const collisionNpi = this.referenceElevesExistants.find(e => e.npi.toUpperCase() === npiSaisi);
         if (collisionNpi) {
@@ -127,7 +125,6 @@ export class MDMEngine {
         }
       }
 
-      // Vérification Multi-critères Nom + Prénom + Date de naissance
       if (nomSaisi && prenomSaisi && dateNaissSaisie) {
         const collisionEtatCivil = this.referenceElevesExistants.find(e => 
           e.nom.toLowerCase() === nomSaisi &&
@@ -149,7 +146,6 @@ export class MDMEngine {
       }
     }
 
-    // 2. Contrôle d'unicité Agent / Enseignant
     if (entiteCode === 'REF_AGENT' || entiteCode === 'REF_ENSEIGNANT') {
       const matriculeSaisi = String(donnees.matricule || '').trim().toUpperCase();
       if (matriculeSaisi) {
@@ -168,7 +164,6 @@ export class MDMEngine {
       }
     }
 
-    // 3. Contrôle d'unicité Établissement / Structure Scolaire (Code UEI)
     if (entiteCode === 'REF_ETABLISSEMENT' || entiteCode === 'REF_STRUCTURE') {
       const codeUEISaisi = String(donnees.codeStructure || donnees.codeUEI || '').trim().toUpperCase();
       const nomEtabSaisi = String(donnees.nom || '').trim().toLowerCase();
@@ -189,7 +184,6 @@ export class MDMEngine {
         }
       }
 
-      // Détection homonyme dans la même région/commune
       if (nomEtabSaisi && regionSaisie) {
         const collisionNomRegion = this.referenceStructuresExistantes.find(s => 
           s.nom.toLowerCase() === nomEtabSaisi && s.region.toLowerCase() === regionSaisie
@@ -208,7 +202,6 @@ export class MDMEngine {
       }
     }
 
-    // Aucun doublon trouvé
     return {
       estDoublon: false,
       tauxSimilarite: 0,
@@ -219,23 +212,40 @@ export class MDMEngine {
   }
 
   /**
+   * Vérification universelle déléguée vers DeduplicationEngine pour toute fiche SIGEA
+   */
+  static verifierDoublonUniversel(domaine: UniversalDedupDomain, donnees: Record<string, any>) {
+    return DeduplicationEngine.verifierUniciteUniverselle(domaine, donnees);
+  }
+
+  /**
    * Calcul du score de conformité global MDM selon les critères du CCT
    * (Complétude >= 95%, Exactitude >= 98%, Unicité 100%)
    */
-  static getScoreGlobalMDM(): { score: number; completude: number; exactitude: number; unicite: number } {
+  static getScoreGlobalMDM(): {
+    score: number;
+    completude: number;
+    exactitude: number;
+    unicite: number;
+    empreintesIndexees: number;
+    doublonsBloquesSession: number;
+  } {
     const list = MDM_ENTITIES_REGISTRY;
     const total = list.length;
     const avgScore = list.reduce((acc, e) => acc + e.qualiteScore, 0) / total;
     const avgComp = list.reduce((acc, e) => acc + e.completudeScore, 0) / total;
     const avgExact = list.reduce((acc, e) => acc + e.exactitudeScore, 0) / total;
     const totalDoublons = list.reduce((acc, e) => acc + e.doublonsDetectes, 0);
-    const uniciteRate = Math.max(0, 100 - (totalDoublons * 0.2));
+    const uniciteRate = Math.max(0, 100 - totalDoublons * 0.2);
+    const stats = DeduplicationEngine.getRegistreUniciteStats();
 
     return {
       score: Number(avgScore.toFixed(1)),
       completude: Number(avgComp.toFixed(1)),
       exactitude: Number(avgExact.toFixed(1)),
-      unicite: Number(uniciteRate.toFixed(1))
+      unicite: Number(uniciteRate.toFixed(1)),
+      empreintesIndexees: stats.totalEmpreintesIndexees,
+      doublonsBloquesSession: stats.doublonsBloquesSession
     };
   }
 }

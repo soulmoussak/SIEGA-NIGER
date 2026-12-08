@@ -59,7 +59,15 @@ export const ModuleMDM: React.FC<ModuleMDMProps> = ({
   const [resolving, setResolving] = useState(false);
 
   // Simulateur Anti-Doublon temps réel
-  const [simType, setSimType] = useState<'REF_ELEVE' | 'REF_AGENT' | 'REF_ETABLISSEMENT'>('REF_ELEVE');
+  const [simType, setSimType] = useState<
+    | 'REF_ELEVE'
+    | 'REF_AGENT'
+    | 'REF_ETABLISSEMENT'
+    | 'CONVENTION_PTF'
+    | 'FICHE_ACTIVITE'
+    | 'DOSSIER_INTERMINISTERIEL'
+    | 'EPORTAIL_CAMOS'
+  >('REF_ELEVE');
   const [simNom, setSimNom] = useState('Salifou Ousmane');
   const [simIdentifiant, setSimIdentifiant] = useState('NER-2016-001844');
   const [simBirthDate, setSimBirthDate] = useState('2016-01-05');
@@ -119,10 +127,18 @@ export const ModuleMDM: React.FC<ModuleMDMProps> = ({
         nom: simNom.split(' ')[0] || 'Seyni',
         prenom: simNom.split(' ').slice(1).join(' ') || 'Aminata'
       });
-    } else {
+    } else if (simType === 'REF_ETABLISSEMENT') {
       resultat = DeduplicationEngine.verifierUnicite('REF_ETABLISSEMENT', {
         codeStructure: simIdentifiant,
         nom: simNom
+      });
+    } else {
+      resultat = DeduplicationEngine.verifierUniciteUniverselle(simType, {
+        nom: simNom,
+        codeProjetConventionPtf: simIdentifiant,
+        referenceProtocoleIntermin: simIdentifiant,
+        codeStructureUei: simIdentifiant,
+        cleUniciteCompositeMdm: simIdentifiant
       });
     }
 
@@ -173,6 +189,9 @@ export const ModuleMDM: React.FC<ModuleMDMProps> = ({
             <div className="text-right">
               <div className="text-[10px] uppercase font-bold text-slate-400">Score Global MDM</div>
               <div className="text-2xl font-black text-emerald-800 tabular-nums">{globalScores.score}%</div>
+              <div className="text-[10px] font-mono text-slate-500 tabular-nums">
+                {globalScores.empreintesIndexees ?? 0} empreintes · {globalScores.doublonsBloquesSession ?? 0} doublon(s) bloqués
+              </div>
             </div>
             <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
               <ShieldCheck className="w-6 h-6" />
@@ -446,47 +465,32 @@ export const ModuleMDM: React.FC<ModuleMDMProps> = ({
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Données de saisie à tester</h4>
               
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Entité Maîtresse</label>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSimType('REF_ELEVE');
-                      setSimNom('Salifou Ousmane');
-                      setSimIdentifiant('NER-2016-001844');
-                    }}
-                    className={`py-1.5 px-2 rounded text-xs font-bold border cursor-pointer ${
-                      simType === 'REF_ELEVE' ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    Élève
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSimType('REF_AGENT');
-                      setSimNom('Seyni Aminata');
-                      setSimIdentifiant('ENS-99412');
-                    }}
-                    className={`py-1.5 px-2 rounded text-xs font-bold border cursor-pointer ${
-                      simType === 'REF_AGENT' ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    Enseignant
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSimType('REF_ETABLISSEMENT');
-                      setSimNom('École Primaire Château 1');
-                      setSimIdentifiant('STR-ETAB-EP-CHATEAU1');
-                    }}
-                    className={`py-1.5 px-2 rounded text-xs font-bold border cursor-pointer ${
-                      simType === 'REF_ETABLISSEMENT' ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    Établissement
-                  </button>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Entité Maîtresse / Domaine Universel</label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { id: 'REF_ELEVE', label: 'Élève', nom: 'Salifou Ousmane', ref: 'NER-2016-001844' },
+                    { id: 'REF_AGENT', label: 'Enseignant', nom: 'Seyni Aminata', ref: 'ENS-99412' },
+                    { id: 'REF_ETABLISSEMENT', label: 'Établissement', nom: 'École Primaire Château 1', ref: 'STR-ETAB-EP-CHATEAU1' },
+                    { id: 'CONVENTION_PTF', label: 'Convention PTF', nom: 'Programme FCSE Appui Qualité 2026', ref: 'FCSE-2026-ILD4' },
+                    { id: 'FICHE_ACTIVITE', label: 'Fiche Activité', nom: 'Déploiement Kits Rentrée DREN Niamey', ref: 'ACT-MEN-2026-01' },
+                    { id: 'DOSSIER_INTERMINISTERIEL', label: 'Interministériel', nom: 'Passerelle RSF Solde MEN-MFIN', ref: 'PASS-MFIN-2026-01' },
+                    { id: 'EPORTAIL_CAMOS', label: 'e-Portail CAMOS', nom: 'Bordereau T4 MJCAS Villes & Jeunes', ref: 'BORD-CAMOS-2026-T4' }
+                  ].map((dom) => (
+                    <button
+                      key={dom.id}
+                      type="button"
+                      onClick={() => {
+                        setSimType(dom.id as any);
+                        setSimNom(dom.nom);
+                        setSimIdentifiant(dom.ref);
+                      }}
+                      className={`py-1.5 px-2 rounded text-[11px] font-bold border cursor-pointer ${
+                        simType === dom.id ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {dom.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 

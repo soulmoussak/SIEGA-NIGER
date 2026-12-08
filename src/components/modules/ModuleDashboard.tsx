@@ -40,7 +40,8 @@ import {
   Columns3,
   EyeOff,
   Key,
-  Network
+  Network,
+  Landmark
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -193,6 +194,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
   const [telemetryCounter, setTelemetryCounter] = useState<number>(142);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [executiveLens, setExecutiveLens] = useState<'MINISTRE' | 'CAMOS_PTF' | 'TERRITOIRES' | 'ECOLES'>('MINISTRE');
   const { theme, isDarkMode } = useSahelianTheme();
 
   // Détection du rôle DREN et pilotage des alertes prioritaires d'inspection
@@ -1273,77 +1275,136 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
         onOpenDelegationModal={onOpenDelegationModal || (() => setIsDelegationModalOpen(true))}
       />
 
-      {/* 1. TOP BANNER STRATÉGIQUE SAHÉLIEN CLAIR ET LUMINEUX (AUCUN FOND NOIR) */}
-      <div 
-        className={`${theme.colors.bgBanner} text-white p-4 rounded-2xl shadow-sm transition-all duration-300 border border-black/10`}
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-white/20 text-white backdrop-blur-xs text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 border border-white/25">
-                <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-                Année Scolaire 2026 - 2027
-              </span>
-              <span className="bg-white/20 text-white backdrop-blur-xs text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 border border-white/25">
-                <Radio className="w-3 h-3 text-amber-200 animate-pulse" />
-                SIGEA Télémesure Active
-              </span>
-              <span className="text-white/85 text-xs font-medium">
-                8 DRENs interconnectées · 22 890 UEI actives
-              </span>
+      {/* 1. EN-TÊTE EXÉCUTIF GOVTECH POUR LE MINISTRE, LA PRIMATURE, LES PTF ET LES ACTEURS */}
+      <div className="bg-slate-900 dark:bg-slate-950 text-white p-5 sm:p-6 rounded-2xl border border-slate-800 shadow-sm space-y-5">
+        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
+          <div className="space-y-2 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              <span>République du Niger · Année Scolaire 2026–2027</span>
+              <span className="text-slate-600">·</span>
+              <span className="text-amber-300">8 DREN · 67 DDEP · 266 Communes · 22 890 UEI</span>
             </div>
-            
+
             <h2
-              className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight flex items-center gap-3"
+              className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight"
               style={{ textWrap: 'balance' }}
             >
-              Tableau de Bord National des Indicateurs Éducatifs
+              Tableau de Bord Exécutif de l&apos;Éducation Nationale
             </h2>
-            
-            <p className="text-sm sm:text-base text-white/95 max-w-4xl leading-relaxed mt-1">
-              Supervision consolidée et analyses sectorielles en temps réel des taux de scolarisation (TBS/TNS), des ratios d&apos;encadrement pédagogique par rapport aux normes UNESCO, et de la cartographie nationale des infrastructures scolaires du Niger.
+
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              {executiveLens === 'MINISTRE' &&
+                'Pilotage régalien consolidé : scolarisation TBS/TNS, parité F/G, déficit d\'encadrement UNESCO, résorption des paillotes et performance inter-directions.'}
+              {executiveLens === 'CAMOS_PTF' &&
+                'Suivi conjoint Primature (CAMOS) & Partenaires Techniques et Financiers (FCSE) : décaissements mutualisés, seuil d\'absorption 75%, ILD et additionnalité État.'}
+              {executiveLens === 'TERRITOIRES' &&
+                'Supervision déconcentrée des 8 DREN/URSE et 266 Communes (ANFICT) : péréquation, continuité pédagogique en zone de crise et réceptions 63m².'}
+              {executiveLens === 'ECOLES' &&
+                'Suivi de proximité des établissements, écoles de villages et CGDES/COGES : présence journalière, cantines, dotations WASH/solaire et kits ESU.'}
             </p>
+
+            {/* Sélecteur d'angle exécutif + Accès 1 clic Cockpit 3D CAMOS */}
+            <div className="pt-1 flex flex-wrap items-center gap-1.5">
+              {[
+                { id: 'MINISTRE' as const, label: 'Cabinet Ministre & SG' },
+                { id: 'CAMOS_PTF' as const, label: 'Primature CAMOS & PTF' },
+                { id: 'TERRITOIRES' as const, label: '8 DREN & Communes' },
+                { id: 'ECOLES' as const, label: 'Écoles & CGDES' }
+              ].map((lens) => (
+                <button
+                  key={lens.id}
+                  type="button"
+                  onClick={() => setExecutiveLens(lens.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    executiveLens === lens.id
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                  }`}
+                >
+                  {lens.label}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => onNavigateToModule('CAMOS_PRIMATURE', 'camos_cockpit_3d')}
+                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              >
+                <Landmark className="w-3.5 h-3.5" />
+                <span>Cockpit 3D CAMOS</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          {/* Widgets de synthèse en-tête */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="bg-white/15 backdrop-blur-md p-3 rounded-xl border border-white/20 text-center min-w-[120px]">
-              <div className="text-[10px] uppercase font-bold text-white/80 tracking-wider">Taux Scolarisation</div>
-              <div className="text-xl font-black text-amber-200 tabular-nums">78.4%</div>
-              <div className="text-[10px] text-white/90 font-semibold">+4.3% vs 2023</div>
+          {/* 4 Indicateurs de Synthèse Haute Lisibilité (sans backdrop-blur) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2.5 shrink-0 xl:w-[370px]">
+            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
+              <div className="text-[11px] font-medium text-slate-400">
+                {executiveLens === 'CAMOS_PTF' ? 'Décaissement FCSE' : 'Taux Scolarisation'}
+              </div>
+              <div className="text-xl font-black text-amber-300 tabular-nums mt-0.5">
+                {executiveLens === 'CAMOS_PTF' ? '79.3%' : '78.4%'}
+              </div>
+              <div className="text-[11px] text-emerald-400 font-semibold">
+                {executiveLens === 'CAMOS_PTF' ? '124.1 / 156.4 Mds FCFA' : '+4.3 pts vs 2023'}
+              </div>
             </div>
 
-            <div className="bg-white/15 backdrop-blur-md p-3 rounded-xl border border-white/20 text-center min-w-[120px]">
-              <div className="text-[10px] uppercase font-bold text-white/80 tracking-wider">Indice Parité F/G</div>
-              <div className="text-xl font-black text-white tabular-nums">0.92</div>
-              <div className="text-[10px] text-white/90 font-medium">Cible PSEF : 1.00</div>
+            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
+              <div className="text-[11px] font-medium text-slate-400">
+                {executiveLens === 'CAMOS_PTF' ? 'Absorption DREN' : 'Indice Parité F/G'}
+              </div>
+              <div className="text-xl font-black text-white tabular-nums mt-0.5">
+                {executiveLens === 'CAMOS_PTF' ? '81.9%' : '0.92'}
+              </div>
+              <div className="text-[11px] text-slate-300">
+                {executiveLens === 'CAMOS_PTF' ? 'Seuil PTF 75% dépassé' : 'Cible PSEF : 1.00'}
+              </div>
             </div>
 
-            <div className="bg-white/15 backdrop-blur-md p-3 rounded-xl border border-white/20 text-center min-w-[120px]">
-              <div className="text-[10px] uppercase font-bold text-white/80 tracking-wider">Ratio É/E National</div>
-              <div className="text-xl font-black text-white tabular-nums">56 : 1</div>
-              <div className="text-[10px] text-amber-200 font-medium">Norme UNESCO 40:1</div>
+            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
+              <div className="text-[11px] font-medium text-slate-400">
+                {executiveLens === 'ECOLES' ? 'Présence Terrain' : 'Ratio Élèves / Maître'}
+              </div>
+              <div className="text-xl font-black text-white tabular-nums mt-0.5">
+                {executiveLens === 'ECOLES' ? `${presenceToday}%` : '56 : 1'}
+              </div>
+              <div className="text-[11px] text-amber-300 font-medium">
+                {executiveLens === 'ECOLES' ? '22 890 UEI actives' : 'Norme UNESCO 40:1'}
+              </div>
+            </div>
+
+            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
+              <div className="text-[11px] font-medium text-slate-400">Continuité ESU / Crise</div>
+              <div className="text-xl font-black text-emerald-300 tabular-nums mt-0.5">
+                {resilienceSummary.tauxMoyenContinuitePct}%
+              </div>
+              <div className="text-[11px] text-slate-300 tabular-nums">
+                {resilienceSummary.totalCommunesSuivies} communes ESU
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Ticker télémétrique direct et boutons d'export intégrés dans la bannière */}
-        <div className="mt-3.5 pt-2.5 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-white/90 truncate">
-            <Activity className="w-4 h-4 text-amber-300 shrink-0 animate-pulse" />
-            <span className="font-bold text-amber-200">Flux Terrain :</span>
-            <span className="truncate text-white">{lastTelemetryMessage}</span>
+        {/* Barre inférieure sobre de synchronisation */}
+        <div className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300">
+          <div className="flex items-center gap-2 min-w-0">
+            <Activity className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="font-semibold text-slate-400 shrink-0">Dernière remontée :</span>
+            <span className="truncate text-slate-100">{lastTelemetryMessage}</span>
           </div>
-          
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 text-white/90 text-[11px]">
-            <span>Paquets traités : <strong className="text-white font-mono">{telemetryCounter}</strong></span>
-            <span>Synchro : <strong className="text-white font-mono">{lastRefreshed}</strong></span>
-            
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0 text-[11px]">
+            <span className="text-slate-400">
+              Synchro : <strong className="text-slate-100 font-mono">{lastRefreshed}</strong>
+            </span>
             <button
+              type="button"
               onClick={() => setIsLiveStreaming(!isLiveStreaming)}
-              className="px-2.5 py-1 rounded text-[10px] font-bold transition-colors bg-white/20 hover:bg-white/30 text-white border border-white/30"
+              className="px-2.5 py-1 rounded-lg font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer whitespace-nowrap"
             >
-              {isLiveStreaming ? 'PAUSE LIVE' : 'REPRENDRE'}
+              {isLiveStreaming ? 'Actualisation Auto : Active' : 'Actualisation en Pause'}
             </button>
           </div>
         </div>
@@ -1355,27 +1416,27 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          className="p-3.5 bg-gradient-to-r from-rose-950 via-rose-900 to-amber-950 text-white rounded-2xl border border-rose-700 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+          className="p-3.5 bg-rose-950 text-white rounded-2xl border border-rose-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-rose-500/30 border border-rose-400 shrink-0">
-              <Zap className="w-5 h-5 text-amber-300 animate-pulse fill-amber-300" />
+            <div className="p-2 rounded-xl bg-rose-900 border border-rose-700 shrink-0">
+              <Zap className="w-5 h-5 text-amber-300" />
             </div>
             <div>
               <div className="font-black text-rose-100 flex items-center gap-2">
                 <span className="text-sm">Mode Vue Adaptative Ministérielle Actif</span>
-                <span className="text-[10px] bg-rose-500 text-white px-2 py-0.5 rounded-full font-mono font-bold tracking-wide">
-                  HIÉRARCHIE D'URGENCE RÉGALIENNE
+                <span className="text-[10px] bg-rose-700 text-white px-2 py-0.5 rounded font-mono font-bold tracking-wide">
+                  PRIORITÉS RÉGALIENNES
                 </span>
               </div>
               <p className="text-[11px] text-rose-200/90 mt-0.5 leading-relaxed">
-                Widgets et indicateurs réorganisés en temps réel : <strong>1. Alertes terrain DREN prioritaires</strong> &gt; <strong>2. Échéances réglementaires</strong> &gt; <strong>3. KPIs sous seuils critiques</strong> (Paillotes 32.4%, Parité 0.88, WASH 41.2%) priorisés en tête de grille.
+                Widgets et indicateurs réorganisés par niveau d&apos;urgence : <strong>1. Alertes terrain DREN</strong> &gt; <strong>2. Échéances réglementaires</strong> &gt; <strong>3. KPIs sous seuils critiques</strong>.
               </p>
             </div>
           </div>
           <button
             onClick={handleToggleAdaptiveView}
-            className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-bold text-white shrink-0 self-start sm:self-auto cursor-pointer transition-colors"
+            className="px-3 py-1.5 bg-rose-800 hover:bg-rose-700 rounded-xl text-xs font-bold text-white shrink-0 self-start sm:self-auto cursor-pointer transition-colors"
           >
             Quitter la vue adaptative
           </button>
@@ -1724,12 +1785,12 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               onClick={handleToggleAdaptiveView}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all shrink-0 whitespace-nowrap ${
                 isAdaptiveView
-                  ? 'bg-gradient-to-r from-rose-700 to-amber-700 text-white ring-2 ring-rose-400 shadow-md'
-                  : 'bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300'
+                  ? 'bg-rose-700 text-white ring-2 ring-rose-400 shadow-xs'
+                  : 'bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-700'
               }`}
               title="Réorganiser automatiquement les widgets selon les priorités ministérielles (urgences, échéances, alertes)"
             >
-              <Zap className={`w-3.5 h-3.5 ${isAdaptiveView ? 'text-amber-200 fill-amber-200 animate-pulse' : 'text-rose-700'}`} />
+              <Zap className={`w-3.5 h-3.5 ${isAdaptiveView ? 'text-amber-200 fill-amber-200' : 'text-rose-700 dark:text-rose-400'}`} />
               <span>{isAdaptiveView ? 'Vue Adaptative : Active' : 'Vue Adaptative'}</span>
             </button>
 
@@ -1873,7 +1934,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                       }
                     }}
                     onClick={() => !isDragDropMode && card.targetModule && onNavigateToModule(card.targetModule as ActiveModuleId)}
-                    className={`bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-2.5 transition-all ${card.colorBorder} cursor-pointer group hover:shadow-sm relative ${
+                    className={`bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-2.5 transition-all ${card.colorBorder} cursor-pointer group hover:shadow-sm relative ${
                       isDragDropMode ? 'ring-2 ring-amber-400 ring-offset-1 cursor-grab active:cursor-grabbing' : ''
                     }`}
                   >
@@ -1885,13 +1946,13 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                     )}
 
                     {isAdaptiveView && ['card-schools-paillotes', 'card-students-parity', 'card-schools-wash', 'card-students-attendance', 'card-inspections-compliance'].includes(card.id) && (
-                      <div className="flex items-center gap-1 text-[9px] font-black text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md w-fit">
-                        <Flame className="w-2.5 h-2.5 fill-rose-600 text-rose-600 animate-pulse" />
+                      <div className="flex items-center gap-1 text-[9px] font-black text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-700 px-2 py-0.5 rounded-md w-fit">
+                        <Flame className="w-2.5 h-2.5 text-rose-600 dark:text-rose-400" />
                         <span>Priorité Ministérielle</span>
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between text-slate-500 text-xs font-semibold pl-1">
+                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300 text-xs font-semibold pl-1">
                       <span className="line-clamp-1">{card.title}</span>
                       <div className="flex items-center gap-1">
                         <button
@@ -1901,7 +1962,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                             toggleFavorite(card.id);
                           }}
                           className={`p-1 rounded-md transition-colors ${
-                            isFav ? 'text-amber-500 hover:text-amber-600' : 'text-slate-300 hover:text-amber-500'
+                            isFav ? 'text-amber-500 hover:text-amber-600' : 'text-slate-300 dark:text-slate-600 hover:text-amber-500'
                           }`}
                           title={isFav ? "Retirer des favoris" : "Ajouter aux favoris"}
                         >
@@ -1914,37 +1975,36 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                     </div>
 
                     <div className="flex items-baseline justify-between gap-2">
-                      <div className="text-2xl font-black text-slate-900 tabular-nums">
+                      <div className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
                         {card.value}
                       </div>
                       {card.trendType === 'live' && (
-                        <span className="flex items-center gap-1 text-[9px] font-mono font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full animate-pulse">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                          LIVE
+                        <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                          Temps réel
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold">
                       {card.trendType === 'positive' ? (
-                        <TrendingUp className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       ) : card.trendType === 'warning' ? (
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                       ) : (
-                        <Activity className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <Activity className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                       )}
                       <span className={
-                        card.trendType === 'positive' ? 'text-emerald-800' :
-                        card.trendType === 'warning' ? 'text-amber-800' : 'text-blue-800'
+                        card.trendType === 'positive' ? 'text-emerald-800 dark:text-emerald-300' :
+                        card.trendType === 'warning' ? 'text-amber-800 dark:text-amber-300' : 'text-blue-800 dark:text-blue-300'
                       }>
                         {card.trend}
                       </span>
                     </div>
 
                     {isGridDetailed && (
-                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
                         <span className="line-clamp-1">{card.sublabel}</span>
-                        <span className="font-mono font-bold text-slate-400 shrink-0 ml-1">
+                        <span className="font-mono font-bold text-slate-500 dark:text-slate-400 shrink-0 ml-1">
                           {card.badge}
                         </span>
                       </div>

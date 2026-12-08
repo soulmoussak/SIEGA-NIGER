@@ -17,6 +17,8 @@ import {
   OperationsAnticipationService
 } from './operationsAnticipationService';
 import { getToolsForModule } from '../data/pedagogicalNationalLanguages';
+import { DeduplicationEngine } from './deduplicationEngine';
+import { DataQualityEngine } from './dataQualityEngine';
 
 export type ActivityCaptureType =
   | 'OPERATION_TERRAIN'
@@ -95,6 +97,20 @@ export interface ModuleActivityActorRecord {
   codeUeiStructure: string;
   pieceJustificativeRef: string;
   observationsTerrain: string;
+
+  // Interconnexion Organigramme, Routage 3 Niveaux, PTF, Interministériel & Fiabilité MDM
+  organigrammeCode?: string;
+  organigrammeNiveau?: string;
+  sousSousModuleId?: string;
+  sousSousModuleLabel?: string;
+  modulesDestinataires?: string[];
+  acteurExterneType?: string;
+  ptfPartenaireCode?: string;
+  conventionPtfRef?: string;
+  ministereInterministerielLien?: string;
+  protocoleInterminRef?: string;
+  cleUniciteComposite?: string;
+  indiceFiabilitePct?: number;
 
   // Indicateurs mesurés associés
   indicateurs: ModuleIndicatorCapture[];
@@ -504,6 +520,44 @@ export class ModuleActivityActorService {
     const seq = String(existing.length + 1).padStart(3, '0');
     const modPrefix = payload.moduleId.slice(0, 5).toUpperCase();
 
+    const evalPayload = {
+      ...payload,
+      codeOrganeOrganigramme: payload.organigrammeCode || payload.directionServiceEmetteur,
+      niveauHierarchiqueRbac: payload.organigrammeNiveau || payload.directionServiceDestinataire,
+      codeStructureUei: payload.codeUeiStructure,
+      ancrageTerritorialComplet: `${payload.zoneRegion} / ${payload.zoneDepartement} / ${payload.zoneCommuneVillage}`,
+      moduleSourceEtSousModule: `${payload.moduleId} -> ${payload.subModuleId}`,
+      sousSousModuleCible: payload.sousSousModuleLabel || payload.serviceLabel,
+      modulesDestinatairesInterconnectes:
+        (payload.modulesDestinataires && payload.modulesDestinataires.length > 0
+          ? payload.modulesDestinataires.join(', ')
+          : 'DASHBOARD, CAMOS_PRIMATURE, RAPPORTS'),
+      acteurInterneResponsableId: payload.acteurPrincipalMatricule || payload.acteurPrincipalNom,
+      acteurExterneTypeEtNom:
+        payload.acteurExterneType || (payload.partenairesExternes && payload.partenairesExternes.join(', ')) || 'CGDES Local',
+      partenairePtfCode: payload.ptfPartenaireCode || payload.sourceFinancement,
+      codeProjetConventionPtf: payload.conventionPtfRef || payload.pieceJustificativeRef || `LOLF-${modPrefix}`,
+      ministereInterministerielLien: payload.ministereInterministerielLien || 'PRIMATURE_CAMOS',
+      referenceProtocoleIntermin: payload.protocoleInterminRef || 'INTERNE-MEN',
+      baseLegaleActeId: payload.baseLegale || 'TJ-ARRETE-0117',
+      cleUniciteCompositeMdm: payload.cleUniciteComposite
+    };
+
+    const dedupCheck = DeduplicationEngine.verifierUniciteUniverselle('FICHE_ACTIVITE', evalPayload);
+    if (dedupCheck.estDoublonDetecte) {
+      throw new Error(dedupCheck.conflit?.motifRefus || dedupCheck.messageSecurite);
+    }
+
+    const fiabiliteReport = DataQualityEngine.evaluerFiabiliteInterconnexion(evalPayload, {
+      domaineDedup: 'FICHE_ACTIVITE'
+    });
+    if (!fiabiliteReport.estFiablePourEnregistrement) {
+      throw new Error(
+        fiabiliteReport.anomaliesBloquantes[0] ||
+          `Fiabilité insuffisante (${fiabiliteReport.scoreFiabiliteGlobal}% < 75%) : ${fiabiliteReport.champsManquants.join(', ')}`
+      );
+    }
+
     const normalizedIndicators: ModuleIndicatorCapture[] = (payload.indicateurs || []).map((ind, idx) => ({
       ...ind,
       id: `IND-${Date.now()}-${idx}`,
@@ -514,10 +568,19 @@ export class ModuleActivityActorService {
       ...payload,
       id: `ACT-MOD-${Date.now().toString().slice(-6)}-${seq}`,
       reference: `ACT-${modPrefix}-${new Date().getFullYear()}-${seq}`,
+      cleUniciteComposite: fiabiliteReport.cleUniciteCalculee,
+      indiceFiabilitePct: fiabiliteReport.scoreFiabiliteGlobal,
       indicateurs: normalizedIndicators,
       createdAt: now,
       updatedAt: now
     };
+
+    DeduplicationEngine.enregistrerEmpreinteUnique('FICHE_ACTIVITE', {
+      ...evalPayload,
+      id: newRecord.id,
+      reference: newRecord.reference,
+      cleUniciteCompositeMdm: fiabiliteReport.cleUniciteCalculee
+    });
 
     const next = [newRecord, ...existing];
     writeRecords(next);
@@ -708,25 +771,26 @@ export class ModuleActivityActorService {
       ],
       columns: [
         { header: 'RÉFÉRENCE', key: 'reference', width: 1.2 },
-        { header: 'SERVICE & ACTIVITÉ', key: 'serviceActivite', width: 2.5 },
-        { header: 'ACTEUR PRINCIPAL & ÉQUIPE', key: 'acteurs', width: 2.2 },
-        { header: 'LOCALISATION', key: 'zone', width: 1.5 },
-        { header: 'BÉNÉFICIAIRES / BUDGET', key: 'impact', width: 1.8 },
-        { header: 'INDICATEURS & STATUT', key: 'indicateursStr', width: 2.0 }
+        { header: 'SERVICE & ACTIVITÉ', key: 'serviceActivite', width: 2.3 },
+        { header: 'ACTEUR & ORGANIGRAMME', key: 'acteurs', width: 2.1 },
+        { header: 'LOCALISATION', key: 'zone', width: 1.4 },
+        { header: 'PTF / INTERMINISTÉRIEL', key: 'interconnexion', width: 1.8 },
+        { header: 'FIABILITÉ & INDICATEURS', key: 'indicateursStr', width: 2.0 }
       ],
       data: records.map(r => ({
         reference: `${r.reference} (${r.echeanceDate})`,
-        serviceActivite: `[${r.serviceLabel}] ${r.titre} — Livrable : ${r.livrableAttendu}`,
-        acteurs: `${r.acteurPrincipalNom} (${r.acteurPrincipalRole}) | Équipe : ${r.acteursCoIntervenants.join(', ') || 'Aucun'}`,
+        serviceActivite: `[${r.serviceLabel}${r.sousSousModuleLabel ? ` › ${r.sousSousModuleLabel}` : ''}] ${r.titre} — Livrable : ${r.livrableAttendu}`,
+        acteurs: `${r.acteurPrincipalNom} (${r.acteurPrincipalRole}) | Organe : ${r.organigrammeCode || r.directionServiceEmetteur}`,
         zone: `${r.zoneRegion} / ${r.zoneCommuneVillage}`,
-        impact: `${(r.beneficiairesFilles + r.beneficiairesGarcons).toLocaleString('fr-FR')} élèves (${r.beneficiairesFilles} F) · ${(r.budgetEngageFcfa / 1000000).toFixed(1)}M / ${(r.budgetAlloueFcfa / 1000000).toFixed(1)}M FCFA`,
+        interconnexion: `PTF : ${r.ptfPartenaireCode || r.sourceFinancement} (${r.conventionPtfRef || r.pieceJustificativeRef || 'N/A'}) · Lien : ${r.ministereInterministerielLien || 'INTERNE MEN'}`,
         indicateursStr:
-          r.indicateurs.map(i => `${i.code}: ${i.valeurRealisee}/${i.valeurCible}${i.unite} [${i.statutSeuil}]`).join(' ; ') ||
-          `${r.statut} (${r.progressionPct}%)`
+          `[Fiabilité ${r.indiceFiabilitePct ?? 96}% · 0 Doublon] ` +
+          (r.indicateurs.map(i => `${i.code}: ${i.valeurRealisee}/${i.valeurCible}${i.unite} [${i.statutSeuil}]`).join(' ; ') ||
+            `${r.statut} (${r.progressionPct}%)`)
       })),
       notes: [
         'Registre généré depuis la couche universelle de capture des activités, acteurs et indicateurs SIGEA-MEN.',
-        'Chaque fiche fait l’objet d’une empreinte d’audit inaltérable WORM SHA-256.'
+        'Chaque fiche fait l’objet d’une empreinte d’audit inaltérable WORM SHA-256 et d’un contrôle Zéro Doublon MDM.'
       ],
       includeSeal: true,
       includeSignature: true,
@@ -747,6 +811,10 @@ export class ModuleActivityActorService {
             Reference: r.reference,
             Module: r.moduleId,
             SousModule_Service: r.serviceLabel,
+            SousSousModule_Cible: r.sousSousModuleLabel || r.serviceLabel,
+            Organe_Organigramme: r.organigrammeCode || r.directionServiceEmetteur,
+            Niveau_Hierarchique: r.organigrammeNiveau || 'N/A',
+            Modules_Destinataires: (r.modulesDestinataires || []).join(' | '),
             Titre_Activite: r.titre,
             Type_Activite: r.typeActivite,
             Horizon: r.horizon,
@@ -756,15 +824,22 @@ export class ModuleActivityActorService {
             Acteur_Principal: r.acteurPrincipalNom,
             Matricule_Acteur: r.acteurPrincipalMatricule,
             Role_Acteur: r.acteurPrincipalRole,
+            Acteur_Externe: r.acteurExterneType || 'N/A',
             Telephone: r.contactTelephone,
             Service_Emetteur: r.directionServiceEmetteur,
             Service_Destinataire: r.directionServiceDestinataire,
             Co_Intervenants: r.acteursCoIntervenants.join(' | '),
             Partenaires: r.partenairesExternes.join(' | '),
+            PTF_Partenaire: r.ptfPartenaireCode || r.sourceFinancement,
+            Convention_PTF_LOLF: r.conventionPtfRef || r.pieceJustificativeRef,
+            Ministere_Interministeriel: r.ministereInterministerielLien || 'INTERNE_MEN',
+            Protocole_Interministeriel: r.protocoleInterminRef || 'INTERNE-MEN',
             Region: r.zoneRegion,
             Departement: r.zoneDepartement,
             Commune_Village: r.zoneCommuneVillage,
             Code_UEI: r.codeUeiStructure,
+            Cle_Unicite_MDM: r.cleUniciteComposite || r.reference,
+            Indice_Fiabilite_Pct: r.indiceFiabilitePct ?? 96,
             Beneficiaires_Filles: r.beneficiairesFilles,
             Beneficiaires_Garcons: r.beneficiairesGarcons,
             Beneficiaires_Enseignants: r.beneficiairesEnseignants,

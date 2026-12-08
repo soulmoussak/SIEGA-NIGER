@@ -18,6 +18,15 @@ import {
 import { SpeechDictationButton } from '../common/SpeechDictationButton';
 import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
 import { SIGEAUser } from '../../types/sigea';
+import { InterconnectedSigeaFieldsBlock } from '../common/InterconnectedSigeaFieldsBlock';
+import { AntiDoublonModal } from '../common/AntiDoublonModal';
+import { DeduplicationEngine, ConflitDoublon } from '../../services/deduplicationEngine';
+import {
+  ORGANES_MEN_REFERENTIEL,
+  PTF_PARTENAIRES_REFERENTIEL,
+  MINISTERES_INTERMINISTERIELS_REFERENTIEL,
+  ACTEURS_EXTERNES_TYPES
+} from '../../data/sigeaInterconnectedFormsRegistry';
 
 export type RichFieldType =
   | 'text'
@@ -75,7 +84,22 @@ export const RichMultiSectionForm: React.FC<RichMultiSectionFormProps> = ({
   onSubmitForm
 }) => {
   const buildDefaults = () => {
-    const acc: Record<string, any> = {};
+    const acc: Record<string, any> = {
+      codeOrganeOrganigramme: ORGANES_MEN_REFERENTIEL[currentUser.niveau >= 9 ? 13 : 5] || ORGANES_MEN_REFERENTIEL[1],
+      niveauHierarchiqueRbac: `Niveau ${currentUser.niveau} -> Tutelle Directe`,
+      codeStructureUei: currentUser.structureId || 'UEI-MEN-001',
+      ancrageTerritorialComplet: `${currentUser.region && currentUser.region !== 'National' ? currentUser.region : 'Niamey'} / Chef-lieu / Commune`,
+      moduleSourceEtSousModule: `${formCode} -> fiche_detaillee`,
+      sousSousModuleCible: title,
+      modulesDestinatairesInterconnectes: 'DASHBOARD, CAMOS_PRIMATURE, RAPPORTS, MDM',
+      acteurInterneResponsableId: `${currentUser.matricule || currentUser.login} · ${currentUser.prenom} ${currentUser.nom}`,
+      acteurExterneTypeEtNom: ACTEURS_EXTERNES_TYPES[0],
+      partenairePtfCode: PTF_PARTENAIRES_REFERENTIEL[0],
+      codeProjetConventionPtf: `LOLF-${formCode.slice(0, 6)}-2026`,
+      ministereInterministerielLien: MINISTERES_INTERMINISTERIELS_REFERENTIEL[1],
+      referenceProtocoleIntermin: `PASS-${formCode.slice(0, 4)}-2026`,
+      baseLegaleActeId: legalBasis
+    };
     fields.forEach(f => {
       if (initialValues && initialValues[f.key] !== undefined) {
         acc[f.key] = initialValues[f.key];
@@ -104,6 +128,8 @@ export const RichMultiSectionForm: React.FC<RichMultiSectionFormProps> = ({
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
+  const [conflitDoublon, setConflitDoublon] = useState<ConflitDoublon | null>(null);
+  const [isAntiDoublonModalOpen, setIsAntiDoublonModalOpen] = useState(false);
 
   React.useEffect(() => {
     if (initialValues) {
@@ -172,8 +198,28 @@ export const RichMultiSectionForm: React.FC<RichMultiSectionFormProps> = ({
       return;
     }
 
+    const dedupCheck = DeduplicationEngine.verifierUniciteUniverselle(formCode, {
+      ...values,
+      nom: values.titre || values.nomComplet || values.ecoleNom || values.codeDossier || title,
+      codeStructureUei: values.codeStructureUei || values.codeUei || values.ecoleCode,
+      region: values.region || currentUser.region
+    });
+
+    if (dedupCheck.estDoublonDetecte && dedupCheck.conflit) {
+      setConflitDoublon(dedupCheck.conflit);
+      setIsAntiDoublonModalOpen(true);
+      return;
+    }
+
+    DeduplicationEngine.enregistrerEmpreinteUnique(formCode, {
+      ...values,
+      nom: values.titre || values.nomComplet || values.ecoleNom || values.codeDossier || title,
+      codeStructureUei: values.codeStructureUei || values.codeUei || values.ecoleCode,
+      region: values.region || currentUser.region
+    });
+
     onSubmitForm(values);
-    setSavedBanner(`Fiche ${formCode} validée et enregistrée avec succès (${completedCount}/${fields.length} champs renseignés).`);
+    setSavedBanner(`Fiche ${formCode} validée sans doublon et enregistrée avec succès (${completedCount}/${fields.length} champs renseignés).`);
     setTimeout(() => setSavedBanner(null), 6000);
   };
 
@@ -520,6 +566,24 @@ export const RichMultiSectionForm: React.FC<RichMultiSectionFormProps> = ({
           </div>
         );
       })}
+
+      <InterconnectedSigeaFieldsBlock
+        moduleId={formCode}
+        subModuleId={formCode}
+        domaineDedup={formCode}
+        values={values}
+        onChange={updateValue}
+        compact={true}
+        defaultExpanded={false}
+      />
+
+      <AntiDoublonModal
+        isOpen={isAntiDoublonModalOpen}
+        onClose={() => setIsAntiDoublonModalOpen(false)}
+        conflit={conflitDoublon}
+        donneesSaisies={values}
+        onCorrigerSaisie={() => setIsAntiDoublonModalOpen(false)}
+      />
     </form>
   );
 };

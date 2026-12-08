@@ -309,6 +309,19 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
         { moduleId: 'REFERENCEMENT_INTERMINISTERIEL', label: 'Guichet Action Sociale & Santé', roleActors: 'MASPFPE / MSP', relation: 'Prise en charge sociale & sanitaire' },
         { moduleId: 'DASHBOARD', label: 'Tableau de Bord & Corrélations D3', roleActors: 'Cabinet / DEP', relation: 'Indicateurs de continuité communale' }
       ]
+    },
+    CAMOS_PRIMATURE: {
+      titreLigne: 'Chaîne Primature CAMOS : PSEF/PTSEF & FCSE (6 Ministères · 8 PTF · ANFICT · Villages/CGDES)',
+      descriptionLogique: 'Assure la coordination stratégique Primature/Cabinet, la gestion mutualisée du FCSE (BCEAO/Trésor), la péréquation ANFICT (63m² PMR) et les visas SIGMAP/ARCOP jusqu\'aux villages.',
+      acteursImpliques: ['Cabinet Premier Ministre / CAMOS (N0)', 'Ministre Éducation & 5 Ministères (N0)', '8 Bailleurs PTF / UNICEF', '8 DREN/URSE, ANFICT & CGDES'],
+      precedents: [
+        { moduleId: 'DASHBOARD', label: 'Tableau de Bord Exécutif', roleActors: 'Cabinet / DEP', relation: 'Indicateurs sectoriels agrégés' },
+        { moduleId: 'DAF', label: 'Finances LOLF & BCEAO', roleActors: 'DAF / MFIN', relation: 'Délégations & rapprochements RSF' }
+      ],
+      suivants: [
+        { moduleId: 'GOUVERNANCE_TERRITORIALE_VILLAGES', label: 'Communes & Villages', roleActors: 'ANFICT / CGDES', relation: 'Déploiement dernier kilomètre' },
+        { moduleId: 'RAPPORTS', label: 'Rapports Nationaux Automatisés', roleActors: 'Comité National', relation: 'Revues conjointes PTF/État' }
+      ]
     }
   };
 

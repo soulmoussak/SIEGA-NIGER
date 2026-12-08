@@ -3,12 +3,21 @@
  * Conforme aux Décrets N° 2021-319/PM, 2021-349/PRN et Arrêtés N° 0116 et 0117/MEN
  */
 
+import {
+  SOCLE_CANONIQUE_16_CHAMPS,
+  ORGANES_MEN_REFERENTIEL,
+  PTF_PARTENAIRES_REFERENTIEL,
+  MINISTERES_INTERMINISTERIELS_REFERENTIEL,
+  ACTEURS_EXTERNES_TYPES
+} from './sigeaInterconnectedFormsRegistry';
+
 export interface MasterSubFormColDef {
   id: string;
   label: string;
   type: 'text' | 'number' | 'select';
   options?: string[];
   placeholder?: string;
+  description?: string;
 }
 
 export interface MasterSubFormConfig {
@@ -16,6 +25,8 @@ export interface MasterSubFormConfig {
   titreMaster: string;
   description: string;
   badgeLoi: string;
+  nombreChampsAjoutes?: number;
+  cleUniciteComposite?: string;
   champsMaster: Array<{
     id: string;
     label: string;
@@ -24,6 +35,7 @@ export interface MasterSubFormConfig {
     options?: string[];
     requis?: boolean;
     defaultValue?: any;
+    description?: string;
   }>;
   sousFormulaireTitre: string;
   sousFormulaireDescription: string;
@@ -1013,6 +1025,105 @@ export const MEN_HIERARCHICAL_LINKS: Record<number, HierarchicalLinkDef> = {
     }
   }
 };
+
+// Enrichissement systématique des 23 niveaux (0..22) avec champs d'interconnexion,
+// descriptions de champs, colonnes de traçabilité et garantie Zéro Doublon.
+Object.values(MEN_HIERARCHICAL_LINKS).forEach(link => {
+  const cfg = link.masterSubFormDef;
+  const existingIds = new Set(cfg.champsMaster.map(c => c.id));
+  const extraMasterFields = SOCLE_CANONIQUE_16_CHAMPS.filter(
+    f =>
+      f.type !== 'checkbox' &&
+      !existingIds.has(f.id) &&
+      f.id !== 'niveauHierarchiqueRbac' &&
+      f.id !== 'indiceFiabiliteDonneePct'
+  ).map(f => {
+    let defaultVal: any = undefined;
+    if (f.id === 'codeOrganeOrganigramme') {
+      defaultVal =
+        ORGANES_MEN_REFERENTIEL.find(o => o.includes(`Niveau ${link.niveau}`) || o.includes(link.titreCourt)) ||
+        ORGANES_MEN_REFERENTIEL[0];
+    } else if (f.id === 'codeStructureUei') {
+      defaultVal = `UEI-${link.code}-001`;
+    } else if (f.id === 'ancrageTerritorialComplet') {
+      defaultVal = link.perimetreTerritorial;
+    } else if (f.id === 'moduleSourceEtSousModule') {
+      defaultVal = `${link.modulesHabilites[0] || 'WORKSPACE'} -> niveau_${link.niveau}`;
+    } else if (f.id === 'sousSousModuleCible') {
+      defaultVal = cfg.titreMaster;
+    } else if (f.id === 'modulesDestinatairesInterconnectes') {
+      defaultVal = link.modulesHabilites.slice(0, 5).join(', ');
+    } else if (f.id === 'acteurInterneResponsableId') {
+      defaultVal = `${link.titreCourt} · ${link.superieurAdminNom}`;
+    } else if (f.id === 'acteurExterneTypeEtNom') {
+      defaultVal = ACTEURS_EXTERNES_TYPES[0];
+    } else if (f.id === 'partenairePtfCode') {
+      defaultVal = PTF_PARTENAIRES_REFERENTIEL[0];
+    } else if (f.id === 'codeProjetConventionPtf') {
+      defaultVal = `LOLF-${link.code}-2026`;
+    } else if (f.id === 'ministereInterministerielLien') {
+      defaultVal = MINISTERES_INTERMINISTERIELS_REFERENTIEL[1];
+    } else if (f.id === 'referenceProtocoleIntermin') {
+      defaultVal = 'INTERNE-MEN';
+    } else if (f.id === 'baseLegaleActeId') {
+      defaultVal = link.baseLegale;
+    } else if (f.id === 'cleUniciteCompositeMdm') {
+      defaultVal = `${cfg.codeFormulaire}|${link.code}|AUTO`;
+    }
+
+    return {
+      id: f.id,
+      label: f.label,
+      type: (f.type === 'checkbox' ? 'text' : f.type) as 'text' | 'textarea' | 'select' | 'number' | 'date',
+      placeholder: f.placeholder,
+      options: f.options,
+      requis: f.requis,
+      defaultValue: defaultVal,
+      description: f.description
+    };
+  });
+
+  cfg.champsMaster = [
+    ...cfg.champsMaster.map(c => ({
+      ...c,
+      description: c.description || `Champ hiérarchique obligatoire (${link.code}) — ${cfg.badgeLoi}`
+    })),
+    ...extraMasterFields
+  ];
+
+  const colIds = new Set(cfg.sousFormulaireColonnes.map(col => col.id));
+  if (!colIds.has('codeUeiLigne')) {
+    cfg.sousFormulaireColonnes.push({
+      id: 'codeUeiLigne',
+      label: 'Code Structure / UEI',
+      type: 'text',
+      placeholder: 'UEI-MEN-001',
+      description: 'Code unique MDM de la structure rattachée à la ligne'
+    });
+  }
+  if (!colIds.has('ptfOuActeurLigne')) {
+    cfg.sousFormulaireColonnes.push({
+      id: 'ptfOuActeurLigne',
+      label: 'PTF / Acteur Externe / Ministère',
+      type: 'text',
+      placeholder: 'État LOLF / CGDES / PTF',
+      description: 'Co-financeur, acteur externe ou passerelle interministérielle de la ligne'
+    });
+  }
+  cfg.sousFormulaireColonnes = cfg.sousFormulaireColonnes.map(col => ({
+    ...col,
+    description: col.description || `Colonne tabulaire vérifiée (${cfg.sousFormulaireTitre})`
+  }));
+
+  cfg.lignesInitiales = cfg.lignesInitiales.map((row, idx) => ({
+    ...row,
+    codeUeiLigne: row.codeUeiLigne || `UEI-NIV${String(link.niveau).padStart(2, '0')}-${String(idx + 1).padStart(3, '0')}`,
+    ptfOuActeurLigne: row.ptfOuActeurLigne || 'Budget État LOLF · MEN / CGDES'
+  }));
+
+  cfg.nombreChampsAjoutes = extraMasterFields.length + 2;
+  cfg.cleUniciteComposite = `${cfg.codeFormulaire} + codeOrganeOrganigramme + codeStructureUei + periode`;
+});
 
 /**
  * Fonctions Utilitaires d'Accès aux Liens Hiérarchiques de l'Organigramme

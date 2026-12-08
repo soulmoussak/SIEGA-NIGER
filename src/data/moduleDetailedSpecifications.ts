@@ -4,6 +4,8 @@
 // Modèle de Spécification en 18 Axes Normalisés (Norme MEN-ARCH-2026)
 // ==========================================================================
 
+import { getEnrichedFormBundleForModule } from './sigeaInterconnectedFormsRegistry';
+
 export interface FicheIdentite {
   code: string;
   nom: string;
@@ -70,6 +72,8 @@ export interface ChampEntite {
   nullable: boolean;
   regleValidation: string;
   sensibilite: 'PUBLIQUE' | 'USAGE_INTERNE' | 'CONFIDENTIEL' | 'SECRET_DEFENSE_REGALIEN';
+  description?: string;
+  categorieInterconnexion?: string;
 }
 
 export interface EntiteModele {
@@ -122,6 +126,31 @@ export interface FormulaireUi {
   conditionnels: string[];
   messagesErreur: string[];
   accessibilite: string;
+  nombreChampsAjoutes?: number;
+  champsDetailles?: Array<{
+    id: string;
+    label: string;
+    type: string;
+    categorie: string;
+    description: string;
+    regleValidation: string;
+    requis: boolean;
+    modulesCiblesPropagation: string[];
+  }>;
+  sousFormulaireTitre?: string;
+  sousFormulaireColonnes?: Array<{
+    id: string;
+    label: string;
+    type: string;
+    description: string;
+  }>;
+  organesOrganigramme?: string[];
+  acteursLies?: string[];
+  ptfLies?: string[];
+  ministeresInterministeriels?: string[];
+  modulesInterconnectes?: string[];
+  cleUniciteComposite?: string;
+  regleFiabilite?: string;
 }
 
 export interface VueUi {
@@ -1578,6 +1607,17 @@ const ALL_SIGEA_MODULE_META: Record<string, ModuleMetaDescriptor> = {
     entitePrincipale: 'SuiviPedagogiqueCriseRecord / CommuneResilienceKpi',
     regleCles: { id: 'RG-M87-01', condition: 'Élève PDI signalé avec risque décrochage critique ou besoin médical/social urgent', resultat: 'Ouverture immédiate fiche de transfert MASPFPE/MSP et plan de rattrapage accéléré', exception: 'Aucune', message: 'Tout apprenant en contexte de crise doit disposer d\'une modalité active de continuité pédagogique.' }
   },
+  CAMOS_PRIMATURE: {
+    code: 'MOD-88-CAMOS',
+    nom: 'Cockpit 3D eGov CAMOS (Primature) — Coordination PSEF/PTSEF & FCSE',
+    domaine: 'Gouvernance Souveraine & Primature',
+    proprietaire: 'CAMOS · Cabinet du Premier Ministre (Primature)',
+    criticite: 'VITALE',
+    dependances: ['MOD-01-TDB', 'MOD-40-FIN', 'MOD-70-DAF', 'MOD-82-TERRVIL'],
+    vuesCles: ['Scène 3D Spatiale Primature→Villages', 'Performance, Défis & Solutions Acteurs', 'Gouvernance COPIL, Arbitrage N+1 & Protocoles', 'Passerelles Temps Réel & e-Portail', 'Dialogue & Suggestions Multi-Acteurs', '6 Ministères PSEF & EPA', '8 PTF FCSE, 4 Domaines & Audits', 'ANFICT, Normes 63m² & CGDES', 'SIGMAP DAO & Approbations eGov'],
+    entitePrincipale: 'CamosApprovalChainItem / FcsePartnerRecord',
+    regleCles: { id: 'RG-M88-01', condition: 'Taux absorption FCSE DREN < 75% ou dossier SIGMAP sans ANO PTF/DGCMP', resultat: 'Blocage libération tranche conditionnelle suivante et alerte Comité de Pilotage Primature', exception: 'Dérogation motivée Revue Conjointe État-PTF', message: 'Conformité FCSE et visa CAMOS/SIGMAP requis avant décaissement Trésor.' }
+  },
   ADMIN_PLATEFORME: {
     code: 'MOD-81-ADMIN',
     nom: 'Administration Technique Plateforme & Super-Administration DSI',
@@ -1813,16 +1853,187 @@ function buildModuleSpecification(moduleId: string, meta: ModuleMetaDescriptor):
   };
 }
 
+function enrichSpecificationWithBundle(
+  moduleId: string,
+  spec: SpecificationCompleteModule
+): SpecificationCompleteModule {
+  const bundle = getEnrichedFormBundleForModule(moduleId);
+  const shortCode = spec.identite.code.replace('MOD-', 'M').split('-').slice(0, 2).join('');
+  const allBundleFields = [...bundle.champsSocle, ...bundle.champsMetier];
+
+  const primaryEntity = spec.modeleDonnees[0];
+  const existingChampNames = new Set((primaryEntity?.champs || []).map(c => c.nom));
+  const extraEntityChamps: ChampEntite[] = allBundleFields
+    .filter(f => !existingChampNames.has(f.id))
+    .map(f => ({
+      nom: f.id,
+      type: f.type === 'number' ? 'decimal' : f.type === 'checkbox' ? 'boolean' : 'string',
+      nullable: !f.requis,
+      regleValidation: f.regleValidation,
+      sensibilite: f.sensibilite,
+      description: f.description,
+      categorieInterconnexion: f.categorie
+    }));
+
+  const enrichedModeleDonnees: EntiteModele[] = primaryEntity
+    ? [
+        {
+          ...primaryEntity,
+          champs: [
+            ...primaryEntity.champs.map(ch => ({
+              ...ch,
+              description: ch.description || `Champ métier cœur (${primaryEntity.nom}) — ${ch.regleValidation}`
+            })),
+            ...extraEntityChamps
+          ],
+          relations: Array.from(
+            new Set([
+              ...primaryEntity.relations,
+              `Organes MEN : ${bundle.organesOrganigrammeImpliques.join(', ')}`,
+              `Acteurs : ${bundle.acteursInternesExternesLies.join(', ')}`,
+              `PTF/Bailleurs : ${bundle.partenairesPtfLies.join(', ')}`,
+              `Interministériel : ${bundle.ministeresInterministerielsLies.join(', ')}`,
+              `Modules interconnectés : ${bundle.modulesEtSousModulesInterconnectes.join(', ')}`
+            ])
+          ),
+          contraintes: Array.from(
+            new Set([
+              ...primaryEntity.contraintes,
+              `Clé composite anti-doublon MDM : ${bundle.cleUniciteCompositeFormule}`,
+              'Contrôle fiabilité DataQualityEngine >= 75% (cible >= 95%) & scellement WORM SHA-256'
+            ])
+          )
+        },
+        ...spec.modeleDonnees.slice(1)
+      ]
+    : spec.modeleDonnees;
+
+  const detailedFieldsPayload = allBundleFields.map(f => ({
+    id: f.id,
+    label: f.label,
+    type: f.type,
+    categorie: f.categorie,
+    description: f.description,
+    regleValidation: f.regleValidation,
+    requis: f.requis,
+    modulesCiblesPropagation: f.modulesCiblesPropagation
+  }));
+
+  const primaryForm = spec.formulaires[0];
+  const mergedFormLabels = Array.from(
+    new Set([...(primaryForm?.champs || []), ...allBundleFields.map(f => f.label)])
+  );
+
+  const enrichedFormulaires: FormulaireUi[] = [
+    ...(primaryForm
+      ? [
+          {
+            ...primaryForm,
+            champs: mergedFormLabels,
+            validations: Array.from(
+              new Set([
+                ...primaryForm.validations,
+                'Contrôle Zéro Doublon temps réel DeduplicationEngine (exact + phonétique)',
+                'Indice de fiabilité DataQualityEngine >= 75% & Base légale Art. 1.7 valide'
+              ])
+            ),
+            nombreChampsAjoutes: bundle.nombreTotalChampsEnrichis,
+            champsDetailles: detailedFieldsPayload,
+            sousFormulaireTitre: bundle.sousFormulaireMaitreTitre,
+            sousFormulaireColonnes: bundle.sousFormulaireColonnes.map(col => ({
+              id: col.id,
+              label: col.label,
+              type: col.type,
+              description: col.description
+            })),
+            organesOrganigramme: bundle.organesOrganigrammeImpliques,
+            acteursLies: bundle.acteursInternesExternesLies,
+            ptfLies: bundle.partenairesPtfLies,
+            ministeresInterministeriels: bundle.ministeresInterministerielsLies,
+            modulesInterconnectes: bundle.modulesEtSousModulesInterconnectes,
+            cleUniciteComposite: bundle.cleUniciteCompositeFormule,
+            regleFiabilite: bundle.garantieFiabiliteRegles.join(' | ')
+          }
+        ]
+      : []),
+    {
+      id: `FRM-${shortCode}-SF01`,
+      titre: `${bundle.sousFormulaireMaitreTitre} (${bundle.ficheSaisieTerrainTitre})`,
+      champs: [
+        ...bundle.sousFormulaireColonnes.map(c => c.label),
+        ...bundle.champsMetier.map(c => c.label)
+      ],
+      validations: [
+        'Unicité stricte des lignes par clé composite MDM (aucun doublon toléré)',
+        'Cohérence budgétaire, territoriale (DREN/DDEP/Village) et juridique vérifiée'
+      ],
+      conditionnels: [
+        'Propagation automatique vers les modules récepteurs et le Cockpit CAMOS Primature après validation N+1'
+      ],
+      messagesErreur: [
+        'Doublon détecté sur la clé composite MDM ou indice de fiabilité < 75%.'
+      ],
+      accessibilite: 'Dictée vocale terrain (Alt+V), saisie hors-ligne IndexedDB et contraste WCAG AAA.',
+      nombreChampsAjoutes: bundle.nombreTotalChampsEnrichis,
+      champsDetailles: detailedFieldsPayload,
+      sousFormulaireTitre: bundle.sousFormulaireMaitreTitre,
+      sousFormulaireColonnes: bundle.sousFormulaireColonnes.map(col => ({
+        id: col.id,
+        label: col.label,
+        type: col.type,
+        description: col.description
+      })),
+      organesOrganigramme: bundle.organesOrganigrammeImpliques,
+      acteursLies: bundle.acteursInternesExternesLies,
+      ptfLies: bundle.partenairesPtfLies,
+      ministeresInterministeriels: bundle.ministeresInterministerielsLies,
+      modulesInterconnectes: bundle.modulesEtSousModulesInterconnectes,
+      cleUniciteComposite: bundle.cleUniciteCompositeFormule,
+      regleFiabilite: bundle.garantieFiabiliteRegles.join(' | ')
+    },
+    ...spec.formulaires.slice(1)
+  ];
+
+  const hasUniqRule = spec.reglesGestion.some(r => r.id === 'RG-UNIQ-ZERO-DOUBLON');
+  const enrichedRegles = hasUniqRule
+    ? spec.reglesGestion
+    : [
+        ...spec.reglesGestion,
+        {
+          id: 'RG-UNIQ-ZERO-DOUBLON',
+          condition: `Collision exacte ou similarité >= 88% sur clé ${bundle.cleUniciteCompositeFormule}`,
+          resultat: 'Blocage strict de l’enregistrement et journalisation MDM',
+          exception: 'Arbitrage contradictoire signé par l’Administrateur MDM (Niveau 8/22)',
+          messageUtilisateur: 'Doublon détecté dans le référentiel national MDM. Création bloquée.'
+        },
+        {
+          id: 'RG-FIABILITE-MDM',
+          condition: 'Score de fiabilité DataQualityEngine < 75% ou base légale invalide',
+          resultat: 'Mise en quarantaine et blocage de propagation inter-modules',
+          exception: 'Brouillon local hors-ligne en attente de complétude terrain',
+          messageUtilisateur: 'Complétez les champs obligatoires d’interconnexion avant soumission.'
+        }
+      ];
+
+  return {
+    ...spec,
+    modeleDonnees: enrichedModeleDonnees,
+    formulaires: enrichedFormulaires,
+    reglesGestion: enrichedRegles
+  };
+}
+
 let cachedAllSpecs: Record<string, SpecificationCompleteModule> | null = null;
 
 export const getAllModuleSpecifications = (): Record<string, SpecificationCompleteModule> => {
   if (cachedAllSpecs) return cachedAllSpecs;
-  const result: Record<string, SpecificationCompleteModule> = {
-    ...SPECIFICATIONS_MODULES_SIGEA
-  };
+  const result: Record<string, SpecificationCompleteModule> = {};
+  for (const [specId, spec] of Object.entries(SPECIFICATIONS_MODULES_SIGEA)) {
+    result[specId] = enrichSpecificationWithBundle(specId, spec);
+  }
   for (const [modId, meta] of Object.entries(ALL_SIGEA_MODULE_META)) {
     if (!result[modId]) {
-      result[modId] = buildModuleSpecification(modId, meta);
+      result[modId] = enrichSpecificationWithBundle(modId, buildModuleSpecification(modId, meta));
     }
   }
   cachedAllSpecs = result;
@@ -1832,23 +2043,26 @@ export const getAllModuleSpecifications = (): Record<string, SpecificationComple
 export const getSpecificationForModule = (moduleId: string): SpecificationCompleteModule => {
   const all = getAllModuleSpecifications();
   if (all[moduleId]) return all[moduleId];
-  return buildModuleSpecification(moduleId, {
-    code: `MOD-GEN-${moduleId.slice(0, 6)}`,
-    nom: moduleId.replace(/_/g, ' '),
-    domaine: 'Services SIGEA-MEN',
-    proprietaire: 'Secrétariat Général MEN',
-    criticite: 'MAJEURE',
-    dependances: ['MOD-01-TDB', 'MOD-02-WORKSPACE'],
-    vuesCles: ['Vue Générale', 'Opérations', 'Rapports'],
-    entitePrincipale: `Enregistrement_${moduleId}`,
-    regleCles: {
-      id: `RG-${moduleId.slice(0, 4)}-01`,
-      condition: 'Donnée obligatoire manquante',
-      resultat: 'Blocage soumission',
-      exception: 'Brouillon local hors-ligne',
-      message: 'Veuillez renseigner les champs requis.'
-    }
-  });
+  return enrichSpecificationWithBundle(
+    moduleId,
+    buildModuleSpecification(moduleId, {
+      code: `MOD-GEN-${moduleId.slice(0, 6)}`,
+      nom: moduleId.replace(/_/g, ' '),
+      domaine: 'Services SIGEA-MEN',
+      proprietaire: 'Secrétariat Général MEN',
+      criticite: 'MAJEURE',
+      dependances: ['MOD-01-TDB', 'MOD-02-WORKSPACE'],
+      vuesCles: ['Vue Générale', 'Opérations', 'Rapports'],
+      entitePrincipale: `Enregistrement_${moduleId}`,
+      regleCles: {
+        id: `RG-${moduleId.slice(0, 4)}-01`,
+        condition: 'Donnée obligatoire manquante',
+        resultat: 'Blocage soumission',
+        exception: 'Brouillon local hors-ligne',
+        message: 'Veuillez renseigner les champs requis.'
+      }
+    })
+  );
 };
 
 // ==========================================================================

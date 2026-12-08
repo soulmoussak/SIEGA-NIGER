@@ -290,6 +290,60 @@ const COMMAND_LIST: CommandItem[] = [
     category: 'PILOTAGE',
     description: 'Indices IQSE & IFD temps réel, corrélations d\'anticipation entre modules, scorecard 8 DREN et simulateur de planification',
     keywords: ['qualité', 'fiabilité', 'statistiques', 'iqse', 'ifd', 'observatoire', 'anticipation', 'planification', 'rapports croisés']
+  },
+  {
+    id: 'cmd-camos-primature-3d',
+    moduleId: 'CAMOS_PRIMATURE',
+    subModuleId: 'camos_cockpit_3d',
+    title: 'CAMOS Primature — Cockpit 3D Spatial & PSEF / FCSE',
+    category: 'PILOTAGE',
+    description: 'Tableau de bord 3D Primature : 6 ministères, 8 bailleurs PTF FCSE, 8 DREN/URSE, ANFICT, villages & approbations SIGMAP',
+    keywords: ['camos', 'primature', 'fcse', 'psef', 'ptsef', '3d', 'ptf', 'anfict', 'cgdes', 'sigmap', 'arcop', 'mesri', 'mjcas', 'mfpte']
+  },
+  {
+    id: 'cmd-camos-approbations',
+    moduleId: 'CAMOS_PRIMATURE',
+    subModuleId: 'camos_marches_approbations',
+    title: 'CAMOS eGov — Chaînes d\'Approbation SIGMAP, ANFICT & Trésor',
+    category: 'COLLABORATION',
+    description: 'Visas pas-à-pas URSE, CAMOS Primature, ANO PTF/DGCMP et déblocage comptes BCEAO',
+    keywords: ['camos', 'approbation', 'visa', 'sigmap', 'arcop', 'ano', 'bceao', 'marché', 'anfict']
+  },
+  {
+    id: 'cmd-camos-eportail',
+    moduleId: 'CAMOS_PRIMATURE',
+    subModuleId: 'camos_interop_eportail',
+    title: 'CAMOS e-Portail & Passerelles Interministérielles Temps Réel',
+    category: 'PILOTAGE',
+    description: 'Flux SIGEA-MEN directs, sous-entités MFIN/MFPTE/MESRI/MJCAS/ANFICT et formulaires e-Portail hors-ligne',
+    keywords: ['e-portail', 'eportail', 'camos', 'interopérabilité', 'mjcas', 'mesri', 'anfict', 'api', 'formulaire']
+  },
+  {
+    id: 'cmd-camos-dialogue',
+    moduleId: 'CAMOS_PRIMATURE',
+    subModuleId: 'camos_dialogue_acteurs',
+    title: 'CAMOS Dialogue Multi-Acteurs — Demandes d\'Info & Suggestions',
+    category: 'COLLABORATION',
+    description: 'Radar proactif d\'interpellation, demandes de justification, boîte à suggestions et transfert Messagerie SIGEA',
+    keywords: ['dialogue', 'suggestion', 'demande', 'camos', 'acteurs', 'messagerie', 'relance']
+  },
+  {
+    id: 'cmd-camos-acteurs-defis',
+    moduleId: 'CAMOS_PRIMATURE',
+    subModuleId: 'camos_acteurs_defis',
+    title: 'CAMOS Observatoire Performance, Défis & Solutions par Acteur',
+    category: 'PILOTAGE',
+    description: 'Scores consolidés des 18 acteurs (6 ministères, 8 DREN/URSE, ANFICT, CGDES, PTF), défis identifiés et solutions en cours',
+    keywords: ['performance', 'défis', 'solutions', 'camos', 'acteurs', 'dren', 'urse', 'goulots']
+  },
+  {
+    id: 'cmd-camos-gouvernance-protocoles',
+    moduleId: 'CAMOS_PRIMATURE',
+    subModuleId: 'camos_gouvernance_echanges',
+    title: 'CAMOS Salle Gouvernance PSEF, Arbitrage N+1 & Protocoles Interministériels',
+    category: 'COLLABORATION',
+    description: '4 organes COPIL/CTNC/RSC, simulateur d’arbitrage budgétaire N+1 et signature de pactes interministériels',
+    keywords: ['gouvernance', 'copil', 'arbitrage', 'protocole', 'interministériel', 'camos', 'budget']
   }
 ];
 

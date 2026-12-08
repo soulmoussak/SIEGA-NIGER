@@ -206,6 +206,54 @@ const CURATED_SUB_SUB_MENUS: Record<string, Omit<SubSubMenuItem, 'targetSubModul
     { id: 'reg_p_signature', label: 'Parapheur Signature Hybride & Sceau de Chancellerie', actionType: 'WORKFLOW', badge: 'AES-256' },
     { id: 'reg_p_visa', label: 'Vérificateur Automatique des Visas Juridiques', actionType: 'OUTIL' },
     { id: 'reg_p_archive', label: 'Registre Inaltérable WORM des Actes Publiés', actionType: 'REGISTRE' }
+  ],
+
+  // CAMOS Primature eGov 3D
+  camos_cockpit_3d: [
+    { id: 'camos_3d_scene', label: 'Scène Architecturale 3D (Architecture · Perf · Flux)', actionType: 'VUE', badge: 'Three.js 3D' },
+    { id: 'camos_3d_cascade', label: 'Cascade Institutionnelle 6 Échelons', actionType: 'VUE' },
+    { id: 'camos_3d_pdf', label: 'Synthèse Exécutive Primature Certifiée (PDF)', actionType: 'RAPPORT', badge: 'PDF' }
+  ],
+  camos_acteurs_defis: [
+    { id: 'camos_act_scorecard', label: 'Scorecard Performance Globale des 18 Acteurs', actionType: 'VUE', badge: 'Live' },
+    { id: 'camos_act_defis', label: 'Registre Défis Majeurs & Goulots par Acteur', actionType: 'REGISTRE', badge: 'Défis' },
+    { id: 'camos_act_solutions', label: 'Solutions Proposées, Suivi & Avancement (%)', actionType: 'WORKFLOW', badge: 'Solutions' }
+  ],
+  camos_gouvernance_echanges: [
+    { id: 'camos_gouv_organs', label: '4 Organes Statutaires (COPIL, CTNC, RSC, Conf. Budg.)', actionType: 'VUE', badge: 'Statutaire' },
+    { id: 'camos_gouv_arbitrage', label: 'Simulateur Arbitrage Budgétaire N+1 (8 DREN)', actionType: 'OUTIL', badge: 'N+1' },
+    { id: 'camos_gouv_protocoles', label: 'Salle d’Échanges & Signature Protocoles Intermin.', actionType: 'WORKFLOW', badge: 'Visas' }
+  ],
+  camos_interop_eportail: [
+    { id: 'camos_int_sigea', label: 'Passerelles Temps Réel SIGEA & Systèmes Interministériels', actionType: 'OUTIL', badge: 'Live API' },
+    { id: 'camos_int_eportail', label: 'Formulaires Adaptatifs e-Portail (Sous-Entités Hors-Ligne)', actionType: 'FORMULAIRE', badge: 'e-Portail' },
+    { id: 'camos_int_bordereaux', label: 'Contrôle & Intégration Bordereaux WORM aux KPIs', actionType: 'WORKFLOW' }
+  ],
+  camos_dialogue_acteurs: [
+    { id: 'camos_dlg_radar', label: 'Radar Proactif Anomalies & Relances en 1 Clic', actionType: 'OUTIL', badge: 'Smart' },
+    { id: 'camos_dlg_demandes', label: 'Demandes d’Informations Multi-Acteurs (+ Messagerie)', actionType: 'WORKFLOW' },
+    { id: 'camos_dlg_suggestions', label: 'Boîte à Suggestions Co-Construite & Conversion eGov', actionType: 'FORMULAIRE', badge: 'Co-Action' }
+  ],
+  camos_ministeres_psef: [
+    { id: 'camos_min_men', label: 'MEN / Éducation de Base & CNAFA / ENI', actionType: 'REGISTRE' },
+    { id: 'camos_min_mesrit', label: 'MESRI/T : LMD, UNN, 4 Écoles Ingénieurs & 26 Projets', actionType: 'REGISTRE' },
+    { id: 'camos_min_trans', label: 'MJCAS, MFPTE (Contractuels/Solde) & Finances BCEAO', actionType: 'REGISTRE' }
+  ],
+  camos_fcse_bailleurs: [
+    { id: 'camos_fcse_pot', label: 'Pot Mutualisé 8 Bailleurs PTF & Conditionnalité 75%', actionType: 'VUE' },
+    { id: 'camos_fcse_audits', label: '5 Mécanismes d\'Audit, RSF BCEAO & Inéligibilités', actionType: 'REGISTRE', badge: 'Fiduciaire' }
+  ],
+  camos_anfict_cgdes: [
+    { id: 'camos_anf_per', label: 'Clés Péréquation ANFICT (45/28/17/10) & Normes 63m²', actionType: 'OUTIL' },
+    { id: 'camos_anf_vil', label: 'Registre Dernier Kilomètre Villages & Subventions CGDES', actionType: 'FORMULAIRE', badge: 'Villages' }
+  ],
+  camos_marches_approbations: [
+    { id: 'camos_mar_sigmap', label: 'Chaîne Validation SIGMAP/ARCOP & ANO PTF (5 Étapes)', actionType: 'WORKFLOW', badge: 'eGov' },
+    { id: 'camos_mar_new', label: 'Soumission Nouveau Dossier Délégation / Marché', actionType: 'FORMULAIRE' }
+  ],
+  camos_kpi_360: [
+    { id: 'camos_kpi_mat', label: 'Matrice Unifiée KPIs Inter-Modules (Tous Niveaux)', actionType: 'VUE', badge: '360°' },
+    { id: 'camos_kpi_xls', label: 'Extraction Excel Multi-Onglets Primature (.xlsx)', actionType: 'RAPPORT' }
   ]
 };
 

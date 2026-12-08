@@ -4,6 +4,8 @@
  * Décrets N° 2021-319/PM, 2021-349/PRN et Arrêtés N° 0116 / 0117 / MEN
  */
 
+import { SOCLE_CANONIQUE_16_CHAMPS } from './sigeaInterconnectedFormsRegistry';
+
 export interface OrganigrammePoste {
   titre: string;
   titulaire: string;
@@ -29,6 +31,9 @@ export interface OrganigrammeNiveau {
   };
   formulaireActiviteDef: {
     titreFormulaire: string;
+    nombreChampsAjoutes?: number;
+    cleUniciteComposite?: string;
+    organesEtActeursInterconnectes?: string[];
     champs: Array<{
       id: string;
       label: string;
@@ -36,6 +41,7 @@ export interface OrganigrammeNiveau {
       options?: string[];
       placeholder?: string;
       requis: boolean;
+      description?: string;
     }>;
   };
   postesReglementaires: OrganigrammePoste[];
@@ -821,3 +827,34 @@ export const MEN_ORGANIGRAMME_22_NIVEAUX: OrganigrammeNiveau[] = [
     actionsDisponibles: ['Déclencher Scellement WORM', 'Exporter Journal d\'Audit Complet', 'Forcer Synchronisation MDM', 'Révoquer Accès Suspect']
   }
 ];
+
+MEN_ORGANIGRAMME_22_NIVEAUX.forEach(niv => {
+  const existingIds = new Set(niv.formulaireActiviteDef.champs.map(c => c.id));
+  const extraChamps = SOCLE_CANONIQUE_16_CHAMPS.filter(
+    f => f.type !== 'checkbox' && !existingIds.has(f.id) && f.id !== 'indiceFiabiliteDonneePct'
+  ).map(f => ({
+    id: f.id,
+    label: f.label,
+    type: (f.type === 'checkbox' ? 'text' : f.type) as 'text' | 'textarea' | 'select' | 'number' | 'date',
+    options: f.options,
+    placeholder: f.placeholder,
+    requis: f.requis,
+    description: f.description
+  }));
+
+  niv.formulaireActiviteDef.champs = [
+    ...niv.formulaireActiviteDef.champs.map(c => ({
+      ...c,
+      description: c.description || `Champ d'activité niveau ${niv.niveau} (${niv.code}) — ${niv.baseLegaleFondatrice}`
+    })),
+    ...extraChamps
+  ];
+  niv.formulaireActiviteDef.nombreChampsAjoutes = extraChamps.length;
+  niv.formulaireActiviteDef.cleUniciteComposite = `${niv.code}|codeStructureUei|periode|referenceActe`;
+  niv.formulaireActiviteDef.organesEtActeursInterconnectes = [
+    niv.libelleCourt,
+    niv.tutelleSuperieure,
+    'CAMOS Primature',
+    'PTF / FCSE & Acteurs Externes'
+  ];
+});

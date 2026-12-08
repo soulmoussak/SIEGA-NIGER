@@ -42,7 +42,8 @@ import {
   RefreshCw,
   XCircle,
   Eye,
-  Crown
+  Crown,
+  Landmark
 } from 'lucide-react';
 import { SIGEAUser } from '../../types/sigea';
 import { useSahelianTheme } from '../../context/ThemeContext';
@@ -442,52 +443,52 @@ export const ModuleTableauDeBordNational: React.FC<ModuleTableauDeBordNationalPr
       </div>
 
       {/* En-tête officiel du Tableau de Bord National */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 sm:p-5">
+      <div className="bg-slate-900 dark:bg-slate-950 text-white rounded-2xl border border-slate-800 shadow-sm p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 font-mono">
-                ORGANIGRAMME · CAB / SG / DREN / SOCIÉTÉ CIVILE / DIASPORA
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                SYNTHÈSE EXÉCUTIVE RÉPUBLICAINE
-              </span>
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              Cabinet Ministre · Secrétariat Général · DREN · Société Civile &amp; Diaspora
             </div>
             <h1
-              className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight flex items-center gap-2.5"
+              className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight flex items-center gap-2.5"
               style={{ textWrap: 'balance' }}
             >
-              <Globe2 className="w-7 h-7 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <Globe2 className="w-7 h-7 text-emerald-400 shrink-0" />
               <span>Tableau de Bord National des Activités Ministérielles</span>
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-1.5 max-w-4xl leading-relaxed">
-              Supervision holistique des activités opérationnelles, fonctionnelles et techniques de l’ensemble des acteurs ministériels : Cabinet du Ministre, Directions Régionales (DREN), Société Civile (COGES/ONG) et Réseaux de la Diaspora.
+            <p className="text-xs sm:text-sm text-slate-300 max-w-4xl leading-relaxed">
+              Supervision consolidée des opérations de l&apos;ensemble des acteurs : Cabinet, Directions Régionales (DREN), Société Civile (CGDES/ONG) et Diaspora.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+            {onNavigateToModule && (
+              <button
+                type="button"
+                onClick={() => onNavigateToModule('CAMOS_PRIMATURE', 'camos_cockpit_3d')}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+              >
+                <Landmark className="w-4 h-4" />
+                <span>Cockpit 3D CAMOS</span>
+              </button>
+            )}
+
             <button
               onClick={() => setIsAuditModalOpen(true)}
-              className="px-3.5 py-2.5 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+              className="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
               title="Vérifier la conformité de l'injection des permissions et données organisationnelles"
             >
-              <ShieldCheck className="w-4 h-4 text-emerald-700" />
-              <span>Audit Contexte & RBAC</span>
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>Audit Contexte &amp; RBAC</span>
             </button>
 
             <button
               onClick={handleExportRapportSecurise}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2 cursor-pointer transition-all hover:opacity-90 active:scale-95"
-              style={{ backgroundColor: '#0D8738' }}
+              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap shrink-0"
               title="Générer le rapport PDF officiel certifié conforme aux normes du Ministère de l'Éducation Nationale (Décret N° 2021-349/PRN)"
             >
               <FileText className="w-4 h-4 text-emerald-200" />
               <span>Rapport PDF Certifié MEN</span>
-              <span className="inline-flex items-center h-2.5 w-4 rounded-xs overflow-hidden border border-white/40 ml-0.5">
-                <span className="w-1/3 h-full bg-[#E05A10]" />
-                <span className="w-1/3 h-full bg-white" />
-                <span className="w-1/3 h-full bg-[#0D8738]" />
-              </span>
             </button>
 
             <GlobalTableExportButton

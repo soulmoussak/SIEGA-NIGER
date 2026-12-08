@@ -22,6 +22,13 @@ import { DataQualityBarometer } from '../common/DataQualityBarometer';
 import { AntiDoublonModal } from '../common/AntiDoublonModal';
 import { RecordOwnershipBanner } from '../common/RecordOwnershipBanner';
 import { SpeechDictationButton } from '../common/SpeechDictationButton';
+import { InterconnectedSigeaFieldsBlock } from '../common/InterconnectedSigeaFieldsBlock';
+import {
+  ORGANES_MEN_REFERENTIEL,
+  PTF_PARTENAIRES_REFERENTIEL,
+  MINISTERES_INTERMINISTERIELS_REFERENTIEL,
+  ACTEURS_EXTERNES_TYPES
+} from '../../data/sigeaInterconnectedFormsRegistry';
 
 export interface FormFieldDef {
   name: string;
@@ -66,7 +73,20 @@ export const DynamicFormEngine: React.FC<DynamicFormEngineProps> = ({
 }) => {
   const [formData, setFormData] = useState<Record<string, any>>(() => {
     const initial: Record<string, any> = {
-      baseLegaleId: config.defaultBaseLegaleId || 'TJ-ARRETE-0117'
+      baseLegaleId: config.defaultBaseLegaleId || 'TJ-ARRETE-0117',
+      codeOrganeOrganigramme: ORGANES_MEN_REFERENTIEL[currentUser.niveau >= 9 ? 13 : 5] || ORGANES_MEN_REFERENTIEL[1],
+      niveauHierarchiqueRbac: `Niveau ${currentUser.niveau} -> Tutelle Directe`,
+      codeStructureUei: currentUser.structureId || 'UEI-MEN-001',
+      ancrageTerritorialComplet: `${currentUser.region && currentUser.region !== 'National' ? currentUser.region : 'Niamey'} / Chef-lieu / Commune`,
+      moduleSourceEtSousModule: `${config.entiteMaitreCible} -> ${config.formId}`,
+      sousSousModuleCible: config.formTitle,
+      modulesDestinatairesInterconnectes: 'MDM, DASHBOARD, CAMOS_PRIMATURE, AUDIT',
+      acteurInterneResponsableId: `${currentUser.matricule || currentUser.login} · ${currentUser.prenom} ${currentUser.nom}`,
+      acteurExterneTypeEtNom: ACTEURS_EXTERNES_TYPES[0],
+      partenairePtfCode: PTF_PARTENAIRES_REFERENTIEL[0],
+      codeProjetConventionPtf: `LOLF-${config.formId.slice(0, 6)}-2026`,
+      ministereInterministerielLien: MINISTERES_INTERMINISTERIELS_REFERENTIEL[1],
+      referenceProtocoleIntermin: 'INTERNE-MEN'
     };
     config.fields.forEach(f => {
       initial[f.name] = f.defaultValue !== undefined ? f.defaultValue : '';
@@ -210,6 +230,17 @@ export const DynamicFormEngine: React.FC<DynamicFormEngineProps> = ({
       return;
     }
 
+    const verifUniv = DeduplicationEngine.verifierUniciteUniverselle(
+      config.entiteMaitreCible,
+      formData,
+      config.recordOwnership ? config.recordOwnership.createurId : undefined
+    );
+    if (verifUniv.estDoublonDetecte && verifUniv.conflit) {
+      setConflitDoublon(verifUniv.conflit);
+      setIsAntiDoublonModalOpen(true);
+      return;
+    }
+
     // 5. Contrôle du Baromètre de Qualité (Quality Gate)
     if (!qualityReport.estValidePourProduction && qualityReport.anomaliesBloquantes.length > 0) {
       setSubmissionErrorMessage(`Score de qualité insuffisant (${qualityReport.scoreGlobal}%). Vous devez corriger les anomalies suivantes avant enregistrement républicain : ` + qualityReport.anomaliesBloquantes.join(', '));
@@ -233,6 +264,7 @@ export const DynamicFormEngine: React.FC<DynamicFormEngineProps> = ({
 
       // Indexation immédiate pour bloquer tout futur doublon en direct
       DeduplicationEngine.indexerNouvelElement(config.entiteMaitreCible, formData);
+      DeduplicationEngine.enregistrerEmpreinteUnique(config.entiteMaitreCible, formData);
 
       // 4. Save to Offline queue if offline or for sync continuity
       OfflineSyncService.addMutation({
@@ -406,8 +438,8 @@ export const DynamicFormEngine: React.FC<DynamicFormEngineProps> = ({
           {/* Section 2 : CHAMPS DYNAMIQUES AVEC SAISIE VOCALE INTÉGRÉE (TERRAIN SANS CLAVIER) */}
           <div className="bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-lg p-2.5 flex items-center justify-between text-xs font-semibold text-emerald-900 dark:text-emerald-200">
             <span className="flex items-center gap-1.5">
-              <Mic className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 animate-pulse" />
-              <span>Saisie Vocale Républicaine Activée : Cliquez sur le micro de n'importe quel champ pour dicter sans clavier.</span>
+              <Mic className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Saisie Vocale Républicaine Activée : Cliquez sur le micro de n&apos;importe quel champ pour dicter sans clavier.</span>
             </span>
             <span className="text-[10px] bg-emerald-200/80 dark:bg-emerald-800 text-emerald-900 dark:text-white px-2 py-0.5 rounded font-mono font-bold shrink-0">
               Web Speech API
@@ -570,6 +602,20 @@ export const DynamicFormEngine: React.FC<DynamicFormEngineProps> = ({
               );
             })}
           </div>
+
+          <InterconnectedSigeaFieldsBlock
+            moduleId={config.entiteMaitreCible}
+            subModuleId={config.formId}
+            domaineDedup={config.entiteMaitreCible}
+            idExclu={config.recordOwnership?.createurId}
+            values={{
+              ...formData,
+              baseLegaleActeId: formData.baseLegaleId
+            }}
+            onChange={(field, value) => handleFieldChange(field, value)}
+            compact={true}
+            defaultExpanded={false}
+          />
 
           {/* Form Actions */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between">

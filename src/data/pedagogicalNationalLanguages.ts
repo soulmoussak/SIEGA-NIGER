@@ -442,6 +442,16 @@ export const MODULE_TOOLS_CATALOG: Record<string, ModuleProfessionalToolsSpec> =
       { id: 'fiche_transfert_social_sante', label: 'Fiche Transfert Action Sociale (MASPFPE) & Santé (MSP)', actionType: 'DOCUMENT', description: 'Émission de bordereaux de transfert certifiés pour prise en charge sociale ou sanitaire urgente.', badge: 'MASPFPE/MSP' }
     ],
     regulatoryReferences: ['Directive ESU Sans Exclusion Documentaire', 'Protocole Interministériel Protection Enfant & Santé']
+  },
+  CAMOS_PRIMATURE: {
+    moduleId: 'CAMOS_PRIMATURE',
+    category: 'Pilotage Primature PSEF / PTSEF & FCSE',
+    pedagogicalFocus: 'Coordination interministérielle 6 ministères, suivi des 8 PTF FCSE, péréquation ANFICT 63m², CGDES et chaînes SIGMAP/ARCOP.',
+    quickTools: [
+      { id: 'camos_perequation_calc', label: 'Calculateur Péréquation ANFICT (45/28/17/10)', actionType: 'CALCULATOR', description: 'Évaluation immédiate de la dotation communale selon paillotes, population 7-12 ans, pauvreté et performance.', badge: 'ANFICT' },
+      { id: 'camos_rsf_fcse_check', label: 'Contrôleur Conditionnalité FCSE & RSF BCEAO', actionType: 'COMPLIANCE', description: 'Vérification du seuil d\'absorption 75% et additionnalité budgétaire pour déblocage de tranche PTF.', badge: 'FCSE' }
+    ],
+    regulatoryReferences: ['Protocole FCSE du 5 Juillet 2017', 'Loi 98-12 & Normes Techniques DIES/ANFICT 63m²']
   }
 };
 

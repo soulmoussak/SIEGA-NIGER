@@ -32,6 +32,16 @@ import { DocumentExportService } from '../../services/documentExport';
 import { OrganigrammeWhatIfSimulator } from './OrganigrammeWhatIfSimulator';
 import { COMMUNES_NIGER_DATA, TOTAL_COMMUNES_COUNT, TOTAL_DEPARTEMENTS_COUNT, TOTAL_REGIONS_COUNT } from '../../data/communesNigerData';
 import { MapPin, Globe2, BookOpen, GraduationCap, Utensils, Zap, Droplets } from 'lucide-react';
+import { InterconnectedSigeaFieldsBlock } from '../common/InterconnectedSigeaFieldsBlock';
+import { AntiDoublonModal } from '../common/AntiDoublonModal';
+import { DeduplicationEngine, ConflitDoublon } from '../../services/deduplicationEngine';
+import { DataQualityEngine } from '../../services/dataQualityEngine';
+import {
+  ORGANES_MEN_REFERENTIEL,
+  PTF_PARTENAIRES_REFERENTIEL,
+  MINISTERES_INTERMINISTERIELS_REFERENTIEL,
+  ACTEURS_EXTERNES_TYPES
+} from '../../data/sigeaInterconnectedFormsRegistry';
 
 interface ModuleOrganigrammesProps {
   currentUser: SIGEAUser;
@@ -69,10 +79,34 @@ export const ModuleOrganigrammes: React.FC<ModuleOrganigrammesProps> = ({ curren
   const [searchQuery, setSearchQuery] = useState('');
   const [formState, setFormState] = useState<Record<string, any>>({});
   const [formSubmitted, setFormSubmitted] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [conflitDoublon, setConflitDoublon] = useState<ConflitDoublon | null>(null);
+  const [isAntiDoublonModalOpen, setIsAntiDoublonModalOpen] = useState(false);
   const [actionSuccessMessage, setActionSuccessMessage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const selectedNiveau: OrganigrammeNiveau = MEN_ORGANIGRAMME_22_NIVEAUX[selectedNiveauIndex] || MEN_ORGANIGRAMME_22_NIVEAUX[0];
+
+  React.useEffect(() => {
+    setFormError(null);
+    setFormState(prev => ({
+      codeOrganeOrganigramme: prev.codeOrganeOrganigramme || ORGANES_MEN_REFERENTIEL[Math.min(selectedNiveau.niveau, ORGANES_MEN_REFERENTIEL.length - 1)] || ORGANES_MEN_REFERENTIEL[0],
+      niveauHierarchiqueRbac: `Niveau ${selectedNiveau.niveau} (${selectedNiveau.libelleCourt}) -> Tutelle : ${selectedNiveau.tutelleSuperieure}`,
+      codeStructureUei: prev.codeStructureUei || selectedNiveau.code,
+      ancrageTerritorialComplet: prev.ancrageTerritorialComplet || `${currentUser.region || 'National'} / ${selectedNiveau.libelleCourt}`,
+      moduleSourceEtSousModule: `ORGANIGRAMMES -> ${selectedNiveau.code}`,
+      sousSousModuleCible: selectedNiveau.formulaireActiviteDef.titreFormulaire,
+      modulesDestinatairesInterconnectes: 'GOUVERNANCE, CAMOS_PRIMATURE, RAPPORTS, MDM',
+      acteurInterneResponsableId: `${currentUser.matricule || currentUser.login} · ${currentUser.prenom} ${currentUser.nom}`,
+      acteurExterneTypeEtNom: prev.acteurExterneTypeEtNom || ACTEURS_EXTERNES_TYPES[0],
+      partenairePtfCode: prev.partenairePtfCode || PTF_PARTENAIRES_REFERENTIEL[0],
+      codeProjetConventionPtf: prev.codeProjetConventionPtf || `LOLF-${selectedNiveau.code}-2026`,
+      ministereInterministerielLien: prev.ministereInterministerielLien || MINISTERES_INTERMINISTERIELS_REFERENTIEL[1],
+      referenceProtocoleIntermin: prev.referenceProtocoleIntermin || `PASS-${selectedNiveau.code}-2026`,
+      baseLegaleActeId: selectedNiveau.baseLegaleFondatrice,
+      ...prev
+    }));
+  }, [selectedNiveauIndex, selectedNiveau.code, selectedNiveau.niveau, selectedNiveau.libelleCourt, selectedNiveau.tutelleSuperieure, selectedNiveau.formulaireActiviteDef.titreFormulaire, selectedNiveau.baseLegaleFondatrice, currentUser]);
 
   const filteredNiveaux = MEN_ORGANIGRAMME_22_NIVEAUX.filter(n => 
     n.libelleCourt.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -87,9 +121,43 @@ export const ModuleOrganigrammes: React.FC<ModuleOrganigrammesProps> = ({ curren
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     setIsProcessing(true);
 
+    const payloadEval = {
+      ...formState,
+      nom: formState.objet || formState.titre || `${selectedNiveau.libelleCourt} - ${formState.periode || '2026'}`,
+      moduleId: 'ORGANIGRAMMES',
+      region: currentUser.region || 'National',
+      baseLegaleActeId: formState.baseLegaleActeId || selectedNiveau.baseLegaleFondatrice
+    };
+
+    const rapport = DataQualityEngine.evaluerFiabiliteInterconnexion(payloadEval, {
+      domaineDedup: 'FICHE_ACTIVITE'
+    });
+
+    if (rapport.verificationDoublon.estDoublonDetecte && rapport.verificationDoublon.conflit) {
+      setConflitDoublon(rapport.verificationDoublon.conflit);
+      setIsAntiDoublonModalOpen(true);
+      setFormError(rapport.verificationDoublon.conflit.motifRefus);
+      setIsProcessing(false);
+      return;
+    }
+
+    if (!rapport.estFiablePourEnregistrement) {
+      setFormError(
+        `Fiabilité insuffisante (${rapport.scoreFiabiliteGlobal}%). ${rapport.anomaliesBloquantes.join(' ')}`
+      );
+      setIsProcessing(false);
+      return;
+    }
+
     const generatedRef = `ACT-${selectedNiveau.code}-${Date.now().toString().slice(-6)}`;
+    DeduplicationEngine.enregistrerEmpreinteUnique('FICHE_ACTIVITE', {
+      ...payloadEval,
+      id: generatedRef,
+      cleUniciteCompositeMdm: rapport.cleUniciteCalculee
+    });
     
     // Log in WORM
     await AuditLogger.log({
@@ -99,12 +167,12 @@ export const ModuleOrganigrammes: React.FC<ModuleOrganigrammesProps> = ({ curren
       entite: 'ORGANIGRAMME_ACTIVITE',
       entiteId: generatedRef,
       baseLegaleConcernee: selectedNiveau.baseLegaleFondatrice,
-      donneesApres: JSON.stringify(formState),
+      donneesApres: JSON.stringify({ ...formState, indiceFiabilitePct: rapport.scoreFiabiliteGlobal, cleUniciteCompositeMdm: rapport.cleUniciteCalculee }),
       statut: 'SUCCES'
     });
 
     setFormSubmitted(generatedRef);
-    setActionSuccessMessage(`Activité officielle enregistrée avec succès sous la référence ${generatedRef} et scellée au journal WORM.`);
+    setActionSuccessMessage(`Activité officielle enregistrée (${generatedRef} · Fiabilité ${rapport.scoreFiabiliteGlobal}%, 0 Doublon) et scellée au journal WORM.`);
     setIsProcessing(false);
 
     setTimeout(() => {
@@ -702,17 +770,38 @@ export const ModuleOrganigrammes: React.FC<ModuleOrganigrammesProps> = ({ curren
             className="rounded-xl border p-6 shadow-xs space-y-4"
             style={{ backgroundColor: currentTheme.colors.bgSurface, borderColor: currentTheme.colors.borderColorHex }}
           >
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-emerald-700" />
-                <h4 className="text-sm font-bold" style={{ color: currentTheme.colors.textPrimary }}>
-                  {selectedNiveau.formulaireActiviteDef.titreFormulaire}
-                </h4>
+                <div>
+                  <h4 className="text-sm font-bold" style={{ color: currentTheme.colors.textPrimary }}>
+                    {selectedNiveau.formulaireActiviteDef.titreFormulaire}
+                  </h4>
+                  {selectedNiveau.formulaireActiviteDef.cleUniciteComposite && (
+                    <div className="text-[10px] font-mono text-slate-500">
+                      Clé anti-doublon : {selectedNiveau.formulaireActiviteDef.cleUniciteComposite}
+                    </div>
+                  )}
+                </div>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
-                Formulaire Officiel Actif
-              </span>
+              <div className="flex items-center gap-2">
+                {selectedNiveau.formulaireActiviteDef.nombreChampsAjoutes && (
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold tabular-nums">
+                    +{selectedNiveau.formulaireActiviteDef.nombreChampsAjoutes} champs interconnectés
+                  </span>
+                )}
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
+                  Formulaire Officiel Actif
+                </span>
+              </div>
             </div>
+
+            {formError && (
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-900 text-xs font-bold flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
 
             {formSubmitted ? (
               <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-300 space-y-3">
@@ -721,7 +810,7 @@ export const ModuleOrganigrammes: React.FC<ModuleOrganigrammesProps> = ({ curren
                   <span>Activité officielle enregistrée sous la référence {formSubmitted}</span>
                 </div>
                 <p className="text-xs text-emerald-800">
-                  Le document a été horodaté à {new Date().toLocaleTimeString('fr-FR')}, associé à la base légale {selectedNiveau.baseLegaleFondatrice} et scellé avec un hash d'intégrité SHA-256.
+                  Le document a été horodaté à {new Date().toLocaleTimeString('fr-FR')}, associé à la base légale {selectedNiveau.baseLegaleFondatrice} et scellé avec un hash d&apos;intégrité SHA-256.
                 </p>
                 <div className="flex items-center gap-2 pt-2">
                   <button
@@ -782,9 +871,24 @@ export const ModuleOrganigrammes: React.FC<ModuleOrganigrammesProps> = ({ curren
                           style={{ borderColor: currentTheme.colors.borderColorHex, color: currentTheme.colors.textPrimary }}
                         />
                       )}
+                      {ch.description && (
+                        <p className="text-[10px] text-slate-500 leading-snug">
+                          {ch.description}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
+
+                <InterconnectedSigeaFieldsBlock
+                  moduleId="ORGANIGRAMMES"
+                  subModuleId={selectedNiveau.code}
+                  domaineDedup="FICHE_ACTIVITE"
+                  values={formState}
+                  onChange={handleFieldChange}
+                  compact={true}
+                  defaultExpanded={false}
+                />
 
                 <div className="flex items-center justify-between pt-3 border-t" style={{ borderColor: currentTheme.colors.borderColorHex }}>
                   <span className="text-[11px] text-slate-500">
@@ -807,6 +911,14 @@ export const ModuleOrganigrammes: React.FC<ModuleOrganigrammesProps> = ({ curren
         </div>
       </div>
       )}
+
+      <AntiDoublonModal
+        isOpen={isAntiDoublonModalOpen}
+        onClose={() => setIsAntiDoublonModalOpen(false)}
+        conflit={conflitDoublon}
+        donneesSaisies={formState}
+        onCorrigerSaisie={() => setIsAntiDoublonModalOpen(false)}
+      />
     </div>
   );
 };

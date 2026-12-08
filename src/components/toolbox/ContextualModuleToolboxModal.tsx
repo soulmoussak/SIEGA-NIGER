@@ -1765,28 +1765,87 @@ export const ContextualModuleToolboxModal: React.FC<ContextualModuleToolboxModal
 
                       {/* Formulaires FRM-Mxx-yyy & Accessibilité */}
                       <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs">
-                        <h5 className="font-bold text-slate-900 dark:text-white mb-2 text-sm flex items-center justify-between">
+                        <h5 className="font-bold text-slate-900 dark:text-white mb-3 text-sm flex flex-wrap items-center justify-between gap-2">
                           <span className="flex items-center gap-2">
                             <FileCheck2 className="w-4 h-4 text-emerald-600" />
-                            Formulaires d'Acquisition (FRM-Mxx-yyy) & Accessibilité
+                            Formulaires d&apos;Acquisition, Sous-Formulaires &amp; Interconnexion (FRM-Mxx-yyy)
                           </span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold">
-                            Saisie Vocale Intégrée (Alt+V)
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold">
+                            Saisie Vocale Intégrée · Zéro Doublon MDM
                           </span>
                         </h5>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3">
                           {activeSpec.formulaires.map((frm, i) => (
-                            <div key={i} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800">
-                              <div className="flex items-center justify-between">
-                                <span className="font-mono font-bold text-amber-600 text-xs">{frm.id}</span>
-                                <span className="text-[10px] font-bold text-slate-500">{frm.titre}</span>
+                            <div key={i} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono font-bold text-amber-700 dark:text-amber-400 text-xs">{frm.id}</span>
+                                  <span className="text-xs font-bold text-slate-900 dark:text-white">{frm.titre}</span>
+                                </div>
+                                {frm.nombreChampsAjoutes && (
+                                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 tabular-nums">
+                                    +{frm.nombreChampsAjoutes} champs interconnectés
+                                  </span>
+                                )}
                               </div>
-                              <div className="mt-2 text-[11px] text-slate-600 dark:text-slate-300">
-                                <span className="font-bold text-slate-700 dark:text-slate-200">Champs : </span>
+
+                              <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                                <span className="font-bold text-slate-700 dark:text-slate-200">Champs ({frm.champs.length}) : </span>
                                 {frm.champs.join(', ')}
                               </div>
-                              <div className="mt-1 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
-                                Accessibilité : {frm.accessibilite}
+
+                              {frm.sousFormulaireTitre && (
+                                <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                                  <span className="font-bold text-slate-700 dark:text-slate-200">Sous-formulaire : </span>
+                                  {frm.sousFormulaireTitre}
+                                  {frm.sousFormulaireColonnes && frm.sousFormulaireColonnes.length > 0 && (
+                                    <span className="text-slate-500 dark:text-slate-400">
+                                      {' '}({frm.sousFormulaireColonnes.map(c => c.label).join(' · ')})
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+
+                              {(frm.organesOrganigramme || frm.ptfLies || frm.ministeresInterministeriels) && (
+                                <div className="text-[10px] text-slate-600 dark:text-slate-400 space-y-0.5 pt-1 border-t border-slate-200 dark:border-slate-800">
+                                  {frm.organesOrganigramme && (
+                                    <div><strong>Organes MEN :</strong> {frm.organesOrganigramme.join(' · ')}</div>
+                                  )}
+                                  {frm.ptfLies && (
+                                    <div><strong>PTF :</strong> {frm.ptfLies.join(' · ')}</div>
+                                  )}
+                                  {frm.ministeresInterministeriels && (
+                                    <div><strong>Interministériel :</strong> {frm.ministeresInterministeriels.join(' · ')}</div>
+                                  )}
+                                </div>
+                              )}
+
+                              {frm.champsDetailles && frm.champsDetailles.length > 0 && (
+                                <details className="pt-1">
+                                  <summary className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 cursor-pointer">
+                                    Consulter le dictionnaire des {frm.champsDetailles.length} champs &amp; descriptions
+                                  </summary>
+                                  <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
+                                    {frm.champsDetailles.map((ch) => (
+                                      <div key={ch.id} className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] space-y-0.5">
+                                        <div className="font-bold text-slate-900 dark:text-white">{ch.label}</div>
+                                        <div className="text-slate-600 dark:text-slate-300">{ch.description}</div>
+                                        <div className="font-mono text-slate-500">{ch.regleValidation}</div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </details>
+                              )}
+
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] pt-1">
+                                <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+                                  Accessibilité : {frm.accessibilite}
+                                </span>
+                                {frm.cleUniciteComposite && (
+                                  <span className="font-mono text-slate-500 dark:text-slate-400">
+                                    Clé MDM : {frm.cleUniciteComposite}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           ))}

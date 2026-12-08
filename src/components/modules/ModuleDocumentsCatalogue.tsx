@@ -38,13 +38,19 @@ import {
 } from '../../data/models400Database';
 import { AdministrativeWordEditor } from '../forms/AdministrativeWordEditor';
 import { MasterSubFormEngine } from '../forms/MasterSubFormEngine';
+import {
+  getGlobalInterconnectionFieldsStats,
+  getEnrichedFormBundleForModule
+} from '../../data/sigeaInterconnectedFormsRegistry';
+import { getAllModuleSpecifications } from '../../data/moduleDetailedSpecifications';
+import { DeduplicationEngine } from '../../services/deduplicationEngine';
 
 interface ModuleDocumentsCatalogueProps {
   currentUser: SIGEAUser;
   activeSubModule?: string;
 }
 
-type MainTab = 'CATALOGUE_400' | 'EDITEUR_WORD' | 'FORMULAIRE_MAITRE' | 'MES_DOCUMENTS_SCELES';
+type MainTab = 'CATALOGUE_400' | 'EDITEUR_WORD' | 'FORMULAIRE_MAITRE' | 'MES_DOCUMENTS_SCELES' | 'REFERENTIEL_INTERCONNEXION';
 
 export const ModuleDocumentsCatalogue: React.FC<ModuleDocumentsCatalogueProps> = ({ currentUser, activeSubModule }) => {
   const { currentTheme } = useSahelianTheme();
@@ -73,6 +79,14 @@ export const ModuleDocumentsCatalogue: React.FC<ModuleDocumentsCatalogueProps> =
 
   // Modèle sélectionné
   const [selectedDoc, setSelectedDoc] = useState<DocumentModelTemplate | null>(null);
+  const [selectedIntercoModuleId, setSelectedIntercoModuleId] = useState<string>('DASHBOARD');
+  const allModuleSpecs = useMemo(() => getAllModuleSpecifications(), []);
+  const globalIntercoStats = useMemo(() => getGlobalInterconnectionFieldsStats(), []);
+  const dedupRegistryStats = useMemo(() => DeduplicationEngine.getRegistreUniciteStats(), [activeMainTab]);
+  const activeIntercoBundle = useMemo(
+    () => getEnrichedFormBundleForModule(selectedIntercoModuleId),
+    [selectedIntercoModuleId]
+  );
 
   // Modal éditeur Word Pro
   const [isWordEditorOpen, setIsWordEditorOpen] = useState(false);
@@ -185,7 +199,7 @@ export const ModuleDocumentsCatalogue: React.FC<ModuleDocumentsCatalogueProps> =
               <span className="text-xs font-bold text-slate-500">
                 Référentiel Exhaustif des Actes Administratifs
               </span>
-              <span className="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">
                 400+ Modèles Homologués
               </span>
             </div>
@@ -244,7 +258,7 @@ export const ModuleDocumentsCatalogue: React.FC<ModuleDocumentsCatalogueProps> =
           >
             <BookOpen className="w-4 h-4 text-emerald-600" />
             Catalogue des 400+ Modèles Officiels
-            <span className="ml-1 bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-black">
+            <span className="ml-1 bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded font-black">
               {TOUS_LES_MODELES_ADMINISTRATIFS.length}
             </span>
           </button>
@@ -286,9 +300,21 @@ export const ModuleDocumentsCatalogue: React.FC<ModuleDocumentsCatalogueProps> =
           >
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             Registre des Paraphes & Sceaux WORM
-            <span className="ml-1 bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+            <span className="ml-1 bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0.5 rounded font-bold">
               {recentlyGenerated.length}
             </span>
+          </button>
+
+          <button
+            onClick={() => setActiveMainTab('REFERENTIEL_INTERCONNEXION')}
+            className={`py-2.5 px-4 font-bold text-xs rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              activeMainTab === 'REFERENTIEL_INTERCONNEXION'
+                ? 'bg-white text-emerald-800 border-t-2 border-x border-emerald-600 border-b-white -mb-px shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
+          >
+            <FileCheck2 className="w-4 h-4 text-emerald-700" />
+            Champs Interconnectés &amp; Zéro Doublon ({Object.keys(allModuleSpecs).length} modules)
           </button>
         </nav>
       </div>
@@ -393,7 +419,7 @@ export const ModuleDocumentsCatalogue: React.FC<ModuleDocumentsCatalogueProps> =
                     <span className="font-mono text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
                       {doc.code}
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
                       {doc.typeRendu}
                     </span>
                   </div>
@@ -564,6 +590,131 @@ export const ModuleDocumentsCatalogue: React.FC<ModuleDocumentsCatalogueProps> =
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* 7. ONGLET REFERENTIEL CHAMPS INTERCONNECTES & ZERO DOUBLON */}
+      {activeMainTab === 'REFERENTIEL_INTERCONNEXION' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xs">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Champs Socle + Métier / Module</div>
+              <div className="text-xl font-black text-emerald-800 dark:text-emerald-400 tabular-nums mt-0.5">
+                {globalIntercoStats.champsParModuleMin} – {globalIntercoStats.champsParModuleMax} champs
+              </div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                {globalIntercoStats.champsSocleUniversel} canoniques + pack spécialisé
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xs">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Organes MEN &amp; Acteurs</div>
+              <div className="text-xl font-black text-slate-900 dark:text-white tabular-nums mt-0.5">
+                {globalIntercoStats.organesOrganigrammeCouverts} Organes · {globalIntercoStats.typesActeursExternesCouverts} Types Ext.
+              </div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                Organigramme complet Niveaux 0 à 23
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xs">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">PTF &amp; Interministériel</div>
+              <div className="text-xl font-black text-slate-900 dark:text-white tabular-nums mt-0.5">
+                {globalIntercoStats.partenairesPtfCouverts} PTF · {globalIntercoStats.ministeresInterministerielsCouverts} Ministères
+              </div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                LOLF, FCSE, CAMOS, MFIN, ANFICT, Santé
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xs">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Index Anti-Doublon MDM</div>
+              <div className="text-xl font-black text-emerald-800 dark:text-emerald-400 tabular-nums mt-0.5">
+                {dedupRegistryStats.totalEmpreintesIndexees} Empreintes · {dedupRegistryStats.doublonsBloquesSession} Bloqués
+              </div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                Taux d'unicité garanti : {dedupRegistryStats.tauxUniciteGaranti}% (8 domaines MDM)
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-3">
+              <div>
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  Inspecteur des Formulaires, Sous-Formulaires &amp; Descriptions par Module ({Object.keys(allModuleSpecs).length} Modules)
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Détail complet des champs ajoutés, règles de fiabilité et clé composite anti-doublon.
+                </p>
+              </div>
+              <select
+                value={selectedIntercoModuleId}
+                onChange={(e) => setSelectedIntercoModuleId(e.target.value)}
+                className="text-xs font-bold px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white max-w-sm"
+              >
+                {Object.keys(allModuleSpecs).map((modKey) => (
+                  <option key={modKey} value={modKey}>
+                    {allModuleSpecs[modKey].identite.code} · {allModuleSpecs[modKey].identite.nom}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <div className="font-black text-slate-900 dark:text-white">
+                  Sous-Formulaire Maître : {activeIntercoBundle.sousFormulaireMaitreTitre}
+                </div>
+                <p className="text-slate-600 dark:text-slate-300">{activeIntercoBundle.sousFormulaireMaitreDescription}</p>
+                <div className="font-mono text-[11px] text-emerald-800 dark:text-emerald-300">
+                  Clé Unicité : {activeIntercoBundle.cleUniciteCompositeFormule}
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <div className="font-black text-slate-900 dark:text-white">
+                  Rattachements Organigramme, PTF &amp; Interministériel
+                </div>
+                <div className="text-slate-600 dark:text-slate-300">
+                  <strong>Organes MEN :</strong> {activeIntercoBundle.organesOrganigrammeImpliques.join(' · ')}
+                </div>
+                <div className="text-slate-600 dark:text-slate-300">
+                  <strong>PTF &amp; Ministères :</strong> {activeIntercoBundle.partenairesPtfLies.join(', ')} · {activeIntercoBundle.ministeresInterministerielsLies.join(', ')}
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11px] uppercase border-b border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <th className="p-2.5">#</th>
+                    <th className="p-2.5">Champ Ajouté</th>
+                    <th className="p-2.5">Catégorie</th>
+                    <th className="p-2.5">Description Fonctionnelle</th>
+                    <th className="p-2.5">Règle de Fiabilité</th>
+                    <th className="p-2.5">Modules Cibles</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {[...activeIntercoBundle.champsSocle, ...activeIntercoBundle.champsMetier].map((ch, idx) => (
+                    <tr key={ch.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="p-2.5 font-mono text-slate-500 tabular-nums">{idx + 1}</td>
+                      <td className="p-2.5 font-bold text-slate-900 dark:text-white">
+                        {ch.label}
+                        <div className="font-mono text-[10px] text-slate-400">{ch.id}</div>
+                      </td>
+                      <td className="p-2.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                        {ch.categorie}
+                      </td>
+                      <td className="p-2.5 text-slate-600 dark:text-slate-300 max-w-md">{ch.description}</td>
+                      <td className="p-2.5 text-slate-700 dark:text-slate-200">{ch.regleValidation}</td>
+                      <td className="p-2.5 font-mono text-[10px] text-slate-600 dark:text-slate-300">
+                        {ch.modulesCiblesPropagation.join(', ')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

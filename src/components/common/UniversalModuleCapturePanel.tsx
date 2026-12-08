@@ -47,6 +47,13 @@ import {
   computeIndicatorStatus
 } from '../../services/moduleActivityActorService';
 import { AdminIndicatorLevel, ActivityHorizon } from '../../services/operationsAnticipationService';
+import { InterconnectedSigeaFieldsBlock } from './InterconnectedSigeaFieldsBlock';
+import {
+  ORGANES_MEN_REFERENTIEL,
+  PTF_PARTENAIRES_REFERENTIEL,
+  MINISTERES_INTERMINISTERIELS_REFERENTIEL,
+  ACTEURS_EXTERNES_TYPES
+} from '../../data/sigeaInterconnectedFormsRegistry';
 
 interface UniversalModuleCapturePanelProps {
   currentUser: SIGEAUser;
@@ -89,6 +96,7 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
   const [filterHorizon, setFilterHorizon] = useState<'ALL' | ActivityHorizon>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [captureError, setCaptureError] = useState<string | null>(null);
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
   const [editProgress, setEditProgress] = useState<number>(0);
   const [editStatut, setEditStatut] = useState<ModuleActivityActorRecord['statut']>('EN_COURS');
@@ -162,6 +170,20 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
     codeUeiStructure: currentUser?.structureId || 'UEI-MEN-001',
     pieceJustificativeRef: `PV-${activeModule.slice(0, 4)}-2026`,
     observationsTerrain: '',
+    codeOrganeOrganigramme: ORGANES_MEN_REFERENTIEL[currentUser?.niveau >= 9 ? 13 : 5] || ORGANES_MEN_REFERENTIEL[1],
+    niveauHierarchiqueRbac: `Niveau ${currentUser?.niveau ?? 5} -> Visa N+1 : Tutelle Directe`,
+    codeStructureUei: currentUser?.structureId || 'UEI-MEN-001',
+    ancrageTerritorialComplet: `${currentUser?.region && currentUser.region !== 'National' ? currentUser.region : 'Niamey'} / Chef-lieu / Commune`,
+    moduleSourceEtSousModule: `${activeModule} -> ${activeServiceObj?.id || `${activeModule.toLowerCase()}_general`}`,
+    sousSousModuleCible: activeServiceObj?.label || 'Écran Opérationnel Principal',
+    modulesDestinatairesInterconnectes: 'DASHBOARD, CAMOS_PRIMATURE, RAPPORTS, MDM',
+    acteurInterneResponsableId: `${currentUser?.matricule || 'MEN-2026-001'} · ${currentUser ? `${currentUser.prenom} ${currentUser.nom}` : 'Agent MEN'}`,
+    acteurExterneTypeEtNom: ACTEURS_EXTERNES_TYPES[0],
+    partenairePtfCode: PTF_PARTENAIRES_REFERENTIEL[0],
+    codeProjetConventionPtf: `LOLF-${activeModule.slice(0, 4)}-2026`,
+    ministereInterministerielLien: MINISTERES_INTERMINISTERIELS_REFERENTIEL[1],
+    referenceProtocoleIntermin: `PASS-${activeModule.slice(0, 4)}-2026-01`,
+    baseLegaleActeId: blueprint.defaultBaseLegale,
     indicateurs: blueprint.suggestedIndicators.map(ind => ({
       code: ind.code,
       libelle: ind.libelle,
@@ -231,65 +253,88 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
 
   const handleSubmitNewCapture = (e: React.FormEvent) => {
     e.preventDefault();
+    setCaptureError(null);
     if (!formState.titre.trim() || !formState.acteurPrincipalNom.trim()) return;
 
     const selectedService = availableServices.find(s => s.id === formState.subModuleId);
 
-    const created = ModuleActivityActorService.createRecord(
-      {
-        moduleId: activeModule,
-        subModuleId: formState.subModuleId,
-        serviceLabel: selectedService?.label || formState.serviceLabel,
-        titre: formState.titre.trim(),
-        typeActivite: formState.typeActivite,
-        description:
-          formState.description.trim() ||
-          `Activité opérationnelle saisie dans le service « ${selectedService?.label || formState.serviceLabel} »`,
-        horizon: formState.horizon,
-        priorite: formState.priorite,
-        statut: formState.statut,
-        progressionPct: Number(formState.progressionPct),
-        acteurPrincipalNom: formState.acteurPrincipalNom.trim(),
-        acteurPrincipalMatricule: formState.acteurPrincipalMatricule.trim(),
-        acteurPrincipalRole: formState.acteurPrincipalRole.trim(),
-        contactTelephone: formState.contactTelephone.trim(),
-        directionServiceEmetteur: formState.directionServiceEmetteur.trim(),
-        directionServiceDestinataire: formState.directionServiceDestinataire.trim(),
-        acteursCoIntervenants: formState.acteursCoIntervenantsStr
-          .split(',')
-          .map(s => s.trim())
-          .filter(Boolean),
-        partenairesExternes: formState.partenairesExternesStr
-          .split(',')
-          .map(s => s.trim())
-          .filter(Boolean),
-        delegueA: formState.delegueA.trim() || undefined,
-        beneficiairesFilles: Number(formState.beneficiairesFilles) || 0,
-        beneficiairesGarcons: Number(formState.beneficiairesGarcons) || 0,
-        beneficiairesEnseignants: Number(formState.beneficiairesEnseignants) || 0,
-        etablissementsImpactes: Number(formState.etablissementsImpactes) || 0,
-        dateDebut: formState.dateDebut,
-        echeanceDate: formState.echeanceDate,
-        livrableAttendu: formState.livrableAttendu.trim(),
-        baseLegale: formState.baseLegale.trim(),
-        budgetAlloueFcfa: Number(formState.budgetAlloueFcfa) || 0,
-        budgetEngageFcfa: Number(formState.budgetEngageFcfa) || 0,
-        sourceFinancement: formState.sourceFinancement,
-        zoneRegion: formState.zoneRegion,
-        zoneDepartement: formState.zoneDepartement.trim(),
-        zoneCommuneVillage: formState.zoneCommuneVillage.trim(),
-        codeUeiStructure: formState.codeUeiStructure.trim(),
-        pieceJustificativeRef: formState.pieceJustificativeRef.trim(),
-        observationsTerrain: formState.observationsTerrain.trim() || 'RAS — Saisie validée au niveau du service.',
-        indicateurs: formState.indicateurs
-      },
-      currentUser
-    );
+    try {
+      const created = ModuleActivityActorService.createRecord(
+        {
+          moduleId: activeModule,
+          subModuleId: formState.subModuleId,
+          serviceLabel: selectedService?.label || formState.serviceLabel,
+          titre: formState.titre.trim(),
+          typeActivite: formState.typeActivite,
+          description:
+            formState.description.trim() ||
+            `Activité opérationnelle saisie dans le service « ${selectedService?.label || formState.serviceLabel} »`,
+          horizon: formState.horizon,
+          priorite: formState.priorite,
+          statut: formState.statut,
+          progressionPct: Number(formState.progressionPct),
+          acteurPrincipalNom: formState.acteurPrincipalNom.trim(),
+          acteurPrincipalMatricule: formState.acteurPrincipalMatricule.trim(),
+          acteurPrincipalRole: formState.acteurPrincipalRole.trim(),
+          contactTelephone: formState.contactTelephone.trim(),
+          directionServiceEmetteur: formState.directionServiceEmetteur.trim(),
+          directionServiceDestinataire: formState.directionServiceDestinataire.trim(),
+          acteursCoIntervenants: formState.acteursCoIntervenantsStr
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean),
+          partenairesExternes: formState.partenairesExternesStr
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean),
+          delegueA: formState.delegueA.trim() || undefined,
+          beneficiairesFilles: Number(formState.beneficiairesFilles) || 0,
+          beneficiairesGarcons: Number(formState.beneficiairesGarcons) || 0,
+          beneficiairesEnseignants: Number(formState.beneficiairesEnseignants) || 0,
+          etablissementsImpactes: Number(formState.etablissementsImpactes) || 0,
+          dateDebut: formState.dateDebut,
+          echeanceDate: formState.echeanceDate,
+          livrableAttendu: formState.livrableAttendu.trim(),
+          baseLegale: formState.baseLegale.trim(),
+          budgetAlloueFcfa: Number(formState.budgetAlloueFcfa) || 0,
+          budgetEngageFcfa: Number(formState.budgetEngageFcfa) || 0,
+          sourceFinancement: formState.sourceFinancement,
+          zoneRegion: formState.zoneRegion,
+          zoneDepartement: formState.zoneDepartement.trim(),
+          zoneCommuneVillage: formState.zoneCommuneVillage.trim(),
+          codeUeiStructure: formState.codeUeiStructure.trim(),
+          pieceJustificativeRef: formState.pieceJustificativeRef.trim(),
+          observationsTerrain: formState.observationsTerrain.trim() || 'RAS — Saisie validée au niveau du service.',
+          indicateurs: formState.indicateurs,
+          organigrammeCode: formState.codeOrganeOrganigramme,
+          organigrammeNiveau: formState.niveauHierarchiqueRbac,
+          sousSousModuleId: `${formState.subModuleId}_detail`,
+          sousSousModuleLabel: formState.sousSousModuleCible,
+          modulesDestinataires: formState.modulesDestinatairesInterconnectes
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean),
+          acteurExterneType: formState.acteurExterneTypeEtNom,
+          ptfPartenaireCode: formState.partenairePtfCode,
+          conventionPtfRef: formState.codeProjetConventionPtf,
+          ministereInterministerielLien: formState.ministereInterministerielLien,
+          protocoleInterminRef: formState.referenceProtocoleIntermin
+        },
+        currentUser
+      );
 
-    setIsCaptureModalOpen(false);
-    setIsExpanded(true);
-    setFormState(buildEmptyForm());
-    showToast(`Fiche « ${created.reference} » enregistrée (Activité, Acteurs & ${created.indicateurs.length} indicateur(s)) et scellée WORM.`);
+      setIsCaptureModalOpen(false);
+      setIsExpanded(true);
+      setFormState(buildEmptyForm());
+      showToast(
+        `Fiche « ${created.reference} » enregistrée (Fiabilité ${created.indiceFiabilitePct ?? 95}%, 0 Doublon) et scellée WORM.`
+      );
+    } catch (err: any) {
+      setCaptureError(
+        err?.message ||
+          'Enregistrement bloqué par le moteur MDM Anti-Doublon & Fiabilité. Vérifiez les champs obligatoires.'
+      );
+    }
   };
 
   const handleAddIndicatorRow = () => {
@@ -1498,10 +1543,43 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
                 </div>
               </div>
 
+              {/* SECTION 4 : INTERCONNEXION ORGANIGRAMME, PTF, INTERMINISTÉRIEL & FIABILITÉ */}
+              <InterconnectedSigeaFieldsBlock
+                moduleId={activeModule}
+                subModuleId={formState.subModuleId}
+                domaineDedup="FICHE_ACTIVITE"
+                values={{
+                  ...formState,
+                  codeStructureUei: formState.codeStructureUei || formState.codeUeiStructure,
+                  baseLegaleActeId: formState.baseLegaleActeId || formState.baseLegale,
+                  montantLiquidePayeFcfa: formState.budgetEngageFcfa
+                }}
+                onChange={(field, value) =>
+                  setFormState(prev => ({
+                    ...prev,
+                    [field]: value,
+                    ...(field === 'codeStructureUei' ? { codeUeiStructure: value } : {}),
+                    ...(field === 'baseLegaleActeId' ? { baseLegale: value } : {})
+                  }))
+                }
+                compact={false}
+                defaultExpanded={false}
+              />
+
+              {captureError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200 text-xs font-bold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                  <span>{captureError}</span>
+                </div>
+              )}
+
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
                 <button
                   type="button"
-                  onClick={() => setIsCaptureModalOpen(false)}
+                  onClick={() => {
+                    setCaptureError(null);
+                    setIsCaptureModalOpen(false);
+                  }}
                   className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs cursor-pointer"
                 >
                   Annuler

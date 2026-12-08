@@ -90,6 +90,7 @@ import { ModuleReferencementInterministeriel } from './components/modules/interm
 import { ModuleUrgencesHumanitaires } from './components/modules/esu/ModuleUrgencesHumanitaires';
 import { ModuleVeilleIntelligenceScolaire } from './components/modules/ModuleVeilleIntelligenceScolaire';
 import { ModuleGestionResilienceScolaire } from './components/modules/esu/ModuleGestionResilienceScolaire';
+import { ModuleCamosPrimature } from './components/modules/camos/ModuleCamosPrimature';
 import { DelegationManagementModal } from './components/delegation/DelegationManagementModal';
 import { ActorInterconnectionModal } from './components/interconnection/ActorInterconnectionModal';
 import { GuidedJoyrideTour } from './components/tour/GuidedJoyrideTour';
@@ -1191,6 +1192,14 @@ function AppContent() {
 
           {activeModule === 'GESTION_RESILIENCE_SCOLAIRE' && (
             <ModuleGestionResilienceScolaire
+              currentUser={currentUser}
+              activeSubModule={activeSubModule}
+              onNavigateToModule={handleSelectModule}
+            />
+          )}
+
+          {activeModule === 'CAMOS_PRIMATURE' && (
+            <ModuleCamosPrimature
               currentUser={currentUser}
               activeSubModule={activeSubModule}
               onNavigateToModule={handleSelectModule}
