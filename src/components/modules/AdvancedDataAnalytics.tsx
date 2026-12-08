@@ -163,7 +163,8 @@ export const AdvancedDataAnalytics: React.FC<AdvancedDataAnalyticsProps> = ({
     const apiKey =
       (import.meta as any).env?.VITE_GEMINI_API_KEY ||
       (window as any).GEMINI_API_KEY ||
-      process.env.GEMINI_API_KEY;
+      (typeof process !== 'undefined' && (process as any).env?.GEMINI_API_KEY) ||
+      '';
 
     const liveContextSummary = `IQSE National: ${liveSnapshot.indiceQualiteServiceGlobal}%, Fiabilité Statistique IFD: ${liveSnapshot.indiceFiabiliteDonneesGlobal}%, Cohérence inter-modules: ${liveSnapshot.tauxCoherenceInterModules}%, Élèves couverts: ${liveSnapshot.totalElevesCouverts.toLocaleString('fr-FR')}, PDI suivis: ${liveSnapshot.totalElevesPdiSuivis.toLocaleString('fr-FR')}, Écoles en crise ESU: ${liveSnapshot.totalEcolesZoneCritique}.`;
 
