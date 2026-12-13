@@ -31,6 +31,11 @@ import {
   CreditDelegueTerritoire,
   ImmobilisationMatiere
 } from '../../../services/dafDataService';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface ModuleDAFCompletProps {
   currentUser: SIGEAUser;
@@ -179,115 +184,103 @@ export const ModuleDAFComplet: React.FC<ModuleDAFCompletProps> = ({
       )}
 
       {/* En-tête républicain DAF */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-hidden relative">
-        <div className="absolute top-0 left-0 right-0 h-1.5 flex">
-          <div className="w-1/3 bg-[#E05206]" />
-          <div className="w-1/3 bg-white border-y border-slate-200" />
-          <div className="w-1/3 bg-[#0D8738]" />
-        </div>
-
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pt-2">
-          <div>
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 font-mono">
-                BUDGET-PROGRAMME LOLF · DÉCRET 2021-349 ART. 11
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                DOTATION NATIONALE : 315.4 MILLIARDS FCFA
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" />
-                CONTRÔLE FINANCIER & REDDITION DE COMPTES
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-              <DollarSign className="w-7 h-7 text-amber-600" />
-              Direction des Affaires Financières (DAF)
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-              Programmation budgétaire pluriannuelle, chaîne de la dépense publique (engagements, liquidations, ordonnancements), suivi des crédits délégués aux 8 DRENs et comptabilité matières.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+      <InstitutionalHeaderBanner
+        icon={DollarSign}
+        headingAs="h1"
+        kickerSegments={[
+          'Budget-Programme LOLF · Décret 2021-349 Art. 11',
+          'Dotation Nationale : 315.4 Milliards FCFA'
+        ]}
+        kickerHighlight="Contrôle Financier & Reddition de Comptes"
+        title="Direction des Affaires Financières (DAF)"
+        description="Programmation budgétaire pluriannuelle, chaîne de la dépense publique (engagements, liquidations, ordonnancements), suivi des crédits délégués aux 8 DRENs et comptabilité matières."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => setShowNewMandatModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 text-[#15803D]" />
               <span>Engager une Dépense</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('REDDITION_COMPTES')}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Receipt className="w-4 h-4 text-emerald-400" />
+              <Receipt className="w-3.5 h-3.5 text-emerald-200" />
               <span>Reddition de Comptes</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Barre de navigation des sous-modules DAF */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-1.5 gap-y-1 rounded-xl shadow-xs ">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 shadow-2xs">
         <button
+          type="button"
           onClick={() => setActiveTab('GESTION_BUDGET')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'GESTION_BUDGET'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <TrendingUp className="w-4 h-4 text-amber-600" />
-          <span>1. Gestion Budgétaire LOLF ({lignesBudget.length} Lignes)</span>
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>1. Budget LOLF ({lignesBudget.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('EXECUTION_DEPENSES')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'EXECUTION_DEPENSES'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <CreditCard className="w-4 h-4 text-indigo-600" />
-          <span>2. Chaîne de la Dépense & Mandats ({mandats.length})</span>
+          <CreditCard className="w-3.5 h-3.5" />
+          <span>2. Chaîne Dépense &amp; Mandats ({mandats.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('CREDITS_DELEGUES')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'CREDITS_DELEGUES'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Building className="w-4 h-4 text-blue-600" />
-          <span>3. Crédits Délégués Territoires ({creditsDelegues.length})</span>
+          <Building className="w-3.5 h-3.5" />
+          <span>3. Crédits Délégués ({creditsDelegues.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('REDDITION_COMPTES')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'REDDITION_COMPTES'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Receipt className="w-4 h-4 text-emerald-600" />
-          <span>4. Formulaires de Reddition de Comptes & Quitus</span>
+          <Receipt className="w-3.5 h-3.5" />
+          <span>4. Reddition Comptes &amp; Quitus</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('COMPTABILITE_MATIERES')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'COMPTABILITE_MATIERES'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Boxes className="w-4 h-4 text-purple-600" />
-          <span>5. Suivi Comptable & Matières ({matieres.length})</span>
+          <Boxes className="w-3.5 h-3.5" />
+          <span>5. Comptabilité Matières ({matieres.length})</span>
         </button>
       </div>
 
@@ -324,16 +317,15 @@ export const ModuleDAFComplet: React.FC<ModuleDAFCompletProps> = ({
           </div>
 
           {/* Tableau détaillé des lignes LOLF */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="mb-6">
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-amber-600" />
-                Tableau de Suivi des Crédits Budgétaires LOLF (Programmes 021, 022, 023)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Ventilation par titre de dépenses (Titre 2 Personnels, Titre 3 Matériel & COGES, Titre 5 Investissements DIES).
-              </p>
-            </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-xs p-5 space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={TrendingUp}
+              kickerSegments={['Exécution LOLF', 'Programmes 021 · 022 · 023']}
+              kickerHighlight={`${lignesBudget.length} Lignes`}
+              title="Tableau de Suivi des Crédits Budgétaires LOLF (Programmes 021, 022, 023)"
+              description="Ventilation par titre de dépenses : Titre 2 Personnels, Titre 3 Matériel & COGES, Titre 5 Investissements DIES."
+            />
 
             <div className="space-y-4">
               {lignesBudget.map(ligne => (
@@ -392,26 +384,25 @@ export const ModuleDAFComplet: React.FC<ModuleDAFCompletProps> = ({
       {/* ONGLET 2 : EXÉCUTION DES DÉPENSES & MANDATS */}
       {activeTab === 'EXECUTION_DEPENSES' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-              <div>
-                <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-indigo-600" />
-                  Journal des Mandats d'Ordonnancement et Règlements
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Suivi rigoureux de la chaîne d'exécution : Bon d'engagement ➔ Liquidation sur facture ➔ Mandat SG ➔ Quittance du Trésor.
-                </p>
-              </div>
-
-              <button
-                onClick={() => setShowNewMandatModal(true)}
-                className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Nouveau Mandat de Dépense</span>
-              </button>
-            </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-xs p-5 space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={CreditCard}
+              kickerSegments={['Chaîne de la Dépense', 'Engagement · Liquidation · Trésor']}
+              kickerHighlight={`${mandats.length} Mandats`}
+              title="Journal des Mandats d'Ordonnancement et Règlements"
+              description="Suivi rigoureux de la chaîne d'exécution : Bon d'engagement ➔ Liquidation sur facture ➔ Mandat SG ➔ Quittance du Trésor."
+              actions={
+                <button
+                  type="button"
+                  onClick={() => setShowNewMandatModal(true)}
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Nouveau Mandat de Dépense</span>
+                </button>
+              }
+            />
 
             <div className="space-y-3">
               {mandats.map(m => (
@@ -469,33 +460,36 @@ export const ModuleDAFComplet: React.FC<ModuleDAFCompletProps> = ({
                     <div className="flex items-center gap-2">
                       {m.etapeChaine === 'ENGAGEMENT' && (
                         <button
+                          type="button"
                           onClick={() => {
                             DAFDataService.passerEtapeMandat(m.id, 'LIQUIDATION', `${currentUser.prenom} ${currentUser.nom}`);
                             showToast(`✓ Mandat ${m.referenceMandat} liquidé (Service fait constaté) !`);
                           }}
-                          className="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold text-xs cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-xs cursor-pointer whitespace-nowrap transition-colors"
                         >
                           Constater Liquidation
                         </button>
                       )}
                       {m.etapeChaine === 'LIQUIDATION' && (
                         <button
+                          type="button"
                           onClick={() => {
                             DAFDataService.passerEtapeMandat(m.id, 'ORDONNANCEMENT', `${currentUser.prenom} ${currentUser.nom}`);
                             showToast(`✓ Mandat ${m.referenceMandat} ordonnancé par le Secrétariat Général !`);
                           }}
-                          className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs cursor-pointer"
+                          className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                         >
                           Émettre Ordonnancement
                         </button>
                       )}
                       {m.etapeChaine === 'ORDONNANCEMENT' && (
                         <button
+                          type="button"
                           onClick={() => {
                             DAFDataService.passerEtapeMandat(m.id, 'PAYE_TRESOR', `${currentUser.prenom} ${currentUser.nom}`);
                             showToast(`✓ Règlement Trésor Public validé pour ${m.referenceMandat} !`);
                           }}
-                          className="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs cursor-pointer"
+                          className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                         >
                           Confirmer Paiement Trésor
                         </button>
@@ -517,16 +511,15 @@ export const ModuleDAFComplet: React.FC<ModuleDAFCompletProps> = ({
       {/* ONGLET 3 : CRÉDITS DÉLÉGUÉS TERRITOIRES */}
       {activeTab === 'CREDITS_DELEGUES' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="mb-6">
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <Building className="w-4 h-4 text-blue-600" />
-                Suivi des Crédits Délégués Déconcentrés (DREN, DDEN & COGES)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Surveillance de la consommation des dotations décentralisées et du respect des échéances de justification.
-              </p>
-            </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-xs p-5 space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Building}
+              kickerSegments={['Déconcentration Financière', 'DREN · DDEN · COGES']}
+              kickerHighlight={`${creditsDelegues.length} Dotations`}
+              title="Suivi des Crédits Délégués Déconcentrés (DREN, DDEN & COGES)"
+              description="Surveillance de la consommation des dotations décentralisées et du respect des échéances de justification."
+            />
 
             <div className="space-y-4">
               {creditsDelegues.map(del => (
@@ -687,8 +680,8 @@ export const ModuleDAFComplet: React.FC<ModuleDAFCompletProps> = ({
                     <th className="py-3 px-4">Désignation Matière</th>
                     <th className="py-3 px-4">Catégorie</th>
                     <th className="py-3 px-4">Localisation & Région</th>
-                    <th className="py-3 px-4">Quantité</th>
-                    <th className="py-3 px-4">Valeur d'Acquisition</th>
+                    <th className="py-3 px-4 text-right">Quantité</th>
+                    <th className="py-3 px-4 text-right">Valeur d'Acquisition</th>
                     <th className="py-3 px-4">État Matériel</th>
                   </tr>
                 </thead>
@@ -711,10 +704,10 @@ export const ModuleDAFComplet: React.FC<ModuleDAFCompletProps> = ({
                         <span>{mat.localisationStructure}</span>
                         <span className="block text-[10px] text-slate-400 font-semibold">{mat.region}</span>
                       </td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-slate-900">
                         {mat.quantite.toLocaleString()}
                       </td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-slate-900">
                         {mat.valeurAcquisitionFCFA.toLocaleString()} FCFA
                       </td>
                       <td className="py-3 px-4">

@@ -1,120 +1,133 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Header } from './components/layout/Header';
 import { Sidebar, ActiveModuleId } from './components/layout/Sidebar';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
-import { RoleSwitcherModal } from './components/layout/RoleSwitcherModal';
-import { ModuleDashboard } from './components/modules/ModuleDashboard';
-import { ModuleWorkspaceActeur } from './components/modules/ModuleWorkspaceActeur';
-import { ModuleMessagerie } from './components/modules/ModuleMessagerie';
-import { ToolboxViewer } from './components/toolbox/ToolboxViewer';
-import { ModuleWorkflows } from './components/modules/ModuleWorkflows';
-import { ModuleTextesJuridiques } from './components/modules/ModuleTextesJuridiques';
-import { ModuleEtablissements } from './components/modules/ModuleEtablissements';
-import { ModuleStaffEtablissement } from './components/modules/ModuleStaffEtablissement';
-import { ModuleFormationContinue } from './components/modules/ModuleFormationContinue';
-import { ModuleAffectationEleves } from './components/modules/ModuleAffectationEleves';
-import { ModuleMDM } from './components/modules/ModuleMDM';
-import { ModuleActesRegaliens } from './components/modules/ModuleActesRegaliens';
-import { DigitalCredentialIssuer } from './components/modules/DigitalCredentialIssuer';
-import { ModuleCrisesUrgence } from './components/modules/ModuleCrisesUrgence';
-import { ModulePlanContinuitePedagogique } from './components/modules/ModulePlanContinuitePedagogique';
-import { ModuleInspectionPedagogie } from './components/modules/ModuleInspectionPedagogie';
-import { ModuleAssuranceQualite } from './components/modules/ModuleAssuranceQualite';
-import { ModuleAssiduiteDecrochage } from './components/modules/ModuleAssiduiteDecrochage';
-import { ModuleCantinesNutrition } from './components/modules/ModuleCantinesNutrition';
-import { ModuleEspaceParents } from './components/modules/ModuleEspaceParents';
-import { ModuleBanqueEpreuves } from './components/modules/ModuleBanqueEpreuves';
-import { ModuleRapports } from './components/modules/ModuleRapports';
-import { ModuleProspectiveStrategique } from './components/modules/ModuleProspectiveStrategique';
-import { AdvancedDataAnalytics } from './components/modules/AdvancedDataAnalytics';
-import { ModuleGouvernanceSIGEA } from './components/modules/ModuleGouvernanceSIGEA';
-import { ModuleAudit } from './components/modules/ModuleAudit';
-import { ModuleOfflineSync } from './components/modules/ModuleOfflineSync';
-import { ModuleExamens } from './components/modules/ModuleExamens';
-import { ModuleFinancesMateriel } from './components/modules/ModuleFinancesMateriel';
-import { ModuleInfrastructures } from './components/modules/ModuleInfrastructures';
-import { ModuleEnseignementPrive } from './components/modules/ModuleEnseignementPrive';
-import { ModuleProjetsPartenaires } from './components/modules/ModuleProjetsPartenaires';
-import { ModuleOrganesCommunaute } from './components/modules/ModuleOrganesCommunaute';
-import { ModuleOrganigrammes } from './components/modules/ModuleOrganigrammes';
-import { ModuleLogistique } from './components/modules/ModuleLogistique';
-import { ModuleDocumentsCatalogue } from './components/modules/ModuleDocumentsCatalogue';
-import { ModuleGestionArchives } from './components/modules/ModuleGestionArchives';
-import { ModuleInventaireMateriel } from './components/modules/ModuleInventaireMateriel';
-import { ModuleNotificationCentrale } from './components/modules/ModuleNotificationCentrale';
-import { ModuleEvaluationPsychopedagogique } from './components/modules/ModuleEvaluationPsychopedagogique';
-import { ModuleTransitionNumerique } from './components/modules/ModuleTransitionNumerique';
-import { ModuleDemocratieScolaire } from './components/modules/ModuleDemocratieScolaire';
-import { ModuleTableauDeBordNational } from './components/modules/ModuleTableauDeBordNational';
-import { ModuleAgendaEvenementiel } from './components/modules/ModuleAgendaEvenementiel';
-import { ModuleEServicesScolaires } from './components/modules/ModuleEServicesScolaires';
-import { ModuleEParticipationCitoyenne } from './components/modules/ModuleEParticipationCitoyenne';
-import { ModuleELearningEleves } from './components/modules/ModuleELearningEleves';
-import { ModuleAuthentificationDiplomes } from './components/modules/ModuleAuthentificationDiplomes';
-import { ModuleVivierTalents } from './components/modules/ModuleVivierTalents';
-import { ModuleGestionRemplacements } from './components/modules/ModuleGestionRemplacements';
-import { ModuleVAE } from './components/modules/ModuleVAE';
-import { ModuleCarrierePromotion } from './components/modules/ModuleCarrierePromotion';
-import { ModuleRecrutementEnseignants } from './components/modules/ModuleRecrutementEnseignants';
-import { ModuleTransportScolaire } from './components/modules/ModuleTransportScolaire';
-import { ModulePortailPTF } from './components/modules/ModulePortailPTF';
-import { ModuleNotationSuiviScolaire } from './components/modules/ModuleNotationSuiviScolaire';
-import { ModuleIntendanceLogement } from './components/modules/ModuleIntendanceLogement';
-import { ModuleParcInformatique } from './components/modules/ModuleParcInformatique';
-import { ModuleSIGCommunesVillages } from './components/modules/ModuleSIGCommunesVillages';
-import { ModuleCarteProfessionnelleBiometrique } from './components/modules/ModuleCarteProfessionnelleBiometrique';
-import { ModuleInteroperabilite } from './components/modules/ModuleInteroperabilite';
-import { ModuleLivrables } from './components/modules/ModuleLivrables';
-import { ModuleAdminPlateforme } from './components/modules/ModuleAdminPlateforme';
-import { ModuleDirectionsSectorielles } from './components/modules/ModuleDirectionsSectorielles';
-import { ModuleDEPComplet } from './components/modules/dep/ModuleDEPComplet';
-import { ModuleDRHComplet } from './components/modules/drh/ModuleDRHComplet';
-import { ModuleDAFComplet } from './components/modules/daf/ModuleDAFComplet';
-import { ModuleSanteScolaireComplet } from './components/modules/sante/ModuleSanteScolaireComplet';
-import { ModuleControleConformite } from './components/modules/conformite/ModuleControleConformite';
-import { TableauBordPilotageTransversalSG } from './components/modules/tdb/TableauBordPilotageTransversalSG';
-import { ModulePoliceProtectionScolaire } from './components/modules/surete/ModulePoliceProtectionScolaire';
-import { ModuleControleRisquesEthique } from './components/modules/audit/ModuleControleRisquesEthique';
-import { ModuleMobiliteMutations } from './components/modules/mobilite/ModuleMobiliteMutations';
-import { ModuleEnvironnementClimatScolaire } from './components/modules/climat/ModuleEnvironnementClimatScolaire';
-import { ModulePilotageTerritorial } from './components/modules/dren/ModulePilotageTerritorial';
-import { ModuleDirectionPPP } from './components/modules/partenariats/ModuleDirectionPPP';
-import { StrategicDecisionSupport } from './components/dashboard/StrategicDecisionSupport';
-import { ModuleFinancialTransparencyPartnerOversight } from './components/modules/ModuleFinancialTransparencyPartnerOversight';
-import { ModuleTransparencePublique } from './components/modules/ModuleTransparencePublique';
-import { ModuleInteroperabiliteEtat } from './components/modules/ModuleInteroperabiliteEtat';
-import { ModuleGeoVeilleUrgences } from './components/modules/ModuleGeoVeilleUrgences';
-import { ModuleGouvernanceTerritorialeVillages } from './components/modules/territorial/ModuleGouvernanceTerritorialeVillages';
-import { ModuleScolarisationRefugiesPdi } from './components/modules/esu/ModuleScolarisationRefugiesPdi';
-import { ModuleReferencementInterministeriel } from './components/modules/interministeriel/ModuleReferencementInterministeriel';
-import { ModuleUrgencesHumanitaires } from './components/modules/esu/ModuleUrgencesHumanitaires';
-import { ModuleVeilleIntelligenceScolaire } from './components/modules/ModuleVeilleIntelligenceScolaire';
-import { ModuleGestionResilienceScolaire } from './components/modules/esu/ModuleGestionResilienceScolaire';
-import { ModuleCamosPrimature } from './components/modules/camos/ModuleCamosPrimature';
-import { DelegationManagementModal } from './components/delegation/DelegationManagementModal';
-import { ActorInterconnectionModal } from './components/interconnection/ActorInterconnectionModal';
-import { GuidedJoyrideTour } from './components/tour/GuidedJoyrideTour';
-import { DataSnapshotModal } from './components/common/DataSnapshotModal';
 import { Brain, Minimize2, Wrench, Command } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PRESET_USERS } from './data/masterData';
 import { SIGEAUser, SupportedLanguage } from './types/sigea';
 import { ThemeProvider, useSahelianTheme } from './context/ThemeContext';
-import { GlobalCommandPalette } from './components/layout/GlobalCommandPalette';
 import { DynamicBreadcrumb, BreadcrumbHistoryItem } from './components/layout/DynamicBreadcrumb';
 import { TopSubmenuBar } from './components/layout/TopSubmenuBar';
-import { ContextualModuleToolboxModal } from './components/toolbox/ContextualModuleToolboxModal';
 import { ModulePedagogicalActionBar } from './components/layout/ModulePedagogicalActionBar';
-import { UserSettingsModal } from './components/layout/UserSettingsModal';
-import { GlobalVoiceFieldAssistant } from './components/common/GlobalVoiceFieldAssistant';
-import { UniversalModuleCapturePanel } from './components/common/UniversalModuleCapturePanel';
+import {
+  CamosRoleProfile,
+  getDefaultCamosProfile,
+  findMatchingProfileForUser
+} from './data/camosProfiles';
 import type { ContextualToolboxTab } from './components/toolbox/ContextualModuleToolboxModal';
 
+// Chargement paresseux (Code-Splitting) des modales, tiroirs et assistants
+const RoleSwitcherModal = lazy(() => import('./components/layout/RoleSwitcherModal').then(m => ({ default: m.RoleSwitcherModal })));
+const DelegationManagementModal = lazy(() => import('./components/delegation/DelegationManagementModal').then(m => ({ default: m.DelegationManagementModal })));
+const ActorInterconnectionModal = lazy(() => import('./components/interconnection/ActorInterconnectionModal').then(m => ({ default: m.ActorInterconnectionModal })));
+const GuidedJoyrideTour = lazy(() => import('./components/tour/GuidedJoyrideTour').then(m => ({ default: m.GuidedJoyrideTour })));
+const DataSnapshotModal = lazy(() => import('./components/common/DataSnapshotModal').then(m => ({ default: m.DataSnapshotModal })));
+const GlobalCommandPalette = lazy(() => import('./components/layout/GlobalCommandPalette').then(m => ({ default: m.GlobalCommandPalette })));
+const ContextualModuleToolboxModal = lazy(() => import('./components/toolbox/ContextualModuleToolboxModal').then(m => ({ default: m.ContextualModuleToolboxModal })));
+const UserSettingsModal = lazy(() => import('./components/layout/UserSettingsModal').then(m => ({ default: m.UserSettingsModal })));
+const CamosStrategicAssistantDrawer = lazy(() => import('./components/layout/CamosStrategicAssistantDrawer').then(m => ({ default: m.CamosStrategicAssistantDrawer })));
+const GlobalVoiceFieldAssistant = lazy(() => import('./components/common/GlobalVoiceFieldAssistant').then(m => ({ default: m.GlobalVoiceFieldAssistant })));
+const UniversalModuleCapturePanel = lazy(() => import('./components/common/UniversalModuleCapturePanel').then(m => ({ default: m.UniversalModuleCapturePanel })));
+
+// Chargement paresseux (Code-Splitting) des 88 modules métiers SIGEA & CAMOS
+const ModuleDashboard = lazy(() => import('./components/modules/ModuleDashboard').then(m => ({ default: m.ModuleDashboard })));
+const ModuleWorkspaceActeur = lazy(() => import('./components/modules/ModuleWorkspaceActeur').then(m => ({ default: m.ModuleWorkspaceActeur })));
+const ModuleMessagerie = lazy(() => import('./components/modules/ModuleMessagerie').then(m => ({ default: m.ModuleMessagerie })));
+const ToolboxViewer = lazy(() => import('./components/toolbox/ToolboxViewer').then(m => ({ default: m.ToolboxViewer })));
+const ModuleWorkflows = lazy(() => import('./components/modules/ModuleWorkflows').then(m => ({ default: m.ModuleWorkflows })));
+const ModuleTextesJuridiques = lazy(() => import('./components/modules/ModuleTextesJuridiques').then(m => ({ default: m.ModuleTextesJuridiques })));
+const ModuleEtablissements = lazy(() => import('./components/modules/ModuleEtablissements').then(m => ({ default: m.ModuleEtablissements })));
+const ModuleStaffEtablissement = lazy(() => import('./components/modules/ModuleStaffEtablissement').then(m => ({ default: m.ModuleStaffEtablissement })));
+const ModuleFormationContinue = lazy(() => import('./components/modules/ModuleFormationContinue').then(m => ({ default: m.ModuleFormationContinue })));
+const ModuleAffectationEleves = lazy(() => import('./components/modules/ModuleAffectationEleves').then(m => ({ default: m.ModuleAffectationEleves })));
+const ModuleMDM = lazy(() => import('./components/modules/ModuleMDM').then(m => ({ default: m.ModuleMDM })));
+const ModuleActesRegaliens = lazy(() => import('./components/modules/ModuleActesRegaliens').then(m => ({ default: m.ModuleActesRegaliens })));
+const DigitalCredentialIssuer = lazy(() => import('./components/modules/DigitalCredentialIssuer').then(m => ({ default: m.DigitalCredentialIssuer })));
+const ModuleCrisesUrgence = lazy(() => import('./components/modules/ModuleCrisesUrgence').then(m => ({ default: m.ModuleCrisesUrgence })));
+const ModulePlanContinuitePedagogique = lazy(() => import('./components/modules/ModulePlanContinuitePedagogique').then(m => ({ default: m.ModulePlanContinuitePedagogique })));
+const ModuleInspectionPedagogie = lazy(() => import('./components/modules/ModuleInspectionPedagogie').then(m => ({ default: m.ModuleInspectionPedagogie })));
+const ModuleAssuranceQualite = lazy(() => import('./components/modules/ModuleAssuranceQualite').then(m => ({ default: m.ModuleAssuranceQualite })));
+const ModuleAssiduiteDecrochage = lazy(() => import('./components/modules/ModuleAssiduiteDecrochage').then(m => ({ default: m.ModuleAssiduiteDecrochage })));
+const ModuleCantinesNutrition = lazy(() => import('./components/modules/ModuleCantinesNutrition').then(m => ({ default: m.ModuleCantinesNutrition })));
+const ModuleEspaceParents = lazy(() => import('./components/modules/ModuleEspaceParents').then(m => ({ default: m.ModuleEspaceParents })));
+const ModuleBanqueEpreuves = lazy(() => import('./components/modules/ModuleBanqueEpreuves').then(m => ({ default: m.ModuleBanqueEpreuves })));
+const ModuleRapports = lazy(() => import('./components/modules/ModuleRapports').then(m => ({ default: m.ModuleRapports })));
+const ModuleProspectiveStrategique = lazy(() => import('./components/modules/ModuleProspectiveStrategique').then(m => ({ default: m.ModuleProspectiveStrategique })));
+const AdvancedDataAnalytics = lazy(() => import('./components/modules/AdvancedDataAnalytics').then(m => ({ default: m.AdvancedDataAnalytics })));
+const ModuleGouvernanceSIGEA = lazy(() => import('./components/modules/ModuleGouvernanceSIGEA').then(m => ({ default: m.ModuleGouvernanceSIGEA })));
+const ModuleAudit = lazy(() => import('./components/modules/ModuleAudit').then(m => ({ default: m.ModuleAudit })));
+const ModuleOfflineSync = lazy(() => import('./components/modules/ModuleOfflineSync').then(m => ({ default: m.ModuleOfflineSync })));
+const ModuleExamens = lazy(() => import('./components/modules/ModuleExamens').then(m => ({ default: m.ModuleExamens })));
+const ModuleFinancesMateriel = lazy(() => import('./components/modules/ModuleFinancesMateriel').then(m => ({ default: m.ModuleFinancesMateriel })));
+const ModuleInfrastructures = lazy(() => import('./components/modules/ModuleInfrastructures').then(m => ({ default: m.ModuleInfrastructures })));
+const ModuleEnseignementPrive = lazy(() => import('./components/modules/ModuleEnseignementPrive').then(m => ({ default: m.ModuleEnseignementPrive })));
+const ModuleProjetsPartenaires = lazy(() => import('./components/modules/ModuleProjetsPartenaires').then(m => ({ default: m.ModuleProjetsPartenaires })));
+const ModuleOrganesCommunaute = lazy(() => import('./components/modules/ModuleOrganesCommunaute').then(m => ({ default: m.ModuleOrganesCommunaute })));
+const ModuleOrganigrammes = lazy(() => import('./components/modules/ModuleOrganigrammes').then(m => ({ default: m.ModuleOrganigrammes })));
+const ModuleLogistique = lazy(() => import('./components/modules/ModuleLogistique').then(m => ({ default: m.ModuleLogistique })));
+const ModuleDocumentsCatalogue = lazy(() => import('./components/modules/ModuleDocumentsCatalogue').then(m => ({ default: m.ModuleDocumentsCatalogue })));
+const ModuleGestionArchives = lazy(() => import('./components/modules/ModuleGestionArchives').then(m => ({ default: m.ModuleGestionArchives })));
+const ModuleInventaireMateriel = lazy(() => import('./components/modules/ModuleInventaireMateriel').then(m => ({ default: m.ModuleInventaireMateriel })));
+const ModuleNotificationCentrale = lazy(() => import('./components/modules/ModuleNotificationCentrale').then(m => ({ default: m.ModuleNotificationCentrale })));
+const ModuleEvaluationPsychopedagogique = lazy(() => import('./components/modules/ModuleEvaluationPsychopedagogique').then(m => ({ default: m.ModuleEvaluationPsychopedagogique })));
+const ModuleTransitionNumerique = lazy(() => import('./components/modules/ModuleTransitionNumerique').then(m => ({ default: m.ModuleTransitionNumerique })));
+const ModuleDemocratieScolaire = lazy(() => import('./components/modules/ModuleDemocratieScolaire').then(m => ({ default: m.ModuleDemocratieScolaire })));
+const ModuleTableauDeBordNational = lazy(() => import('./components/modules/ModuleTableauDeBordNational').then(m => ({ default: m.ModuleTableauDeBordNational })));
+const ModuleAgendaEvenementiel = lazy(() => import('./components/modules/ModuleAgendaEvenementiel').then(m => ({ default: m.ModuleAgendaEvenementiel })));
+const ModuleEServicesScolaires = lazy(() => import('./components/modules/ModuleEServicesScolaires').then(m => ({ default: m.ModuleEServicesScolaires })));
+const ModuleEParticipationCitoyenne = lazy(() => import('./components/modules/ModuleEParticipationCitoyenne').then(m => ({ default: m.ModuleEParticipationCitoyenne })));
+const ModuleELearningEleves = lazy(() => import('./components/modules/ModuleELearningEleves').then(m => ({ default: m.ModuleELearningEleves })));
+const ModuleAuthentificationDiplomes = lazy(() => import('./components/modules/ModuleAuthentificationDiplomes').then(m => ({ default: m.ModuleAuthentificationDiplomes })));
+const ModuleVivierTalents = lazy(() => import('./components/modules/ModuleVivierTalents').then(m => ({ default: m.ModuleVivierTalents })));
+const ModuleGestionRemplacements = lazy(() => import('./components/modules/ModuleGestionRemplacements').then(m => ({ default: m.ModuleGestionRemplacements })));
+const ModuleVAE = lazy(() => import('./components/modules/ModuleVAE').then(m => ({ default: m.ModuleVAE })));
+const ModuleCarrierePromotion = lazy(() => import('./components/modules/ModuleCarrierePromotion').then(m => ({ default: m.ModuleCarrierePromotion })));
+const ModuleRecrutementEnseignants = lazy(() => import('./components/modules/ModuleRecrutementEnseignants').then(m => ({ default: m.ModuleRecrutementEnseignants })));
+const ModuleTransportScolaire = lazy(() => import('./components/modules/ModuleTransportScolaire').then(m => ({ default: m.ModuleTransportScolaire })));
+const ModulePortailPTF = lazy(() => import('./components/modules/ModulePortailPTF').then(m => ({ default: m.ModulePortailPTF })));
+const ModuleNotationSuiviScolaire = lazy(() => import('./components/modules/ModuleNotationSuiviScolaire').then(m => ({ default: m.ModuleNotationSuiviScolaire })));
+const ModuleIntendanceLogement = lazy(() => import('./components/modules/ModuleIntendanceLogement').then(m => ({ default: m.ModuleIntendanceLogement })));
+const ModuleParcInformatique = lazy(() => import('./components/modules/ModuleParcInformatique').then(m => ({ default: m.ModuleParcInformatique })));
+const ModuleSIGCommunesVillages = lazy(() => import('./components/modules/ModuleSIGCommunesVillages').then(m => ({ default: m.ModuleSIGCommunesVillages })));
+const ModuleCarteProfessionnelleBiometrique = lazy(() => import('./components/modules/ModuleCarteProfessionnelleBiometrique').then(m => ({ default: m.ModuleCarteProfessionnelleBiometrique })));
+const ModuleInteroperabilite = lazy(() => import('./components/modules/ModuleInteroperabilite').then(m => ({ default: m.ModuleInteroperabilite })));
+const ModuleLivrables = lazy(() => import('./components/modules/ModuleLivrables').then(m => ({ default: m.ModuleLivrables })));
+const ModuleAdminPlateforme = lazy(() => import('./components/modules/ModuleAdminPlateforme').then(m => ({ default: m.ModuleAdminPlateforme })));
+const ModuleDirectionsSectorielles = lazy(() => import('./components/modules/ModuleDirectionsSectorielles').then(m => ({ default: m.ModuleDirectionsSectorielles })));
+const ModuleDEPComplet = lazy(() => import('./components/modules/dep/ModuleDEPComplet').then(m => ({ default: m.ModuleDEPComplet })));
+const ModuleDRHComplet = lazy(() => import('./components/modules/drh/ModuleDRHComplet').then(m => ({ default: m.ModuleDRHComplet })));
+const ModuleDAFComplet = lazy(() => import('./components/modules/daf/ModuleDAFComplet').then(m => ({ default: m.ModuleDAFComplet })));
+const ModuleSanteScolaireComplet = lazy(() => import('./components/modules/sante/ModuleSanteScolaireComplet').then(m => ({ default: m.ModuleSanteScolaireComplet })));
+const ModuleControleConformite = lazy(() => import('./components/modules/conformite/ModuleControleConformite').then(m => ({ default: m.ModuleControleConformite })));
+const TableauBordPilotageTransversalSG = lazy(() => import('./components/modules/tdb/TableauBordPilotageTransversalSG').then(m => ({ default: m.TableauBordPilotageTransversalSG })));
+const ModulePoliceProtectionScolaire = lazy(() => import('./components/modules/surete/ModulePoliceProtectionScolaire').then(m => ({ default: m.ModulePoliceProtectionScolaire })));
+const ModuleControleRisquesEthique = lazy(() => import('./components/modules/audit/ModuleControleRisquesEthique').then(m => ({ default: m.ModuleControleRisquesEthique })));
+const ModuleMobiliteMutations = lazy(() => import('./components/modules/mobilite/ModuleMobiliteMutations').then(m => ({ default: m.ModuleMobiliteMutations })));
+const ModuleEnvironnementClimatScolaire = lazy(() => import('./components/modules/climat/ModuleEnvironnementClimatScolaire').then(m => ({ default: m.ModuleEnvironnementClimatScolaire })));
+const ModulePilotageTerritorial = lazy(() => import('./components/modules/dren/ModulePilotageTerritorial').then(m => ({ default: m.ModulePilotageTerritorial })));
+const ModuleDirectionPPP = lazy(() => import('./components/modules/partenariats/ModuleDirectionPPP').then(m => ({ default: m.ModuleDirectionPPP })));
+const StrategicDecisionSupport = lazy(() => import('./components/dashboard/StrategicDecisionSupport').then(m => ({ default: m.StrategicDecisionSupport })));
+const ModuleFinancialTransparencyPartnerOversight = lazy(() => import('./components/modules/ModuleFinancialTransparencyPartnerOversight').then(m => ({ default: m.ModuleFinancialTransparencyPartnerOversight })));
+const ModuleTransparencePublique = lazy(() => import('./components/modules/ModuleTransparencePublique').then(m => ({ default: m.ModuleTransparencePublique })));
+const ModuleInteroperabiliteEtat = lazy(() => import('./components/modules/ModuleInteroperabiliteEtat').then(m => ({ default: m.ModuleInteroperabiliteEtat })));
+const ModuleGeoVeilleUrgences = lazy(() => import('./components/modules/ModuleGeoVeilleUrgences').then(m => ({ default: m.ModuleGeoVeilleUrgences })));
+const ModuleGouvernanceTerritorialeVillages = lazy(() => import('./components/modules/territorial/ModuleGouvernanceTerritorialeVillages').then(m => ({ default: m.ModuleGouvernanceTerritorialeVillages })));
+const ModuleScolarisationRefugiesPdi = lazy(() => import('./components/modules/esu/ModuleScolarisationRefugiesPdi').then(m => ({ default: m.ModuleScolarisationRefugiesPdi })));
+const ModuleReferencementInterministeriel = lazy(() => import('./components/modules/interministeriel/ModuleReferencementInterministeriel').then(m => ({ default: m.ModuleReferencementInterministeriel })));
+const ModuleUrgencesHumanitaires = lazy(() => import('./components/modules/esu/ModuleUrgencesHumanitaires').then(m => ({ default: m.ModuleUrgencesHumanitaires })));
+const ModuleVeilleIntelligenceScolaire = lazy(() => import('./components/modules/ModuleVeilleIntelligenceScolaire').then(m => ({ default: m.ModuleVeilleIntelligenceScolaire })));
+const ModuleGestionResilienceScolaire = lazy(() => import('./components/modules/esu/ModuleGestionResilienceScolaire').then(m => ({ default: m.ModuleGestionResilienceScolaire })));
+const ModuleCamosPrimature = lazy(() => import('./components/modules/camos/ModuleCamosPrimature').then(m => ({ default: m.ModuleCamosPrimature })));
+
 function AppContent() {
-  const [currentUser, setCurrentUser] = useState<SIGEAUser>(PRESET_USERS[0]); // Par défaut : Ministre
+  const defaultProfile = getDefaultCamosProfile();
+  const [activeProfile, setActiveProfile] = useState<CamosRoleProfile | null>(defaultProfile);
+  const [currentUser, setCurrentUser] = useState<SIGEAUser>(defaultProfile.user);
+  const [supervisorAllModules, setSupervisorAllModules] = useState<boolean>(false);
   const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>('fr');
-  const [activeModule, setActiveModule] = useState<ActiveModuleId>('DASHBOARD');
-  const [activeSubModule, setActiveSubModule] = useState<string | undefined>('dash_kpi');
+  const [activeModule, setActiveModule] = useState<ActiveModuleId>('CAMOS_PRIMATURE');
+  const [activeSubModule, setActiveSubModule] = useState<string | undefined>('camos_cockpit_3d');
   const [isRoleSwitcherOpen, setIsRoleSwitcherOpen] = useState(false);
   const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(false);
   const [isDelegationModalOpen, setIsDelegationModalOpen] = useState(false);
@@ -122,10 +135,31 @@ function AppContent() {
   const [isGuidedTourOpen, setIsGuidedTourOpen] = useState(false);
   const [isDataSnapshotOpen, setIsDataSnapshotOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isCamosAssistantOpen, setIsCamosAssistantOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isContextualToolboxOpen, setIsContextualToolboxOpen] = useState(false);
   const [toolboxInitialTab, setToolboxInitialTab] = useState<ContextualToolboxTab>('MODULE_TOOLS');
   const [isVoiceAssistantOpen, setIsVoiceAssistantOpen] = useState(false);
+  const [roleToastMessage, setRoleToastMessage] = useState<string | null>(null);
+
+  const showRoleSwitchToast = (msg: string) => {
+    setRoleToastMessage(msg);
+    window.setTimeout(() => {
+      setRoleToastMessage((curr) => (curr === msg ? null : curr));
+    }, 4500);
+  };
+
+  const handleToggleSupervisorAllModules = () => {
+    setSupervisorAllModules((prev) => {
+      const next = !prev;
+      showRoleSwitchToast(
+        next
+          ? 'Mode Superviseur activé — Tous les 88 modules sont temporairement visibles.'
+          : 'Mode Superviseur désactivé — Navigation filtrée selon votre profil actif.'
+      );
+      return next;
+    });
+  };
 
   const handleOpenContextualToolbox = (tab?: ContextualToolboxTab) => {
     setToolboxInitialTab(tab || 'MODULE_TOOLS');
@@ -154,9 +188,9 @@ function AppContent() {
   // Historique de navigation pour le fil d'Ariane dynamique
   const [navigationHistory, setNavigationHistory] = useState<BreadcrumbHistoryItem[]>([
     {
-      moduleId: 'DASHBOARD',
-      subModuleId: 'dash_kpi',
-      title: 'Tableau de Bord Exécutif',
+      moduleId: 'CAMOS_PRIMATURE',
+      subModuleId: 'camos_cockpit_3d',
+      title: 'Primature · CAMOS Cockpit 3D & FCSE',
       timestamp: Date.now()
     }
   ]);
@@ -324,20 +358,7 @@ function AppContent() {
     }
   };
 
-  // Détection première visite pour lancement automatique du Tour Guidé Joyride
-  React.useEffect(() => {
-    try {
-      const hasCompleted = localStorage.getItem('sigea_joyride_completed');
-      if (!hasCompleted) {
-        const timer = setTimeout(() => {
-          setIsGuidedTourOpen(true);
-        }, 700);
-        return () => clearTimeout(timer);
-      }
-    } catch (e) {
-      // Ignorer si localStorage restreint
-    }
-  }, []);
+  // Le tour guidé reste accessible à la demande depuis Header -> Décrets -> Visite Guidée (pas de blocage au premier chargement)
 
   const handleSelectModule = (moduleId: ActiveModuleId, subModuleId?: string) => {
     setActiveModule(moduleId);
@@ -357,6 +378,27 @@ function AppContent() {
       }
       return [...prev.slice(-7), newItem];
     });
+  };
+
+  const handleSelectCamosProfile = (profile: CamosRoleProfile) => {
+    setActiveProfile(profile);
+    setCurrentUser(profile.user);
+    handleSelectModule(profile.defaultModule, profile.defaultSubModule);
+    showRoleSwitchToast(
+      `Profil basculé sur : ${profile.shortTitle} — Menu et tableau de bord adaptés.`
+    );
+  };
+
+  const handleSelectLegacyUser = (newUser: SIGEAUser) => {
+    setCurrentUser(newUser);
+    const matchedProfile = findMatchingProfileForUser(newUser);
+    setActiveProfile(matchedProfile);
+    if (matchedProfile) {
+      handleSelectModule(matchedProfile.defaultModule, matchedProfile.defaultSubModule);
+    }
+    showRoleSwitchToast(
+      `Profil basculé sur : ${newUser.prenom} ${newUser.nom} — Menu et tableau de bord adaptés.`
+    );
   };
 
   return (
@@ -384,6 +426,10 @@ function AppContent() {
             pendingWorkflowsCount={3}
             onOpenToolbox={handleOpenContextualToolbox}
             onOpenUserSettings={() => setIsUserSettingsOpen(true)}
+            activeProfile={activeProfile}
+            supervisorAllModules={supervisorAllModules}
+            onToggleSupervisorAllModules={handleToggleSupervisorAllModules}
+            onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
           />
         )}
 
@@ -412,6 +458,10 @@ function AppContent() {
               onOpenUserSettings={() => setIsUserSettingsOpen(true)}
               isVoiceAssistantOpen={isVoiceAssistantOpen}
               onToggleVoiceAssistant={() => setIsVoiceAssistantOpen(prev => !prev)}
+              activeProfile={activeProfile}
+              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+              onOpenCamosAssistant={() => setIsCamosAssistantOpen(prev => !prev)}
+              isCamosAssistantOpen={isCamosAssistantOpen}
             />
           )}
 
@@ -534,17 +584,25 @@ function AppContent() {
               </>
             )}
 
-          {/* Transitions fluides framer-motion lors des transitions entre modules métier */}
+          {/* Transitions fluides framer-motion + chargement paresseux Suspense */}
           <div id="active-module-viewport" className="w-full max-w-full min-w-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeModule}_${activeSubModule || 'base'}`}
-              initial={{ opacity: 0, y: 8, scale: 0.995 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.995 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
               className="w-full"
             >
+              <Suspense
+                fallback={
+                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 p-6 flex items-center justify-center gap-3 text-xs font-semibold text-[#064E3B] dark:text-emerald-300 shadow-xs">
+                    <div className="w-4 h-4 rounded-full border-2 border-[#15803D] border-t-transparent animate-spin" />
+                    <span>Chargement du module SIGEA…</span>
+                  </div>
+                }
+              >
 
           {activeModule === 'WORKSPACE' && (
             <ModuleWorkspaceActeur
@@ -1205,20 +1263,42 @@ function AppContent() {
               onNavigateToModule={handleSelectModule}
             />
           )}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
 
           {!isFocusIAMode && (
-            <UniversalModuleCapturePanel
-              currentUser={currentUser}
-              activeModule={activeModule}
-              activeSubModule={activeSubModule}
-            />
+            <Suspense fallback={null}>
+              <UniversalModuleCapturePanel
+                currentUser={currentUser}
+                activeModule={activeModule}
+                activeSubModule={activeSubModule}
+              />
+            </Suspense>
           )}
           </div>
         </main>
         </div>
       </div>
+
+      {/* Toast d'adaptation RBAC lors du basculement de profil */}
+      {roleToastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 md:bottom-5 right-4 z-50 max-w-md px-4 py-3 rounded-xl bg-[#064E3B] text-white border border-[#16A34A] shadow-xl text-xs font-semibold flex items-center justify-between gap-3"
+        >
+          <span>{roleToastMessage}</span>
+          <button
+            type="button"
+            onClick={() => setRoleToastMessage(null)}
+            className="text-emerald-100 hover:text-white font-bold cursor-pointer shrink-0"
+            aria-label="Fermer la notification"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Navigation Basse & Tiroir Ergonomique pour Appareils Mobiles (Smartphones) */}
       <MobileBottomNav
@@ -1232,85 +1312,139 @@ function AppContent() {
         onOpen={() => setIsMobileDrawerOpen(true)}
         onClose={() => setIsMobileDrawerOpen(false)}
         onOpenToolbox={handleOpenContextualToolbox}
+        activeProfile={activeProfile}
+        supervisorAllModules={supervisorAllModules}
       />
 
-      {/* Modal Sélecteur de Rôles (23 Niveaux Hiérarchiques) */}
-      <RoleSwitcherModal
-        isOpen={isRoleSwitcherOpen}
-        onClose={() => setIsRoleSwitcherOpen(false)}
-        currentUser={currentUser}
-        onSelectUser={(newUser) => {
-          setCurrentUser(newUser);
-          setIsRoleSwitcherOpen(false);
-        }}
-        onOpenUserSettings={() => setIsUserSettingsOpen(true)}
-      />
+      {/* Modal Sélecteur de Profils Institutionnels & 23 Niveaux (montage conditionnel paresseux) */}
+      {isRoleSwitcherOpen && (
+        <Suspense fallback={null}>
+          <RoleSwitcherModal
+            isOpen={isRoleSwitcherOpen}
+            onClose={() => setIsRoleSwitcherOpen(false)}
+            currentUser={currentUser}
+            onSelectUser={handleSelectLegacyUser}
+            onOpenUserSettings={() => setIsUserSettingsOpen(true)}
+            activeProfile={activeProfile}
+            onSelectProfile={handleSelectCamosProfile}
+            supervisorAllModules={supervisorAllModules}
+            onToggleSupervisorAllModules={handleToggleSupervisorAllModules}
+          />
+        </Suspense>
+      )}
 
       {/* Console de Gouvernance & Délégation d'Équipe */}
-      <DelegationManagementModal
-        isOpen={isDelegationModalOpen}
-        onClose={() => setIsDelegationModalOpen(false)}
-        currentUser={currentUser}
-      />
+      {isDelegationModalOpen && (
+        <Suspense fallback={null}>
+          <DelegationManagementModal
+            isOpen={isDelegationModalOpen}
+            onClose={() => setIsDelegationModalOpen(false)}
+            currentUser={currentUser}
+          />
+        </Suspense>
+      )}
 
       {/* Matrice d'Interconnexion des Acteurs, Menus et Flux */}
-      <ActorInterconnectionModal
-        isOpen={isInterconnectionModalOpen}
-        onClose={() => setIsInterconnectionModalOpen(false)}
-        currentUser={currentUser}
-        onOpenDelegationModal={() => setIsDelegationModalOpen(true)}
-        onNavigateToModule={handleSelectModule}
-      />
+      {isInterconnectionModalOpen && (
+        <Suspense fallback={null}>
+          <ActorInterconnectionModal
+            isOpen={isInterconnectionModalOpen}
+            onClose={() => setIsInterconnectionModalOpen(false)}
+            currentUser={currentUser}
+            onOpenDelegationModal={() => setIsDelegationModalOpen(true)}
+            onNavigateToModule={handleSelectModule}
+          />
+        </Suspense>
+      )}
 
       {/* Tour Guidé Interactif (Joyride) selon le profil utilisateur */}
-      <GuidedJoyrideTour
-        isOpen={isGuidedTourOpen}
-        onClose={() => setIsGuidedTourOpen(false)}
-        currentUser={currentUser}
-        onSelectUser={(newUser) => setCurrentUser(newUser)}
-        onNavigateToModule={handleSelectModule}
-      />
-
-      {/* (Snapshot de données accessible via Menus & Commandes pour ne pas masquer la barre latérale) */}
+      {isGuidedTourOpen && (
+        <Suspense fallback={null}>
+          <GuidedJoyrideTour
+            isOpen={isGuidedTourOpen}
+            onClose={() => setIsGuidedTourOpen(false)}
+            currentUser={currentUser}
+            onSelectUser={handleSelectLegacyUser}
+            onNavigateToModule={handleSelectModule}
+          />
+        </Suspense>
+      )}
 
       {/* Modal Global de Snapshot de Données */}
-      <DataSnapshotModal
-        isOpen={isDataSnapshotOpen}
-        onClose={() => setIsDataSnapshotOpen(false)}
-        currentUser={currentUser}
-      />
+      {isDataSnapshotOpen && (
+        <Suspense fallback={null}>
+          <DataSnapshotModal
+            isOpen={isDataSnapshotOpen}
+            onClose={() => setIsDataSnapshotOpen(false)}
+            currentUser={currentUser}
+          />
+        </Suspense>
+      )}
 
-      {/* Palette de Raccourcis Clavier Globale (Ctrl+K) */}
-      <GlobalCommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onNavigateToModule={handleSelectModule}
-      />
+      {/* Palette de Recherche Rapide Globale (Ctrl+K) */}
+      {isCommandPaletteOpen && (
+        <Suspense fallback={null}>
+          <GlobalCommandPalette
+            isOpen={isCommandPaletteOpen}
+            onClose={() => setIsCommandPaletteOpen(false)}
+            onNavigateToModule={handleSelectModule}
+            currentUser={currentUser}
+            activeProfile={activeProfile}
+            supervisorAllModules={supervisorAllModules}
+          />
+        </Suspense>
+      )}
+
+      {/* Tiroir Latéral Droit : Assistant IA CAMOS */}
+      {isCamosAssistantOpen && (
+        <Suspense fallback={null}>
+          <CamosStrategicAssistantDrawer
+            isOpen={isCamosAssistantOpen}
+            onClose={() => setIsCamosAssistantOpen(false)}
+            activeModule={activeModule}
+            activeSubModule={activeSubModule}
+            currentUser={currentUser}
+            activeProfile={activeProfile}
+            onNavigateToModule={handleSelectModule}
+            onOpenToolbox={handleOpenContextualToolbox}
+          />
+        </Suspense>
+      )}
 
       {/* Boîte à Outils Métier & Pédagogique Contextuelle Universelle */}
-      <ContextualModuleToolboxModal
-        isOpen={isContextualToolboxOpen}
-        onClose={() => setIsContextualToolboxOpen(false)}
-        activeModule={activeModule}
-        activeSubModule={activeSubModule}
-        currentUser={currentUser}
-        initialTab={toolboxInitialTab}
-        onNavigateToModule={handleSelectModule}
-      />
+      {isContextualToolboxOpen && (
+        <Suspense fallback={null}>
+          <ContextualModuleToolboxModal
+            isOpen={isContextualToolboxOpen}
+            onClose={() => setIsContextualToolboxOpen(false)}
+            activeModule={activeModule}
+            activeSubModule={activeSubModule}
+            currentUser={currentUser}
+            initialTab={toolboxInitialTab}
+            onNavigateToModule={handleSelectModule}
+          />
+        </Suspense>
+      )}
 
-      {/* Boîte de Dialogue des Paramètres Utilisateur & Accessibilité (Mode Haute Lisibilité / Dyslexie) */}
-      <UserSettingsModal
-        isOpen={isUserSettingsOpen}
-        onClose={() => setIsUserSettingsOpen(false)}
-        currentUser={currentUser}
-      />
+      {/* Boîte de Dialogue des Paramètres Utilisateur & Accessibilité */}
+      {isUserSettingsOpen && (
+        <Suspense fallback={null}>
+          <UserSettingsModal
+            isOpen={isUserSettingsOpen}
+            onClose={() => setIsUserSettingsOpen(false)}
+            currentUser={currentUser}
+          />
+        </Suspense>
+      )}
 
       {/* Assistant Flottant de Saisie Vocale Universelle pour Formulaires Terrain (Alt+V) */}
-      <GlobalVoiceFieldAssistant
-        isOpen={isVoiceAssistantOpen}
-        onClose={() => setIsVoiceAssistantOpen(false)}
-        onOpenDock={() => setIsVoiceAssistantOpen(true)}
-      />
+      <Suspense fallback={null}>
+        <GlobalVoiceFieldAssistant
+          isOpen={isVoiceAssistantOpen}
+          onClose={() => setIsVoiceAssistantOpen(false)}
+          onOpenDock={() => setIsVoiceAssistantOpen(true)}
+        />
+      </Suspense>
     </div>
   );
 }

@@ -26,6 +26,11 @@ import {
 import { SIGEAUser } from '../../../types/sigea';
 import { DrenReportingService, DrenConsolidationStats } from '../../../services/drenReportingService';
 import { AuditLogger } from '../../../services/auditLogger';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface ModuleReportingDRENProps {
   currentUser: SIGEAUser;
@@ -157,59 +162,49 @@ export const ModuleReportingDREN: React.FC<ModuleReportingDRENProps> = ({
       )}
 
       {/* En-tête officiel du reporting DREN */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 text-white border border-blue-800/40 shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                Titre X · Consolidation Déconcentrée des 8 Régions
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                Données SIG 256 Communes
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-slate-300">
-                Horodatage WORM SHA-256
-              </span>
-            </div>
-            <h2 className="text-xl font-black text-white flex items-center gap-2.5">
-              <FileText className="w-6 h-6 text-blue-400" />
-              Interface de Reporting Consolidé DREN & Validation Hiérarchique
-            </h2>
-            <p className="text-xs text-blue-200/80 max-w-3xl leading-relaxed">
-              Consolidation automatique des indicateurs clés (infrastructures scolaires, effectifs élèves et enseignants, ratio d'encadrement, cantines rurales PAM et assiduité) pour les directions régionales. Génération instantanée de fiches PDF officielles scellées avec visa ministériel opposable.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+      <InstitutionalHeaderBanner
+        icon={FileText}
+        headingAs="h2"
+        kickerSegments={[
+          'Titre X · Consolidation Déconcentrée des 8 Régions',
+          'Données SIG 256 Communes'
+        ]}
+        kickerHighlight="Horodatage WORM SHA-256"
+        title="Interface de Reporting Consolidé DREN & Validation Hiérarchique"
+        description="Consolidation automatique des indicateurs clés (infrastructures scolaires, effectifs élèves et enseignants, ratio d'encadrement, cantines rurales PAM et assiduité) pour les directions régionales avec fiches PDF officielles."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => handleGenererRapportPDF(selectedRegion)}
               disabled={isExporting}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition shadow-md cursor-pointer flex items-center gap-2 border border-emerald-400/40"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
               title="Générer et télécharger la fiche PDF officielle du rapport DREN"
             >
-              <Download className="w-4 h-4" />
-              <span>{isExporting ? 'Génération PDF en cours...' : `Générer Rapport Consolidé (${selectedRegion === 'TOUTES' ? 'National' : selectedRegion})`}</span>
+              <Download className="w-3.5 h-3.5 text-[#15803D]" />
+              <span>{isExporting ? 'Génération PDF...' : `Rapport Consolidé (${selectedRegion === 'TOUTES' ? 'National' : selectedRegion})`}</span>
             </button>
             <button
+              type="button"
               onClick={() => handleGenererRapportPDF('TOUTES')}
               disabled={isExporting}
-              className="px-3.5 py-2.5 bg-blue-700/80 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 border border-blue-500/30"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
               title="Générer la synthèse consolidée des 8 DREN"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Synthèse Nationale 8 DREN (PDF)</span>
+              <Printer className="w-3.5 h-3.5 text-emerald-200" />
+              <span>Synthèse 8 DREN (PDF)</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Barre de sélection de périmètre territorial */}
-        <div className="pt-4 border-t border-blue-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-blue-200">Périmètre Régional :</span>
+            <span className="font-bold text-emerald-100">Périmètre Régional :</span>
             <select
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
-              className="bg-white dark:bg-slate-800 border border-blue-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-lg px-3 py-1.5 text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-blue-400"
+              className="bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-600 text-slate-900 dark:text-white rounded-lg px-3 py-1.5 text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-emerald-400"
             >
               <option value="TOUTES">Vue Nationale Consolidée (Les 8 Régions)</option>
               {regionsList.map(r => (
@@ -218,14 +213,14 @@ export const ModuleReportingDREN: React.FC<ModuleReportingDRENProps> = ({
             </select>
           </div>
 
-          <div className="text-[11px] text-blue-300 flex items-center gap-2">
+          <div className="text-[11px] text-emerald-100 flex items-center gap-2">
             <span>Directeur / Responsable :</span>
-            <strong className="text-white bg-blue-900/60 px-2 py-0.5 rounded border border-blue-500/30">
+            <strong className="text-white bg-black/25 px-2.5 py-0.5 rounded border border-white/15">
               {currentStats.directeurNom}
             </strong>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Cartes KPI clés de la sélection en cours */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -267,29 +262,27 @@ export const ModuleReportingDREN: React.FC<ModuleReportingDRENProps> = ({
       </div>
 
       {/* Synthèse du workflow hiérarchique & Tableau de bord consolidé */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Award className="w-4 h-4 text-blue-700" />
-              Tableau Récapitulatif des 8 DREN avec Workflow de Validation Hiérarchique
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Chaque direction régionale suit la chaîne de visa : Saisie statistique → Visa technique d'inspection → Sceau officiel DREN.
-            </p>
-          </div>
-
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-            <input
-              type="text"
-              placeholder="Filtrer une région ou un directeur..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="text-xs pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-blue-500 w-56"
-            />
-          </div>
-        </div>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 p-5 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Award}
+          kickerSegments={['Workflow Hiérarchique DREN', 'Saisie · Inspection · Sceau DREN']}
+          kickerHighlight="8 Régions"
+          title="Tableau Récapitulatif des 8 DREN avec Workflow de Validation Hiérarchique"
+          description="Chaque direction régionale suit la chaîne de visa : Saisie statistique → Visa technique d'inspection → Sceau officiel DREN."
+          actions={
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <input
+                type="text"
+                placeholder="Filtrer une région ou un directeur..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="text-xs pl-8 pr-3 py-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#064E3B] w-56"
+              />
+            </div>
+          }
+        />
 
         {/* Tableau comparatif des 8 DREN */}
         <div className="overflow-x-auto border border-slate-200 rounded-xl">

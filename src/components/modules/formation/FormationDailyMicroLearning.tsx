@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { SIGEAUser } from '../../../types/sigea';
 import { useSahelianTheme } from '../../../context/ThemeContext';
+import { InstitutionalHeaderBanner } from '../../common/InstitutionalHeaderBanner';
 
 interface MicroModule {
   id: string;
@@ -252,56 +253,37 @@ export const FormationDailyMicroLearning: React.FC<FormationDailyMicroLearningPr
       )}
 
       {/* Bandeau d'En-tête de l'Assistant IA Micro-Formations */}
-      <div 
-        className="rounded-2xl border p-5 shadow-xs relative overflow-hidden bg-linear-to-br from-indigo-900 via-slate-900 to-emerald-950 text-white"
-      >
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0 shadow-inner">
-              <Brain className="w-8 h-8 text-amber-300" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider">
-                  Assistant IA Pédagogique DFPC
-                </span>
-                <span className="text-slate-300 text-xs">·</span>
-                <span className="text-emerald-300 text-xs font-semibold flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Généré d'après 238 rapports d'inspection DREN 2026
-                </span>
-              </div>
-              <h2 className="text-2xl font-black tracking-tight mt-1">
-                Micro-Formations Flash Quotidiennes (5 min/jour)
-              </h2>
-              <p className="text-xs text-slate-300 max-w-2xl mt-1 leading-relaxed">
-                Renforcez vos gestes professionnels chaque matin avec un module de 5 minutes ciblé sur les difficultés didactiques réelles relevées sur le terrain nigérien. Chaque module réussi crédite votre quota annuel DFPC.
-              </p>
-            </div>
-          </div>
-
-          {/* Widget Série Quotidienne & Temps Cumulé */}
-          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md p-3 rounded-xl border border-white/10 self-start lg:self-center">
+      <InstitutionalHeaderBanner
+        headingAs="h2"
+        kickerSegments={[
+          'Assistant IA Pédagogique DFPC',
+          "Généré d'après 238 rapports d'inspection DREN 2026"
+        ]}
+        kickerHighlight="5 min/jour"
+        title="Micro-Formations Flash Quotidiennes (5 min/jour)"
+        description="Renforcez vos gestes professionnels chaque matin avec un module de 5 minutes ciblé sur les difficultés didactiques réelles relevées sur le terrain nigérien. Chaque module réussi crédite votre quota annuel DFPC."
+        actions={
+          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md p-3 rounded-xl border border-white/15 shrink-0">
             <div className="text-center px-2">
-              <span className="text-[10px] font-semibold text-slate-300 uppercase block">Série en cours</span>
+              <span className="text-[10px] font-semibold text-emerald-100 uppercase block">Série en cours</span>
               <div className="flex items-center justify-center gap-1 mt-0.5">
-                <Flame className="w-5 h-5 text-amber-400 fill-amber-400" />
-                <span className="text-xl font-black text-amber-300">{streakDays} jours</span>
+                <Flame className="w-5 h-5 text-amber-300 fill-amber-300" />
+                <span className="text-xl font-black text-amber-200 tabular-nums">{streakDays} jours</span>
               </div>
             </div>
             <div className="w-px h-8 bg-white/20" />
             <div className="text-center px-2">
-              <span className="text-[10px] font-semibold text-slate-300 uppercase block">Crédits Flash</span>
+              <span className="text-[10px] font-semibold text-emerald-100 uppercase block">Crédits Flash</span>
               <div className="flex items-center justify-center gap-1 mt-0.5">
-                <Award className="w-5 h-5 text-emerald-400" />
-                <span className="text-xl font-black text-emerald-300">
+                <Award className="w-5 h-5 text-emerald-200" />
+                <span className="text-xl font-black text-emerald-200 tabular-nums">
                   {microModules.filter(m => m.estComplete).length * 0.5}h
                 </span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Lecteur Interactif de Module Flash si sélectionné */}
       {activeModule && (

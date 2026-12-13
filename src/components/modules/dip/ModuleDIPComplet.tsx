@@ -21,6 +21,11 @@ import {
   MapPin,
   HelpCircle
 } from 'lucide-react';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 import { SIGEAUser } from '../../../types/sigea';
 import {
   DIPDataService,
@@ -285,137 +290,130 @@ export const ModuleDIPComplet: React.FC<ModuleDIPCompletProps> = ({
       )}
 
       {/* HEADER OFFICIEL */}
-      <div className="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-2 text-indigo-200 text-xs font-semibold tracking-wider uppercase mb-1">
-              <span className="bg-indigo-950/60 px-2.5 py-0.5 rounded-full border border-indigo-400/30">
-                RÉPUBLIQUE DU NIGER • MEN
-              </span>
-              <span>Guide National de l'Inspection FORM_ICEP_01 • Décret N° 2021-349/PRN/MEN</span>
-            </div>
-            <h1 className="text-2xl lg:text-3xl font-extrabold flex items-center gap-3">
-              <UserCog className="w-8 h-8 text-amber-300" />
-              Direction de l'Inspection Pédagogique (DIP)
-            </h1>
-            <p className="text-indigo-100 text-sm mt-1 max-w-2xl">
-              Suivi et numérisation des rapports de visite de classe, programmation annuelle des tournées IEP/IPR par circonscription et base de données centralisée des recommandations didactiques adressées aux enseignants.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+      <InstitutionalHeaderBanner
+        icon={UserCog}
+        kickerSegments={[
+          'République du Niger',
+          'MEN',
+          "Guide National de l'Inspection FORM_ICEP_01"
+        ]}
+        kickerHighlight="Décret N° 2021-349/PRN/MEN"
+        title="Direction de l'Inspection Pédagogique (DIP)"
+        description="Suivi et numérisation des rapports de visite de classe, programmation annuelle des tournées IEP/IPR par circonscription et base de données centralisée des recommandations didactiques adressées aux enseignants."
+        actions={
+          <>
             <button
               onClick={() => setShowRapportModal(true)}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg border border-emerald-300/30 flex items-center space-x-2 transition cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
               <Plus className="w-4 h-4" />
               <span>Nouveau Rapport de Visite</span>
             </button>
             <button
               onClick={() => setShowTourneeModal(true)}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition cursor-pointer flex items-center space-x-2"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroPrimary}
             >
               <Calendar className="w-4 h-4" />
               <span>Programmer Tournée</span>
             </button>
             <button
               onClick={() => setShowRecommandationModal(true)}
-              className="bg-amber-600 hover:bg-amber-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition cursor-pointer flex items-center space-x-2"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
             >
               <Award className="w-4 h-4" />
               <span>Prescrire Recommandation</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* BAROMÈTRE SYNTHÉTIQUE DIP */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-5 border-t border-indigo-800/60">
-          <div className="bg-indigo-950/40 rounded-xl p-3 border border-indigo-700/40">
-            <span className="text-xs text-indigo-300 block">Rapports de Visite</span>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 tabular-nums">
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Rapports de Visite</span>
             <span className="text-xl font-black text-white">{statistiques.totalRapportsVisite}</span>
-            <span className="text-[11px] text-indigo-200 block mt-0.5">formulaires FORM_ICEP</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">formulaires FORM_ICEP</span>
           </div>
-          <div className="bg-indigo-950/40 rounded-xl p-3 border border-indigo-700/40">
-            <span className="text-xs text-indigo-300 block">Note Moyenne Nationale</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Note Moyenne Nationale</span>
             <span className="text-xl font-black text-amber-300">{statistiques.moyenneNoteGlobale} / 20</span>
-            <span className="text-[11px] text-indigo-200 block mt-0.5">sur 5 critères officiels</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">sur 5 critères officiels</span>
           </div>
-          <div className="bg-indigo-950/40 rounded-xl p-3 border border-indigo-700/40">
-            <span className="text-xs text-indigo-300 block">Tournées Programmées</span>
-            <span className="text-xl font-black text-cyan-300">{statistiques.totalTourneesProgrammes}</span>
-            <span className="text-[11px] text-indigo-200 block mt-0.5">par circonscription</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Tournées Programmées</span>
+            <span className="text-xl font-black text-white">{statistiques.totalTourneesProgrammes}</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">par circonscription</span>
           </div>
-          <div className="bg-indigo-950/40 rounded-xl p-3 border border-indigo-700/40">
-            <span className="text-xs text-indigo-300 block">Taux de Couverture</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Taux de Couverture</span>
             <span className="text-xl font-black text-emerald-300">{statistiques.tauxCouvertureTournees}%</span>
-            <span className="text-[11px] text-indigo-200 block mt-0.5">du quota d'enseignants</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">du quota d'enseignants</span>
           </div>
-          <div className="bg-indigo-950/40 rounded-xl p-3 border border-indigo-700/40">
-            <span className="text-xs text-indigo-300 block">Recommandations Émises</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Recommandations Émises</span>
             <span className="text-xl font-black text-white">{statistiques.totalRecommandations}</span>
-            <span className="text-[11px] text-indigo-200 block mt-0.5">{statistiques.recommandationsUrgentes} urgentes</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">{statistiques.recommandationsUrgentes} urgentes</span>
           </div>
-          <div className="bg-indigo-950/40 rounded-xl p-3 border border-indigo-700/40">
-            <span className="text-xs text-indigo-300 block">Avis Favorable Titularisation</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Avis Favorable Titularisation</span>
             <span className="text-xl font-black text-emerald-300">{statistiques.avisFavorablesTitularisation}</span>
-            <span className="text-[11px] text-indigo-200 block mt-0.5">transmis à la DRH</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">transmis à la DRH</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* NAVIGATION ONGLETS */}
-      <div className="flex flex-wrap border-b border-gray-200 bg-white rounded-t-xl px-4 py-1.5 gap-y-1 shadow-sm ">
+      <div className="flex flex-wrap border-b border-slate-200 bg-white rounded-xl px-3 py-1 gap-1 shadow-xs">
         <button
           onClick={() => setActiveTab('RAPPORTS')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'RAPPORTS'
-              ? 'border-indigo-600 text-indigo-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <FileText className="w-4 h-4" />
           <span>1. Rapports de Visite de Classe & Grille Multicritères</span>
-          <span className="bg-indigo-100 text-indigo-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
+          <span className="bg-emerald-100 text-[#064E3B] text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums">
             {rapports.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('PROGRAMMATION')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'PROGRAMMATION'
-              ? 'border-indigo-600 text-indigo-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Calendar className="w-4 h-4" />
           <span>2. Programmation des Inspections par Circonscription</span>
-          <span className="bg-cyan-100 text-cyan-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
+          <span className="bg-emerald-100 text-[#064E3B] text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums">
             {programmations.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('RECOMMANDATIONS')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'RECOMMANDATIONS'
-              ? 'border-indigo-600 text-indigo-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Award className="w-4 h-4" />
           <span>3. Base Centralisée des Recommandations Pédagogiques</span>
-          <span className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
+          <span className="bg-amber-100 text-amber-800 text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums">
             {recommandations.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('SYNTHESE')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'SYNTHESE'
-              ? 'border-indigo-600 text-indigo-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <TrendingUp className="w-4 h-4" />
@@ -477,7 +475,7 @@ export const ModuleDIPComplet: React.FC<ModuleDIPCompletProps> = ({
 
             <button
               onClick={() => setShowRapportModal(true)}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-3.5 py-2 rounded-lg flex items-center space-x-1.5 transition"
+              className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
             >
               <Plus className="w-4 h-4" />
               <span>Nouveau Rapport FORM_ICEP</span>
@@ -604,23 +602,22 @@ export const ModuleDIPComplet: React.FC<ModuleDIPCompletProps> = ({
       {/* --- ONGLET 2 : PROGRAMMATION DES TOURNÉES D'INSPECTION --- */}
       {activeTab === 'PROGRAMMATION' && (
         <div className="space-y-6">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center">
-            <div>
-              <h3 className="font-bold text-gray-800 text-base">
-                Calendrier Prévisionnel des Tournées d'Inspection par Circonscription
-              </h3>
-              <p className="text-xs text-gray-500">
-                Planification des visites IEP/IPR, ciblage prioritaire des maîtres contractuels et probation CAP
-              </p>
-            </div>
-            <button
-              onClick={() => setShowTourneeModal(true)}
-              className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg flex items-center space-x-1.5 transition"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Programmer une Tournée</span>
-            </button>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Calendar}
+            kickerSegments={['DIP', 'Circonscriptions IEP / IPR']}
+            title="Calendrier Prévisionnel des Tournées d'Inspection par Circonscription"
+            description="Planification des visites IEP/IPR, ciblage prioritaire des maîtres contractuels et probation CAP."
+            actions={
+              <button
+                onClick={() => setShowTourneeModal(true)}
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+              >
+                <Plus className="w-4 h-4" />
+                <span>Programmer une Tournée</span>
+              </button>
+            }
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {programmations.map(p => {
@@ -686,23 +683,22 @@ export const ModuleDIPComplet: React.FC<ModuleDIPCompletProps> = ({
       {/* --- ONGLET 3 : BASE CENTRALISÉE DES RECOMMANDATIONS PÉDAGOGIQUES --- */}
       {activeTab === 'RECOMMANDATIONS' && (
         <div className="space-y-6">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center">
-            <div>
-              <h3 className="font-bold text-gray-800 text-base">
-                Répertoire Centralisé des Prescriptions & Recommandations Pédagogiques
-              </h3>
-              <p className="text-xs text-gray-500">
-                Traçabilité des remédiations didactiques, suivi des délais d'application et validation par contre-visite
-              </p>
-            </div>
-            <button
-              onClick={() => setShowRecommandationModal(true)}
-              className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg flex items-center space-x-1.5 transition"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Prescrire Recommandation</span>
-            </button>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Award}
+            kickerSegments={['DIP', 'Suivi des Prescriptions']}
+            title="Répertoire Centralisé des Prescriptions & Recommandations Pédagogiques"
+            description="Traçabilité des remédiations didactiques, suivi des délais d'application et validation par contre-visite."
+            actions={
+              <button
+                onClick={() => setShowRecommandationModal(true)}
+                className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
+              >
+                <Plus className="w-4 h-4" />
+                <span>Prescrire Recommandation</span>
+              </button>
+            }
+          />
 
           <div className="space-y-3">
             {recommandations.map(rec => {
@@ -791,13 +787,14 @@ export const ModuleDIPComplet: React.FC<ModuleDIPCompletProps> = ({
       {/* --- ONGLET 4 : SYNTHÈSE ANALYTIQUE DRH / DFIC --- */}
       {activeTab === 'SYNTHESE' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-            <h3 className="font-bold text-gray-900 text-lg mb-2">
-              Interconnexion de l'Inspection avec la DRH & la DFIC
-            </h3>
-            <p className="text-xs text-gray-500 mb-6">
-              Les notations chiffrées conditionnent l'avancement d'échelon (DRH) et orientent les programmes de formation continue (DFIC)
-            </p>
+          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={TrendingUp}
+              kickerSegments={['DIP', 'Passerelle DRH / DFIC']}
+              title="Interconnexion de l'Inspection avec la DRH & la DFIC"
+              description="Les notations chiffrées conditionnent l'avancement d'échelon (DRH) et orientent les programmes de formation continue (DFIC)."
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-200 space-y-3">

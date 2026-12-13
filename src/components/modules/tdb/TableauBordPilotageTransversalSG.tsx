@@ -39,6 +39,11 @@ import {
 } from '../../../services/pilotageTransversalService';
 import { GlobalPerformanceIndexCard } from '../../dashboard/GlobalPerformanceIndexCard';
 import { D3StatisticalCorrelationPanel } from '../../analytics/D3StatisticalCorrelationPanel';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface TableauBordPilotageTransversalSGProps {
   currentUser: SIGEAUser;
@@ -120,36 +125,24 @@ export const TableauBordPilotageTransversalSG: React.FC<TableauBordPilotageTrans
         </div>
       )}
 
-      {/* Bannière de commandement Secrétaire Général */}
-      <div className="p-6 rounded-2xl bg-linear-to-r from-slate-950 via-slate-900 to-indigo-950 text-white border border-slate-800 shadow-md">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500 text-slate-950 shadow-xs">
-                Haut Commandement Administratif
-              </span>
-              <span className="text-xs text-slate-400">· Cabinet du Secrétaire Général</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2.5">
-              <ShieldCheck className="w-7 h-7 text-amber-400" />
-              Tableau de Bord de Pilotage Transversal du Secrétaire Général
-            </h1>
-            <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Supervision unifiée en temps réel des trois piliers régaliens du Ministère (DRH · DAF · DEP). Détection automatique des goulets d'étranglement, alertes d'écarts budgétaires et parapheur d'arbitrage d'urgence à signature électronique certifiée.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 self-start lg:self-center shrink-0">
-            <button
-              onClick={() => setShowNewDecisionModal(true)}
-              className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Nouvelle Décision d'Urgence SG
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* Bannière de commandement Secrétaire Général (Vert Souverain CAMOS) */}
+      <InstitutionalHeaderBanner
+        icon={ShieldCheck}
+        kickerSegments={['Haut Commandement Administratif', 'Cabinet du Secrétaire Général']}
+        kickerHighlight="DRH · DAF · DEP"
+        title="Tableau de Bord de Pilotage Transversal du Secrétaire Général"
+        description="Supervision unifiée en temps réel des trois piliers régaliens du Ministère (DRH · DAF · DEP). Détection automatique des goulets d'étranglement, alertes d'écarts budgétaires et parapheur d'arbitrage d'urgence à signature électronique certifiée."
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowNewDecisionModal(true)}
+            className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+          >
+            <Plus className="w-3.5 h-3.5 text-[#15803D]" />
+            <span>Nouvelle Décision d&apos;Urgence SG</span>
+          </button>
+        }
+      />
 
       {/* SECTION 0 : PERFORMANCE GLOBALE TRANSVERSALE (FINANCE × RH × PÉDAGOGIE) */}
       <GlobalPerformanceIndexCard
@@ -159,7 +152,7 @@ export const TableauBordPilotageTransversalSG: React.FC<TableauBordPilotageTrans
       />
 
       {/* Sélecteur de Vue SG (Vue Complète ou Focalisée par Sous-Module) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {([
             { id: 'ALL', label: 'Vue Transversale Complète' },
@@ -171,10 +164,10 @@ export const TableauBordPilotageTransversalSG: React.FC<TableauBordPilotageTrans
               key={tab.id}
               type="button"
               onClick={() => setFocusSection(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 focusSection === tab.id
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#064E3B] text-white shadow-xs'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
               }`}
             >
               {tab.label}
@@ -184,7 +177,7 @@ export const TableauBordPilotageTransversalSG: React.FC<TableauBordPilotageTrans
         <button
           type="button"
           onClick={() => setShowNewAlertModal(true)}
-          className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+          className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
         >
           + Signaler un Écart / Retard SG
         </button>
@@ -193,13 +186,12 @@ export const TableauBordPilotageTransversalSG: React.FC<TableauBordPilotageTrans
       {/* SECTION 1 : AGRÉGATION EN TEMPS RÉEL DES KPI (DRH, DAF, DEP) */}
       {(focusSection === 'ALL' || focusSection === 'KPIS') && (
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-600" />
-            Agrégation Temps Réel des Directions Sectorielles Régaliennes
-          </h2>
-          <span className="text-xs text-slate-500 font-medium">Synchronisation active avec le Registre Central</span>
-        </div>
+        <InstitutionalTrackingHeader
+          icon={Layers}
+          kickerSegments={['Registre Central MEN', 'Synchronisation Active']}
+          title="Agrégation Temps Réel des Directions Sectorielles Régaliennes"
+          description="Suivi consolidé des taux d'exécution et écarts critiques des directions centrales (DRH, DAF, DEP)."
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {kpisList.map(item => (

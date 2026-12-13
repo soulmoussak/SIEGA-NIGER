@@ -22,6 +22,10 @@ import {
 } from 'lucide-react';
 import { DirectionCode } from '../../services/centralDataRegistryService';
 import { SIGEAUser } from '../../types/sigea';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader
+} from '../common/InstitutionalHeaderBanner';
 
 interface PerformanceDirecteurItem {
   id: string;
@@ -206,52 +210,62 @@ export const TableauBordPerformanceSectorielle: React.FC<TableauBordPerformanceS
   const currentData = performancesParDirection[selectedDirection];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <InstitutionalHeaderBanner
+        icon={Target}
+        headingAs="h2"
+        kickerSegments={['Directions Centrales MEN', 'Contrat de Performance & Fiches de Poste']}
+        kickerHighlight={`Score ${currentData.scoreGlobalPerformancePct}%`}
+        title="Tableau de Bord de Performance Sectorielle (DEP · DAF · DRH)"
+        description="Évaluation en temps réel des indicateurs clés de performance (KPI) rattachés aux missions réglementaires des Directions Centrales et à la chaîne d'exécution LOLF."
+      />
+
       {/* Sélecteur de direction */}
-      <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 shadow-2xs">
         {(['DEP', 'DAF', 'DRH'] as const).map(code => (
           <button
             key={code}
+            type="button"
             onClick={() => setSelectedDirection(code)}
-            className={`flex-1 py-2 rounded-lg text-xs font-black transition-all cursor-pointer ${
+            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
               selectedDirection === code
-                ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            {code} · {code === 'DEP' ? 'Planification' : code === 'DAF' ? 'Finances' : 'Ressources Humaines'}
+            {code} · {code === 'DEP' ? 'Planification (DEP)' : code === 'DAF' ? 'Finances & Matériel (DAF)' : 'Ressources Humaines (DRH)'}
           </button>
         ))}
       </div>
 
       {/* Carte Fiche de Poste du Directeur */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-100 text-indigo-800">
-                Fiche de Poste Réglementaire
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Award}
+          kickerSegments={['Fiche de Poste Réglementaire', currentData.decretNomination]}
+          kickerHighlight={`Performance : ${currentData.scoreGlobalPerformancePct}%`}
+          title={currentData.titreDirecteur}
+          description={
+            <>
+              Titulaire : <strong className="text-slate-900 dark:text-white">{currentData.nomDirecteur}</strong> · Suivi contractuel des objectifs assignés.
+            </>
+          }
+          actions={
+            <div className="px-3.5 py-2 rounded-xl bg-[#064E3B] text-white text-center shrink-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200 block">
+                Atteinte Globale
               </span>
-              <span className="text-xs text-slate-400 font-mono">{currentData.decretNomination}</span>
+              <span className="text-lg font-black tabular-nums">
+                {currentData.scoreGlobalPerformancePct}%
+              </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-1">
-              {currentData.titreDirecteur}
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">
-              Titulaire : <strong className="text-slate-800 dark:text-slate-100">{currentData.nomDirecteur}</strong>
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-center shrink-0">
-            <span className="text-[11px] font-bold uppercase text-emerald-800 dark:text-emerald-300 block">Performance Globale Missions</span>
-            <span className="text-2xl font-black text-emerald-700 dark:text-emerald-400 tabular-nums">{currentData.scoreGlobalPerformancePct}%</span>
-            <span className="text-xs text-emerald-700 dark:text-emerald-300 block mt-0.5">Objectifs atteints</span>
-          </div>
-        </div>
+          }
+        />
 
         {/* Liste des KPI reliés aux missions */}
-        <div className="space-y-4 pt-2">
-          <h4 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+        <div className="space-y-3 pt-1">
+          <h4 className="text-xs font-black uppercase tracking-wider text-[#064E3B] dark:text-emerald-300">
             Indicateurs Clés de Performance (KPI) assignés par la Fiche de Poste
           </h4>
 

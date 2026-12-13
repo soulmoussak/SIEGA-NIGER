@@ -18,6 +18,13 @@ import {
 import { SIGEAUser } from '../../types/sigea';
 import { AuditLogger } from '../../services/auditLogger';
 import { MinisterialExportButton } from '../common/MinisterialExportButton';
+import {
+  ExamensDataService,
+  ExamenSessionRecord,
+  ExamenCandidatRecord,
+  ExamenJuryRecord
+} from '../../services/examensDataService';
+import { CamosCentralDbService } from '../../services/camosCentralDbService';
 
 interface ModuleExamensProps {
   currentUser: SIGEAUser;
@@ -39,117 +46,37 @@ export const ModuleExamens: React.FC<ModuleExamensProps> = ({ currentUser, activ
     else if (activeSubModule === 'exa_attestations') setActiveTab('CANDIDATS');
   }, [activeSubModule]);
 
-  const examensData = [
-    {
-      code: 'BAC-2026',
-      nom: 'Baccalauréat National Session 2026',
-      cycle: 'Secondaire (Lycée)',
-      candidatsInscrits: 84500,
-      centresExamens: 215,
-      tauxAdmissibilite: '51.4%',
-      statut: 'DELIBERATIONS_TERMINEES',
-      dateEpreuve: 'Du 15 au 20 Juin 2026',
-      baseLegale: 'Arrêté n°0116/MEN/SG/DL (Direction DEC/OS)'
-    },
-    {
-      code: 'BEPC-2026',
-      nom: 'Brevet d\'Études du Premier Cycle (BEPC)',
-      cycle: 'Moyen (Collège / CEG)',
-      candidatsInscrits: 142000,
-      centresExamens: 480,
-      tauxAdmissibilite: '48.9%',
-      statut: 'DELIBERATIONS_TERMINEES',
-      dateEpreuve: 'Du 02 au 06 Juin 2026',
-      baseLegale: 'Arrêté n°0116/MEN/SG/DL'
-    },
-    {
-      code: 'CEP-2026',
-      nom: 'Certificat de Fin d\'Études du Premier Degré (CFEPD / CEP)',
-      cycle: 'Primaire (CM2)',
-      candidatsInscrits: 310000,
-      centresExamens: 1250,
-      tauxAdmissibilite: '62.7%',
-      statut: 'RESULTATS_PUBLIES',
-      dateEpreuve: 'Du 22 au 25 Mai 2026',
-      baseLegale: 'Arrêté n°0116 & 0117/MEN/SG/DL'
-    }
-  ];
+  const [examensData, setExamensData] = useState<ExamenSessionRecord[]>(() =>
+    ExamensDataService.getSessions()
+  );
+  const [candidatsList, setCandidatsList] = useState<ExamenCandidatRecord[]>(() =>
+    ExamensDataService.getCandidats()
+  );
+  const [jurysList, setJurysList] = useState<ExamenJuryRecord[]>(() =>
+    ExamensDataService.getJurys()
+  );
 
-  const candidatsList = [
-    {
-      numTable: 'BAC-NIA-00412',
-      nom: 'Oumarou',
-      prenom: 'Mahamadou',
-      sexe: 'M',
-      dateNais: '2008-11-03',
-      centre: 'Lycée Kassey Niamey',
-      serie: 'Série D (Scientifique)',
-      moyenne: '14.85 / 20',
-      decision: 'ADMIS',
-      mention: 'Bien',
-      qrToken: 'NER-BAC-2026-KAS-00412-SHA256'
-    },
-    {
-      numTable: 'BAC-NIA-00413',
-      nom: 'Seydou',
-      prenom: 'Hadiza',
-      sexe: 'F',
-      dateNais: '2008-05-19',
-      centre: 'Lycée Kassey Niamey',
-      serie: 'Série A4 (Littéraire)',
-      moyenne: '12.40 / 20',
-      decision: 'ADMIS',
-      mention: 'Assez Bien',
-      qrToken: 'NER-BAC-2026-KAS-00413-SHA256'
-    },
-    {
-      numTable: 'BAC-NIA-00414',
-      nom: 'Amadou',
-      prenom: 'Ibrahim',
-      sexe: 'M',
-      dateNais: '2007-09-12',
-      centre: 'Lycée Kassey Niamey',
-      serie: 'Série C (Mathématiques)',
-      moyenne: '09.50 / 20',
-      decision: 'ORAL_CONTROLE',
-      mention: 'Passable',
-      qrToken: 'NER-BAC-2026-KAS-00414-SHA256'
-    },
-    {
-      numTable: 'BAC-MAR-01201',
-      nom: 'Dan Baba',
-      prenom: 'Amina',
-      sexe: 'F',
-      dateNais: '2008-02-14',
-      centre: 'Lycée Dan Baskoré Maradi',
-      serie: 'Série D (Scientifique)',
-      moyenne: '15.60 / 20',
-      decision: 'ADMIS',
-      mention: 'Bien',
-      qrToken: 'NER-BAC-2026-MAR-01201-SHA256'
-    }
-  ];
+  useEffect(() => {
+    const unsub = CamosCentralDbService.subscribe((changedKey) => {
+      if (!changedKey || changedKey.startsWith('sigea_examens_')) {
+        setExamensData(ExamensDataService.getSessions());
+        setCandidatsList(ExamensDataService.getCandidats());
+        setJurysList(ExamensDataService.getJurys());
+      }
+    });
+    return () => unsub();
+  }, []);
 
-  const jurysList = [
-    {
-      centre: 'Centre N° 01 - Lycée Kassey Niamey',
-      president: 'Dr. Abdoulaye Mounkaila (Enseignant-Chercheur UAM)',
-      vicePresident: 'M. Harouna Ide (Inspecteur IESG Niamey)',
-      surveillantsAffectes: 36,
-      correcteursAffectes: 24,
-      salles: 18,
-      statutJury: 'PV_CLOTURE_VALIDE'
-    },
-    {
-      centre: 'Centre N° 12 - Lycée Dan Baskoré Maradi',
-      president: 'Dr. Salissou Rabo (Université Dan Dicko Dankoulodo)',
-      vicePresident: 'Mme Zeinabou Dan Kande (Inspectrice IESG)',
-      surveillantsAffectes: 40,
-      correcteursAffectes: 28,
-      salles: 20,
-      statutJury: 'PV_CLOTURE_VALIDE'
-    }
-  ];
+  const filteredCandidats = candidatsList.filter((c) => {
+    const q = searchCandidat.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      c.numTable.toLowerCase().includes(q) ||
+      c.nom.toLowerCase().includes(q) ||
+      c.prenom.toLowerCase().includes(q) ||
+      c.centre.toLowerCase().includes(q)
+    );
+  });
 
   const handleGenerateAttestation = async (candidat: any) => {
     setSelectedResultDoc(candidat);
@@ -324,12 +251,12 @@ export const ModuleExamens: React.FC<ModuleExamensProps> = ({ currentUser, activ
                     { header: "DÉCISION", key: "decision", width: 1.2 },
                     { header: "MENTION", key: "mention", width: 1.2, format: (v) => v || '-' }
                   ]}
-                  data={candidatsList}
+                  data={filteredCandidats}
                   metrics={[
-                    { label: "Total Candidats", value: candidatsList.length },
-                    { label: "Admis", value: candidatsList.filter(c => c.decision === 'Admis').length },
-                    { label: "Ajournés / Échecs", value: candidatsList.filter(c => c.decision !== 'Admis').length },
-                    { label: "Taux de Réussite", value: `${Math.round((candidatsList.filter(c => c.decision === 'Admis').length / (candidatsList.length || 1)) * 100)}%` }
+                    { label: "Total Candidats", value: filteredCandidats.length },
+                    { label: "Admis", value: filteredCandidats.filter(c => c.decision === 'ADMIS').length },
+                    { label: "Ajournés / Oral", value: filteredCandidats.filter(c => c.decision !== 'ADMIS').length },
+                    { label: "Taux de Réussite", value: `${Math.round((filteredCandidats.filter(c => c.decision === 'ADMIS').length / (filteredCandidats.length || 1)) * 100)}%` }
                   ]}
                   notes={[
                     "Procès-verbal de délibération arrêté sous le contrôle de la commission nationale des examens.",
@@ -353,7 +280,7 @@ export const ModuleExamens: React.FC<ModuleExamensProps> = ({ currentUser, activ
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
-                  {candidatsList.map(cand => (
+                  {filteredCandidats.map(cand => (
                     <tr key={cand.numTable} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-2.5 px-3 font-mono font-bold text-slate-900">{cand.numTable}</td>
                       <td className="py-2.5 px-3 font-semibold text-slate-900">{cand.nom} {cand.prenom}</td>

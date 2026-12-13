@@ -25,7 +25,10 @@ import {
   Mic,
   Clock,
   BarChart3,
-  Activity
+  Activity,
+  Search,
+  Crown,
+  ChevronRight
 } from 'lucide-react';
 import { SIGEAUser, SupportedLanguage } from '../../types/sigea';
 import { TRANSLATIONS } from '../../data/translations';
@@ -34,8 +37,9 @@ import { GlobalNotificationCenter } from '../notifications/GlobalNotificationCen
 import { ThemeSelector } from './ThemeSelector';
 import { useSahelianTheme } from '../../context/ThemeContext';
 import type { ContextualToolboxTab } from '../toolbox/ContextualModuleToolboxModal';
-import type { ActiveModuleId } from './Sidebar';
+import { ActiveModuleId, getNavSections } from './Sidebar';
 import { ModulesHierarchyDropdown, MenusCommandsToolboxDropdown } from './HeaderMegaDropdowns';
+import { CamosRoleProfile, getPoleForModule } from '../../data/camosProfiles';
 
 export interface HeaderProps {
   currentUser: SIGEAUser;
@@ -59,6 +63,10 @@ export interface HeaderProps {
   onOpenUserSettings?: () => void;
   isVoiceAssistantOpen?: boolean;
   onToggleVoiceAssistant?: () => void;
+  activeProfile?: CamosRoleProfile | null;
+  onOpenCommandPalette?: () => void;
+  onOpenCamosAssistant?: () => void;
+  isCamosAssistantOpen?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -82,7 +90,11 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenContextualToolbox,
   onOpenUserSettings,
   isVoiceAssistantOpen = false,
-  onToggleVoiceAssistant
+  onToggleVoiceAssistant,
+  activeProfile,
+  onOpenCommandPalette,
+  onOpenCamosAssistant,
+  isCamosAssistantOpen = false
 }) => {
   const [isOnline, setIsOnline] = useState(OfflineSyncService.isOnline());
   const [pendingSync, setPendingSync] = useState(OfflineSyncService.getPendingCount());
@@ -226,11 +238,47 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   const { theme, isDarkMode, toggleDarkMode, highContrast, toggleHighContrast } = useSahelianTheme();
+  const activePole = getPoleForModule(activeModule);
+  const activeModuleItem = React.useMemo(
+    () =>
+      getNavSections(TRANSLATIONS[currentLanguage] || TRANSLATIONS.fr)
+        .flatMap((s) => s.items)
+        .find((i) => i.id === activeModule),
+    [activeModule, currentLanguage]
+  );
+  const activeModuleLabel = activeModuleItem?.label || activeModule.replace(/_/g, ' ');
 
   return (
     <header className={`${theme.colors.bgHeader} border-b ${theme.colors.border} sticky top-0 z-30 transition-colors duration-200 w-full max-w-full shrink-0`}>
-      <div className="px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 relative z-30 w-full max-w-full min-w-0">
-        {/* Zone Mobile uniquement : Bouton tiroir + titre court (le bloc République/Ministère est exclusif à la barre des modules) */}
+      <div className="px-2.5 sm:px-3.5 py-1 flex items-center justify-between gap-2 relative z-30 w-full max-w-full min-w-0">
+        {/* Identité Institutionnelle Desktop : PRIMATURE — CAMOS & Fil d'Ariane Pôle > Module */}
+        <div className="hidden md:flex items-center gap-2 min-w-0 shrink-1" data-tour="header-identity-desktop">
+          <div className="flex items-center gap-2 shrink-0 select-none">
+            <span className="w-7 h-7 rounded-lg bg-[#064E3B] text-white flex items-center justify-center shadow-2xs">
+              <Crown className="w-3.5 h-3.5 text-emerald-300" />
+            </span>
+            <div className="leading-tight">
+              <div className="text-[11px] font-black tracking-wide text-[#064E3B] dark:text-white whitespace-nowrap">
+                PRIMATURE — CAMOS
+              </div>
+              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                SIGEA-MEN · République du Niger
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden xl:flex items-center gap-1.5 pl-2 border-l border-[#E2E8F0] dark:border-slate-700 text-xs min-w-0">
+            <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate max-w-[160px]">
+              {activePole.shortLabel}
+            </span>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="text-[11px] font-bold text-[#064E3B] dark:text-emerald-300 bg-[#ECFDF5] dark:bg-slate-800 border border-[#16A34A]/35 px-2 py-0.5 rounded-md truncate max-w-[200px]">
+              {activeModuleLabel}
+            </span>
+          </div>
+        </div>
+
+        {/* Zone Mobile uniquement : Bouton tiroir + titre court */}
         <div className="flex md:hidden items-center gap-2 shrink-0 min-w-0" data-tour="header-identity">
           {onOpenMobileNav && (
             <button
@@ -244,24 +292,47 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
           <div className="flex items-center gap-1.5 leading-none select-none">
-            <h1 className="text-sm font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-              SIGEA MEN
+            <h1 className="text-sm font-black tracking-tight text-[#064E3B] dark:text-white whitespace-nowrap">
+              PRIMATURE · CAMOS
             </h1>
-            <span
-              className="text-[9px] font-black px-1.5 py-0.5 rounded border uppercase tracking-wider font-mono inline-flex items-center whitespace-nowrap"
-              style={{
-                backgroundColor: theme.colors.accentLight,
-                color: theme.colors.accentText,
-                borderColor: theme.colors.borderColorHex
-              }}
-            >
-              V 5.0
-            </span>
           </div>
         </div>
 
-        {/* Zone Actions & Mega-Dropdowns (Compacte, alignée sur toute la largeur du workspace) */}
+        {/* Zone Actions & Commandes Rapides */}
         <div className="flex-1 flex items-center gap-1.5 flex-wrap justify-end py-0.5 min-w-0 max-w-full">
+          {/* Accès rapide Recherche Globale Ctrl+K */}
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:border-[#15803D] text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="Recherche globale parmi 88 modules (Ctrl + K)"
+            >
+              <Search className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400 shrink-0" />
+              <span className="hidden sm:inline">Rechercher...</span>
+              <kbd className="hidden xl:inline-block px-1 py-0.5 leading-none rounded bg-white dark:bg-slate-700 border border-[#E2E8F0] dark:border-slate-600 text-[9.5px] font-mono text-slate-500 dark:text-slate-300">
+                Ctrl+K
+              </kbd>
+            </button>
+          )}
+
+          {/* Bouton Assistant IA CAMOS (Tiroir de synthèse stratégique) */}
+          {onOpenCamosAssistant && (
+            <button
+              type="button"
+              onClick={onOpenCamosAssistant}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                isCamosAssistantOpen
+                  ? 'bg-[#15803D] border-[#15803D] text-white shadow-2xs'
+                  : 'bg-[#064E3B] border-[#064E3B] hover:bg-[#065F46] text-white'
+              }`}
+              title="Ouvrir le panneau d'analyse stratégique Assistant IA CAMOS"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-emerald-300 shrink-0" style={isCamosAssistantOpen ? { color: '#ffffff' } : undefined} />
+              <span className="hidden sm:inline">Assistant IA CAMOS</span>
+              <span className="sm:hidden">IA CAMOS</span>
+            </button>
+          )}
           {/* A. Mega-Dropdown Modules → Sous-Modules → Sous-Sous-Modules */}
           {onNavigateToModule && (
             <ModulesHierarchyDropdown
@@ -365,7 +436,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Brain className={`w-3.5 h-3.5 shrink-0 ${isFocusIAMode ? 'text-violet-200' : 'text-violet-600 dark:text-violet-400'}`} />
               <span className="hidden lg:inline">Focus IA</span>
               {isFocusIAMode && (
-                <span className="px-1 py-0.2 text-[8px] rounded bg-emerald-400 text-slate-900 font-black">
+                <span className="px-1 py-0.5 leading-none text-[8px] rounded bg-emerald-400 text-slate-900 font-black">
                   ON
                 </span>
               )}
@@ -414,7 +485,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {isOnline ? "En Ligne" : "Hors-Ligne"}
               </span>
               {pendingSync > 0 && (
-                <span className="bg-amber-600 text-white text-[9px] font-bold px-1 py-0.2 rounded-full tabular-nums">
+                <span className="bg-amber-600 text-white text-[9px] font-bold px-1 py-0.5 leading-none rounded-full tabular-nums">
                   {pendingSync}
                 </span>
               )}
@@ -746,18 +817,19 @@ export const Header: React.FC<HeaderProps> = ({
           {/* 8. Sélecteur de Rôle Actif & Paramètres */}
           <div className="border-l border-slate-200 dark:border-slate-700 pl-1.5 sm:pl-2 shrink-0 flex items-center gap-1.5" data-tour="header-role-switcher">
             <button
+              type="button"
               onClick={onOpenRoleSwitcher}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all shadow-2xs hover:brightness-105 active:scale-[0.98] text-white cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all shadow-2xs hover:brightness-105 active:scale-[0.98] text-white cursor-pointer whitespace-nowrap shrink-0"
               style={{ backgroundColor: theme.colors.accentPrimary }}
-              title="Changer de profil d'acteur parmi les 23 niveaux"
+              title="Changer de profil institutionnel (CAMOS · MEN · PTF · DREN)"
             >
-              <UserCheck className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+              <UserCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
               <div className="text-left hidden lg:block leading-tight">
-                <div className="text-[11px] font-bold text-white truncate max-w-[130px]">
-                  {currentUser.prenom} {currentUser.nom}
+                <div className="text-[11px] font-bold text-white truncate max-w-[175px]">
+                  {activeProfile ? activeProfile.headerBadge : `${currentUser.prenom} ${currentUser.nom}`}
                 </div>
-                <div className="text-[9.5px] text-amber-100 font-mono truncate max-w-[130px]">
-                  Niv {currentUser.niveau} · {currentUser.role}
+                <div className="text-[9.5px] text-emerald-200 font-mono truncate max-w-[175px]">
+                  Niv {currentUser.niveau} · {currentUser.prenom} {currentUser.nom}
                 </div>
               </div>
               <span className="lg:hidden text-[10px] font-black text-white font-mono">

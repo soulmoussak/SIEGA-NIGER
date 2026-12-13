@@ -60,6 +60,10 @@ import {
   INITIAL_ANNOTATIONS_SANTE
 } from '../../../data/santeScolaireRegionalData';
 import { MinisterialPdfExportService } from '../../../utils/ministerialPdfExport';
+import {
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface SanteScolaireAnalyticsDashboardProps {
   theme: SahelianThemeConfig;
@@ -385,20 +389,22 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => handleTriggerSendEmailAlert()}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-700 hover:bg-rose-800 text-white shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
             >
               <Mail className="w-4 h-4" />
-              Notifier les DREN en Alerte
+              <span>Notifier les DREN en Alerte</span>
             </button>
             <button
+              type="button"
               onClick={() => setShowDrawerHistory(true)}
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-rose-300 text-rose-800 hover:bg-rose-100 transition-all cursor-pointer flex items-center gap-1.5"
+              className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
             >
               <History className="w-4 h-4" />
-              Journal ({alertes.length})
+              <span>Journal ({alertes.length})</span>
             </button>
           </div>
         </div>
@@ -464,37 +470,35 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
 
         {/* Boutons d'actions : Exporter Rapport Santé PDF & Annotations & Historique */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Bouton Exporter Rapport Santé */}
           <button
+            type="button"
             onClick={handleExportRapportSantePdf}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-2"
-            style={{ backgroundColor: '#0D8738' }}
+            className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
           >
             <FileDown className="w-4 h-4" />
-            Exporter Rapport Santé (PDF)
+            <span>Exporter Rapport Santé (PDF)</span>
           </button>
 
-          {/* Bouton Ajouter Annotation sur Graphique */}
           <button
+            type="button"
             onClick={() => setShowAddAnnotationModal(true)}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-2"
-            style={{ backgroundColor: theme.colors.accentPrimary }}
+            className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
           >
             <MessageSquarePlus className="w-4 h-4" />
-            + Annoter le Graphique
+            <span>Annoter le Graphique</span>
           </button>
 
-          {/* Bouton Ouvrir Historique des Alertes */}
           <button
+            type="button"
             onClick={() => setShowDrawerHistory(true)}
-            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
-              regionsEnAlerteCritique.length > 0 
-                ? 'border-rose-400 bg-rose-50 text-rose-800 hover:bg-rose-100' 
-                : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
-            }`}
+            className={
+              regionsEnAlerteCritique.length > 0
+                ? INSTITUTIONAL_BUTTON_STYLES.heroDanger
+                : INSTITUTIONAL_BUTTON_STYLES.surfaceOutline
+            }
           >
             <History className="w-4 h-4" />
-            Alertes Actives ({alertes.length})
+            <span>Alertes Actives ({alertes.length})</span>
           </button>
         </div>
       </div>
@@ -625,34 +629,30 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
         className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
         style={{ borderColor: theme.colors.borderColorHex }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style={{ borderColor: theme.colors.borderColorHex }}>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-              <h3 className={`font-bold text-base ${theme.colors.textPrimary}`}>
-                Taux de Couverture Vaccinale Obligatoire (PEV) par Région
-              </h3>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Syringe}
+          kickerSegments={['Surveillance Sanitaire DNSS', 'Couverture PEV']}
+          kickerHighlight={selectedPeriode}
+          title="Taux de Couverture Vaccinale Obligatoire (PEV) par Région"
+          description="Comparaison entre la période active et le trimestre précédent face à l'objectif ministériel fixé à 90.0%."
+          actions={
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-xs bg-emerald-600" />
+                <span className="text-slate-700 font-bold">≥ 90% Conforme</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-xs bg-amber-500" />
+                <span className="text-slate-700 font-bold">80–89% Vigilance</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-xs bg-rose-600" />
+                <span className="text-slate-700 font-bold">&lt; 80% Critique</span>
+              </div>
             </div>
-            <p className={`text-xs ${theme.colors.textSecondary} mt-0.5`}>
-              Comparaison entre la période actuelle ({selectedPeriode}) et le trimestre précédent. Ligne d’objectif ministériel fixé à 90.0%.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs bg-emerald-600" />
-              <span className="text-stone-600 font-semibold">Conforme (≥ 90%)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs bg-amber-500" />
-              <span className="text-stone-600 font-semibold">Vigilance (80-89%)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs bg-rose-600" />
-              <span className="text-stone-600 font-semibold">Alerte Critique (&lt; 80%)</span>
-            </div>
-          </div>
-        </div>
+          }
+        />
 
         {/* Graphique Recharts BarChart & ComposedChart */}
         <div className="h-80 w-full">
@@ -755,44 +755,40 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
         className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
         style={{ borderColor: theme.colors.borderColorHex }}
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b pb-3" style={{ borderColor: theme.colors.borderColorHex }}>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
-              <h3 className={`font-bold text-base ${theme.colors.textPrimary}`}>
-                Stocks de Médicaments d’Urgence par Région & Contrôle du Seuil Critique
-              </h3>
-            </div>
-            <p className={`text-xs ${theme.colors.textSecondary} mt-0.5`}>
-              Mise en évidence automatique en rouge des régions en rupture d’approvisionnement (Seuil défini: {seuilCritiqueStock} unités).
-            </p>
-          </div>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Pill}
+          kickerSegments={['Pharmacies Scolaires', 'Contrôle Rupture']}
+          kickerHighlight={`Seuil : ${seuilCritiqueStock} u.`}
+          title="Stocks de Médicaments d’Urgence par Région & Contrôle du Seuil Critique"
+          description="Identification automatique des régions exposées à une rupture d’approvisionnement selon le seuil paramétré."
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2 bg-white border border-slate-200 px-3 py-1.5 rounded-lg text-xs">
+                <span className="text-slate-700 font-semibold">Seuil :</span>
+                <input
+                  type="range"
+                  min={1000}
+                  max={4000}
+                  step={250}
+                  value={seuilCritiqueStock}
+                  onChange={(e) => setSeuilCritiqueStock(Number(e.target.value))}
+                  className="w-24 cursor-pointer accent-rose-600"
+                />
+                <span className="font-mono font-bold text-rose-700 tabular-nums">{seuilCritiqueStock} u.</span>
+              </div>
 
-          {/* Ajustement interactif du seuil critique */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl text-xs">
-              <span className="text-stone-600 font-semibold">Seuil critique d'alerte :</span>
-              <input 
-                type="range" 
-                min={1000} 
-                max={4000} 
-                step={250}
-                value={seuilCritiqueStock}
-                onChange={(e) => setSeuilCritiqueStock(Number(e.target.value))}
-                className="w-24 cursor-pointer accent-rose-600"
-              />
-              <span className="font-mono font-bold text-rose-700">{seuilCritiqueStock} u.</span>
+              <button
+                type="button"
+                onClick={() => handleTriggerSendEmailAlert()}
+                className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>Alerter DREN</span>
+              </button>
             </div>
-
-            <button
-              onClick={() => handleTriggerSendEmailAlert()}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
-            >
-              <Send className="w-3.5 h-3.5" />
-              Alerter DREN
-            </button>
-          </div>
-        </div>
+          }
+        />
 
         {/* Graphique Recharts BarChart des stocks */}
         <div className="h-80 w-full">
@@ -875,30 +871,27 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
           className="lg:col-span-6 p-5 rounded-2xl border bg-white shadow-xs space-y-4"
           style={{ borderColor: theme.colors.borderColorHex }}
         >
-          <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.colors.borderColorHex }}>
-            <div>
-              <h3 className={`font-bold text-sm ${theme.colors.textPrimary}`}>
-                Profil Vaccinal Radar - PEV Scolaire
-              </h3>
-              <p className={`text-xs ${theme.colors.textSecondary} mt-0.5`}>
-                Couverture par pathologie comparée à la cible de santé publique.
-              </p>
-            </div>
-
-            {/* Sélecteur de région pour le radar */}
-            <select
-              value={selectedRegionCode}
-              onChange={(e) => setSelectedRegionCode(e.target.value)}
-              className="text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white font-semibold text-stone-800 focus:outline-none"
-            >
-              <option value="TOUTES">Toutes Régions (Moyenne)</option>
-              {regionsData.map(r => (
-                <option key={r.codeRegion} value={r.codeRegion}>
-                  {r.nomRegion}
-                </option>
-              ))}
-            </select>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Activity}
+            kickerSegments={['Profil Sanitaire', 'Analyse Radar']}
+            title="Profil Vaccinal Radar — PEV Scolaire"
+            description="Couverture par pathologie comparée aux cibles nationales de santé publique."
+            actions={
+              <select
+                value={selectedRegionCode}
+                onChange={(e) => setSelectedRegionCode(e.target.value)}
+                className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900 focus:outline-none"
+              >
+                <option value="TOUTES">Toutes Régions (Moyenne)</option>
+                {regionsData.map(r => (
+                  <option key={r.codeRegion} value={r.codeRegion}>
+                    {r.nomRegion}
+                  </option>
+                ))}
+              </select>
+            }
+          />
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -921,27 +914,23 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
           style={{ borderColor: theme.colors.borderColorHex }}
         >
           <div>
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.colors.borderColorHex }}>
-              <div className="flex items-center gap-2">
-                <MessageSquarePlus className="w-5 h-5 text-emerald-600" />
-                <div>
-                  <h3 className={`font-bold text-sm ${theme.colors.textPrimary}`}>
-                    Annotations & Consignes de Commandement ({annotations.length})
-                  </h3>
-                  <p className={`text-xs ${theme.colors.textSecondary} mt-0.5`}>
-                    Communication textuelle directe ancrée entre la Direction Nationale et les DREN.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setShowAddAnnotationModal(true)}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold text-white shadow-xs cursor-pointer"
-                style={{ backgroundColor: theme.colors.accentPrimary }}
-              >
-                + Ajouter
-              </button>
-            </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={MessageSquarePlus}
+              kickerSegments={['Registre Sanitaire', 'Consignes DNSS']}
+              kickerHighlight={`${annotations.length} notes`}
+              title="Annotations & Consignes de Commandement"
+              description="Communication directe entre la Direction Nationale de la Santé Scolaire et les DREN."
+              actions={
+                <button
+                  type="button"
+                  onClick={() => setShowAddAnnotationModal(true)}
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+                >
+                  <span>Ajouter</span>
+                </button>
+              }
+            />
 
             {/* Liste des annotations */}
             <div className="space-y-3 mt-3 max-h-56 overflow-y-auto pr-1">
@@ -1105,20 +1094,19 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowAddAnnotationModal(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer"
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                 >
-                  Annuler
+                  <span>Annuler</span>
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl font-bold text-white shadow-xs cursor-pointer"
-                  style={{ backgroundColor: theme.colors.accentPrimary }}
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                 >
-                  Enregistrer l'Annotation
+                  <span>Enregistrer l'Annotation</span>
                 </button>
               </div>
             </form>
@@ -1226,29 +1214,29 @@ export const SanteScolaireAnalyticsDashboard: React.FC<SanteScolaireAnalyticsDas
                   </p>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-stone-200">
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowEmailModal(false)}
-                    className="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer"
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                   >
-                    Annuler
+                    <span>Annuler</span>
                   </button>
                   <button
                     type="button"
                     disabled={emailSending}
                     onClick={handleConfirmSendEmail}
-                    className="px-5 py-2 rounded-xl font-bold text-white shadow-xs cursor-pointer flex items-center gap-2 bg-rose-600 hover:bg-rose-700"
+                    className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
                   >
                     {emailSending ? (
                       <>
                         <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Transmission en cours...
+                        <span>Transmission en cours...</span>
                       </>
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        Envoyer l'Alerte Officielle
+                        <span>Envoyer l'Alerte Officielle</span>
                       </>
                     )}
                   </button>

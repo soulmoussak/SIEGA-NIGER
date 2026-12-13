@@ -24,6 +24,11 @@ import {
   Layers,
   ArrowRight
 } from 'lucide-react';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 import { SIGEAUser } from '../../../types/sigea';
 import {
   CriseUrgenceService,
@@ -228,153 +233,145 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
       )}
 
       {/* HEADER OFFICIEL */}
-      <div className="bg-gradient-to-r from-rose-900 via-rose-800 to-amber-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-0 w-96 bg-cover opacity-10 pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-2 text-rose-200 text-xs font-semibold tracking-wider uppercase mb-1">
-              <span className="bg-rose-950/60 px-2.5 py-0.5 rounded-full border border-rose-400/30">
-                RÉPUBLIQUE DU NIGER • MEN
-              </span>
-              <span>Arrêté N° 0117/MEN Titre VII • Standards INEE</span>
-            </div>
-            <h1 className="text-2xl lg:text-3xl font-extrabold flex items-center gap-3">
-              <ShieldAlert className="w-8 h-8 text-amber-300" />
-              Cellule de Crise et Urgence Éducative (CCUE)
-            </h1>
-            <p className="text-rose-100 text-sm mt-1 max-w-2xl">
-              Dispositif national de veille sécuritaire, cartographie des écoles en zones de risque, continuité pédagogique en mode dégradé (radio, livrets, Kolibri) et prise en charge des élèves déplacés internes (EDI).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+      <InstitutionalHeaderBanner
+        icon={ShieldAlert}
+        kickerSegments={[
+          'République du Niger',
+          'MEN',
+          'Arrêté N° 0117/MEN Titre VII'
+        ]}
+        kickerHighlight="Standards INEE"
+        title="Cellule de Crise et Urgence Éducative (CCUE)"
+        description="Dispositif national de veille sécuritaire, cartographie des écoles en zones de risque, continuité pédagogique en mode dégradé (radio, livrets, Kolibri) et prise en charge des élèves déplacés internes (EDI)."
+        actions={
+          <>
             <button
               onClick={() => setShowIncidentModal(true)}
-              className="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg border border-rose-300/30 flex items-center space-x-2 transition cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
             >
-              <AlertTriangle className="w-4 h-4 text-amber-300 animate-pulse" />
+              <AlertTriangle className="w-4 h-4" />
               <span>Alerte Incident Sécuritaire</span>
             </button>
             <button
               onClick={() => setShowPlanModal(true)}
-              className="bg-amber-600 hover:bg-amber-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition cursor-pointer flex items-center space-x-2"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
             >
               <Radio className="w-4 h-4" />
               <span>Nouveau Plan Dégradé</span>
             </button>
             <button
               onClick={() => setShowDeplaceModal(true)}
-              className="bg-white/10 hover:bg-white/20 text-white font-medium px-4 py-2.5 rounded-xl border border-white/20 backdrop-blur-sm transition cursor-pointer flex items-center space-x-2"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
               <Users className="w-4 h-4" />
               <span>Inscrire Élève PDI</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* BAROMÈTRE EN TEMPS RÉEL */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-5 border-t border-rose-700/50">
-          <div className="bg-rose-950/40 rounded-xl p-3 border border-rose-600/30">
-            <span className="text-xs text-rose-300 block">Écoles Sous Risque</span>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 tabular-nums">
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Écoles Sous Risque</span>
             <span className="text-xl font-black text-white">{statistiques.totalEcolesRecensees}</span>
-            <span className="text-[11px] text-rose-200 block mt-0.5">recensées SIGEA</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">recensées SIGEA</span>
           </div>
-          <div className="bg-rose-950/40 rounded-xl p-3 border border-rose-600/30">
-            <span className="text-xs text-rose-300 block">Écoles Fermées</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Écoles Fermées</span>
             <span className="text-xl font-black text-amber-300">{statistiques.ecolesFermees}</span>
-            <span className="text-[11px] text-rose-200 block mt-0.5">inaccessibles</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">inaccessibles</span>
           </div>
-          <div className="bg-rose-950/40 rounded-xl p-3 border border-rose-600/30">
-            <span className="text-xs text-rose-300 block">Sites Relocalisés (ETA)</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Sites Relocalisés (ETA)</span>
             <span className="text-xl font-black text-emerald-300">{statistiques.ecolesRelocaliseesETA}</span>
-            <span className="text-[11px] text-rose-200 block mt-0.5">tentes & abris actifs</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">tentes & abris actifs</span>
           </div>
-          <div className="bg-rose-950/40 rounded-xl p-3 border border-rose-600/30">
-            <span className="text-xs text-rose-300 block">Élèves Impactés</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Élèves Impactés</span>
             <span className="text-xl font-black text-white">{statistiques.totalElevesImpactes.toLocaleString()}</span>
-            <span className="text-[11px] text-rose-200 block mt-0.5">{statistiques.totalFillesImpactees.toLocaleString()} filles</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">{statistiques.totalFillesImpactees.toLocaleString()} filles</span>
           </div>
-          <div className="bg-rose-950/40 rounded-xl p-3 border border-rose-600/30">
-            <span className="text-xs text-rose-300 block">Continuité Pédagogique</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Continuité Pédagogique</span>
             <span className="text-xl font-black text-emerald-300">{statistiques.tauxCouvertureContinuite}%</span>
-            <span className="text-[11px] text-rose-200 block mt-0.5">mode dégradé actif</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">mode dégradé actif</span>
           </div>
-          <div className="bg-rose-950/40 rounded-xl p-3 border border-rose-600/30">
-            <span className="text-xs text-rose-300 block">Élèves PDI Réinsérés</span>
-            <span className="text-xl font-black text-cyan-300">{statistiques.totalDeplacesEnregistres}</span>
-            <span className="text-[11px] text-rose-200 block mt-0.5">{statistiques.deplacesAvecCantine} cantines PAM</span>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <span className="text-[11px] text-emerald-100 block">Élèves PDI Réinsérés</span>
+            <span className="text-xl font-black text-white">{statistiques.totalDeplacesEnregistres}</span>
+            <span className="text-[11px] text-emerald-200/80 block mt-0.5">{statistiques.deplacesAvecCantine} cantines PAM</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* NAVIGATION ONGLETS */}
-      <div className="flex flex-wrap border-b border-gray-200 bg-white rounded-t-xl px-4 py-1.5 gap-y-1 shadow-sm ">
+      <div className="flex flex-wrap border-b border-slate-200 bg-white rounded-xl px-3 py-1 gap-1 shadow-xs">
         <button
           onClick={() => setActiveTab('CARTOGRAPHIE')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'CARTOGRAPHIE'
-              ? 'border-rose-600 text-rose-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <MapPin className="w-4 h-4" />
           <span>1. Cartographie Écoles & Zones d'Insécurité</span>
-          <span className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
+          <span className="bg-rose-100 text-rose-800 text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums">
             {etablissements.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('CONTINUITE')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'CONTINUITE'
-              ? 'border-rose-600 text-rose-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Radio className="w-4 h-4" />
           <span>2. Continuité Pédagogique en Mode Dégradé</span>
-          <span className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
+          <span className="bg-amber-100 text-amber-800 text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums">
             {plans.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('DEPLACES')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'DEPLACES'
-              ? 'border-rose-600 text-rose-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Users className="w-4 h-4" />
           <span>3. Suivi des Élèves Déplacés Internes (EDI/PDI)</span>
-          <span className="bg-cyan-100 text-cyan-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
+          <span className="bg-emerald-100 text-[#064E3B] text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums">
             {deplaces.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('ALERTES')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'ALERTES'
-              ? 'border-rose-600 text-rose-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Flame className="w-4 h-4" />
           <span>4. Alertes Sécuritaires & Incidents ESU</span>
-          <span className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
+          <span className="bg-rose-100 text-rose-800 text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums">
             {incidents.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('TABLEAU_BORD')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`py-2.5 px-3.5 font-semibold text-xs border-b-2 whitespace-nowrap flex items-center space-x-2 transition cursor-pointer ${
             activeTab === 'TABLEAU_BORD'
-              ? 'border-rose-600 text-rose-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 font-bold rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -441,14 +438,14 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
           </div>
 
           {/* CARTE VISUELLE DU NIGER & COORDONNÉES */}
-          <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 text-white p-6 rounded-2xl shadow-lg border border-slate-700">
-            <div className="flex items-center justify-between mb-4">
+          <div className="bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] text-white p-5 rounded-2xl shadow-sm border border-[#16A34A]/35">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="flex items-center space-x-3">
-                <Compass className="w-6 h-6 text-amber-400" />
+                <Compass className="w-6 h-6 text-amber-300 shrink-0" />
                 <div>
                   <h3 className="font-bold text-lg">Cartographie Nationale des Risques Sécuritaires & Climat</h3>
-                  <p className="text-xs text-slate-300">
-                    Projection SIGEA géoréférencée • Points chauds Tillabéri (Liptako-Gourma), Bassin du Lac Tchad (Diffa) et Frontière Sud (Maradi)
+                  <p className="text-xs text-emerald-100">
+                    Projection SIGEA géoréférencée · Points chauds Tillabéri (Liptako-Gourma), Bassin du Lac Tchad (Diffa) et Frontière Sud (Maradi)
                   </p>
                 </div>
               </div>
@@ -518,15 +515,15 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
           </div>
 
           {/* TABLEAU DES ÉTABLISSEMENTS */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-              <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
-                <School className="w-5 h-5 text-rose-600" />
-                Répertoire des Établissements en Situation de Risque ou Crise
-              </h3>
-              <span className="text-xs text-gray-500 font-medium">
-                Conforme aux directives du Conseil National de Sécurité et du MEN
-              </span>
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="p-4 border-b border-slate-200">
+              <InstitutionalTrackingHeader
+                variant="subtle"
+                icon={School}
+                kickerSegments={['Conseil National de Sécurité & MEN', 'Veille Territoriale']}
+                title="Répertoire des Établissements en Situation de Risque ou Crise"
+                description="Suivi du statut sécuritaire, relocalisations en Espaces Temporaires d'Apprentissage (ETA) et couverture de continuité."
+              />
             </div>
 
             <div className="overflow-x-auto">
@@ -633,7 +630,7 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
                                 observation: ''
                               });
                             }}
-                            className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg transition"
+                            className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                           >
                             Changer Statut
                           </button>
@@ -707,23 +704,24 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
           </div>
 
           {/* LISTE DES PLANS OFFICIELS ARRÊTÉS */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-              <div>
-                <h3 className="font-bold text-gray-800 text-base">
-                  Plans de Continuité Pédagogique Actifs par Arrêté Ministériel
-                </h3>
-                <p className="text-xs text-gray-500">
-                  Déclenchement certifié par le Secrétariat Général du MEN en coordination avec les DREN
-                </p>
-              </div>
-              <button
-                onClick={() => setShowPlanModal(true)}
-                className="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs px-3.5 py-2 rounded-lg flex items-center space-x-1.5 transition"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Nouveau Plan</span>
-              </button>
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="p-4 border-b border-slate-200">
+              <InstitutionalTrackingHeader
+                variant="subtle"
+                icon={Radio}
+                kickerSegments={['Secrétariat Général du MEN', 'Coordination DREN']}
+                title="Plans de Continuité Pédagogique Actifs par Arrêté Ministériel"
+                description="Déclenchement certifié pour les circonscriptions en mode dégradé (radio scolaire, livrets, Kolibri)."
+                actions={
+                  <button
+                    onClick={() => setShowPlanModal(true)}
+                    className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Nouveau Plan</span>
+                  </button>
+                }
+              />
             </div>
 
             <div className="divide-y divide-gray-200">
@@ -776,23 +774,22 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
       {/* --- ONGLET 3 : SUIVI DES ÉLÈVES DÉPLACÉS INTERNES (EDI / PDI) --- */}
       {activeTab === 'DEPLACES' && (
         <div className="space-y-6">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center">
-            <div>
-              <h3 className="font-bold text-gray-800 text-base">
-                Registre National des Élèves Déplacés Internes (EDI) Réinsérés
-              </h3>
-              <p className="text-xs text-gray-500">
-                Suivi nominatif individuel, dotation de kits scolaires d'urgence (UNICEF) et accès aux cantines de survie (PAM)
-              </p>
-            </div>
-            <button
-              onClick={() => setShowDeplaceModal(true)}
-              className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg flex items-center space-x-1.5 transition"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Inscrire un Élève Déplacé</span>
-            </button>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Users}
+            kickerSegments={['Suivi Nominatif EDI / PDI', 'UNICEF & PAM']}
+            title="Registre National des Élèves Déplacés Internes (EDI) Réinsérés"
+            description="Dotation de kits scolaires d'urgence (UNICEF), appui psychosocial et accès aux cantines de survie (PAM)."
+            actions={
+              <button
+                onClick={() => setShowDeplaceModal(true)}
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+              >
+                <Plus className="w-4 h-4" />
+                <span>Inscrire un Élève Déplacé</span>
+              </button>
+            }
+          />
 
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
@@ -891,7 +888,7 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
             </div>
             <button
               onClick={() => setShowIncidentModal(true)}
-              className="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-4 py-2 rounded-lg transition"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
             >
               Signaler un Incident Immédiat
             </button>
@@ -940,26 +937,25 @@ export const ModuleCelluleCriseUrgence: React.FC<ModuleCelluleCriseUrgenceProps>
       {/* --- ONGLET 5 : TABLEAU DE BORD NATIONAL & CONSOLIDATION RAPPORT 360 --- */}
       {activeTab === 'TABLEAU_BORD' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-            <div className="flex items-center justify-between mb-4 border-b pb-3">
-              <div>
-                <h3 className="font-bold text-gray-900 text-lg">
-                  Consolidation Nationale Éducation en Situation d'Urgence (ESU)
-                </h3>
-                <p className="text-xs text-gray-500">
-                  Alimente directement le Titre VIII du Rapport Annuel 360 du Ministère
-                </p>
-              </div>
-              <button
-                onClick={() => {
-                  if (onNavigateToModule) onNavigateToModule('RAPPORTS');
-                }}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3.5 py-2 rounded-lg flex items-center space-x-2 transition"
-              >
-                <span>Voir Chapitre 8 dans Rapport 360</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Layers}
+              kickerSegments={['Titre VIII', 'Rapport Annuel 360']}
+              title="Consolidation Nationale Éducation en Situation d'Urgence (ESU)"
+              description="Alimente directement le Titre VIII du Rapport Annuel 360 du Ministère."
+              actions={
+                <button
+                  onClick={() => {
+                    if (onNavigateToModule) onNavigateToModule('RAPPORTS');
+                  }}
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+                >
+                  <span>Voir Chapitre 8 dans Rapport 360</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              }
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="border border-gray-200 rounded-xl p-4 bg-gray-50">

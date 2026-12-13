@@ -110,6 +110,11 @@ import { DataQualityBarometer } from '../common/DataQualityBarometer';
 import { DataQualityEngine, RapportQualiteDonnee } from '../../services/dataQualityEngine';
 import { ModuleInterconnectionBar } from '../common/ModuleInterconnectionBar';
 import { GlobalNotificationCenter } from '../notifications/GlobalNotificationCenter';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 import { ActiveModuleId } from '../layout/Sidebar';
 
 interface ModuleAdminPlateformeProps {
@@ -904,97 +909,79 @@ export const ModuleAdminPlateforme: React.FC<ModuleAdminPlateformeProps> = ({
       />
 
       {/* En-tête Institutionnel Souverain */}
-      <div className="bg-white rounded-2xl border-2 border-emerald-700/20 p-6 shadow-sm relative overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-50 rounded-full blur-2xl pointer-events-none" />
-        
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-800 text-white shadow-2xs">
-                <Landmark className="w-3.5 h-3.5" />
-                RÉPUBLIQUE DU NIGER
-              </span>
-              <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                Loi 2007-26 & Arrêté N° 0117/MEN
-              </span>
-              <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                Moteur de Règles & Organigramme Dynamique
-              </span>
-            </div>
-
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-              <Sliders className="w-6 h-6 text-emerald-700" />
-              Module Administrateur Central & Gouvernance Républicaine
-            </h1>
-            
-            <p className="text-xs text-slate-600 max-w-3xl leading-relaxed">
-              Supervision régalienne de la plateforme : Création et paramétrage des acteurs de l'État (de la <strong>Présidence</strong> et la <strong>Primature</strong> jusqu'à l'<strong>École primaire</strong>), rattachement obligatoire dans l'organigramme (<strong>Règle Zéro Orphelin</strong>), <strong>moteur de règles de validation automatique des droits d'accès</strong> selon le rang et les textes juridiques, <strong>visualisation dynamique par arbre hiérarchique avec glisser-déposer (Drag & Drop)</strong> et <strong>génération de PDF officiel structuré</strong>.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+      <InstitutionalHeaderBanner
+        icon={Sliders}
+        kickerSegments={[
+          'République du Niger',
+          'Loi 2007-26 & Arrêté N° 0117/MEN'
+        ]}
+        kickerHighlight="Moteur de Règles & Organigramme Dynamique"
+        title="Module Administrateur Central & Gouvernance Républicaine"
+        description="Supervision régalienne de la plateforme : création et paramétrage des acteurs de l'État (de la Présidence et la Primature jusqu'à l'école primaire), rattachement obligatoire dans l'organigramme (Règle Zéro Orphelin), moteur de validation automatique des droits d'accès et génération de PDF officiel structuré."
+        actions={
+          <>
             <button
               type="button"
               onClick={() => {
                 resetForm();
                 setIsCreateModalOpen(true);
               }}
-              className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer transition-all hover:scale-102"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <UserPlus className="w-4 h-4 text-emerald-300" />
-              Créer un Nouvel Acteur Républicain
+              <UserPlus className="w-4 h-4" />
+              <span>Créer un Nouvel Acteur Républicain</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportPDF}
-              className="px-3.5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
             >
               <Download className="w-4 h-4" />
-              Exporter Organigramme PDF
+              <span>Exporter Organigramme PDF</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Baromètre de Conformité en Bandeau Rapide */}
-        <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
-          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-semibold uppercase">Score Conformité</div>
-            <div className="text-lg font-black text-emerald-800">{conformiteRapport.scoreGlobalConformite} / 100</div>
-            <div className="text-[10px] text-emerald-700 font-medium">Audit Régalien Valide</div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs tabular-nums">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[10px] text-emerald-100 font-semibold uppercase">Score Conformité</div>
+            <div className="text-lg font-black text-emerald-300">{conformiteRapport.scoreGlobalConformite} / 100</div>
+            <div className="text-[10px] text-emerald-200 font-medium">Audit Régalien Valide</div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-semibold uppercase">Total Acteurs Enregistrés</div>
-            <div className="text-lg font-black text-slate-900">{conformiteRapport.totalActeurs}</div>
-            <div className="text-[10px] text-slate-500">{conformiteRapport.acteursActifs} comptes actifs</div>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[10px] text-emerald-100 font-semibold uppercase">Total Acteurs Enregistrés</div>
+            <div className="text-lg font-black text-white">{conformiteRapport.totalActeurs}</div>
+            <div className="text-[10px] text-emerald-200/80">{conformiteRapport.acteursActifs} comptes actifs</div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-            <div className="text-[10px] text-emerald-800 font-semibold uppercase">Orphelins Organigramme</div>
-            <div className="text-lg font-black text-emerald-800">{conformiteRapport.totalOrphelins}</div>
-            <div className="text-[10px] text-emerald-700 font-bold">100% Rattachés (Règle Zéro)</div>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[10px] text-emerald-100 font-semibold uppercase">Orphelins Organigramme</div>
+            <div className="text-lg font-black text-emerald-300">{conformiteRapport.totalOrphelins}</div>
+            <div className="text-[10px] text-emerald-200 font-bold">100% Rattachés (Règle Zéro)</div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-            <div className="text-[10px] text-emerald-800 font-semibold uppercase">Base Légale Obligatoire</div>
-            <div className="text-lg font-black text-emerald-800">{conformiteRapport.totalSansBaseLegale === 0 ? '100%' : 'Déficit'}</div>
-            <div className="text-[10px] text-emerald-700 font-medium">Décrets & Arrêtés Liés</div>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[10px] text-emerald-100 font-semibold uppercase">Base Légale Obligatoire</div>
+            <div className="text-lg font-black text-emerald-300">{conformiteRapport.totalSansBaseLegale === 0 ? '100%' : 'Déficit'}</div>
+            <div className="text-[10px] text-emerald-200 font-medium">Décrets & Arrêtés Liés</div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-            <div className="text-[10px] text-emerald-800 font-semibold uppercase">Zéro Doublon Matricule</div>
-            <div className="text-lg font-black text-emerald-800">{conformiteRapport.totalDoublonsRisques === 0 ? '0 Doublon' : 'Alerte'}</div>
-            <div className="text-[10px] text-emerald-700 font-medium">Unicité FP Certifiée</div>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[10px] text-emerald-100 font-semibold uppercase">Zéro Doublon Matricule</div>
+            <div className="text-lg font-black text-emerald-300">{conformiteRapport.totalDoublonsRisques === 0 ? '0 Doublon' : 'Alerte'}</div>
+            <div className="text-[10px] text-emerald-200 font-medium">Unicité FP Certifiée</div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
-            <div className="text-[10px] text-blue-800 font-semibold uppercase">Couverture 2FA Postes</div>
-            <div className="text-lg font-black text-blue-800">{conformiteRapport.tauxCouverture2FA}%</div>
-            <div className="text-[10px] text-blue-700 font-medium">Sécurité Républicaine</div>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[10px] text-emerald-100 font-semibold uppercase">Couverture 2FA Postes</div>
+            <div className="text-lg font-black text-white">{conformiteRapport.tauxCouverture2FA}%</div>
+            <div className="text-[10px] text-emerald-200 font-medium">Sécurité Républicaine</div>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Onglets de Pilotage (Navigation fluide avec défilement horizontal sans débordement) */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1 ">
@@ -1357,92 +1344,82 @@ export const ModuleAdminPlateforme: React.FC<ModuleAdminPlateformeProps> = ({
       {activeTab === 'ORGANIGRAMME' && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-              <div>
-                <div className="text-xs font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded inline-flex border border-blue-200 mb-1">
-                  Titre II & Titre IV - Architecture des 23 Niveaux
-                </div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Organigramme Dynamique des Services (Glisser-Déposer / Drag & Drop)
-                </h3>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Glissez-déposez un service ou une direction sur une entité parente pour réajuster la chaîne de commandement en temps réel, ou exportez l'organigramme en PDF officiel.
-                </p>
-              </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Network}
+              kickerSegments={['Titre II & Titre IV', 'Architecture des 23 Niveaux']}
+              title="Organigramme Dynamique des Services (Glisser-Déposer / Drag & Drop)"
+              description="Glissez-déposez un service ou une direction sur une entité parente pour réajuster la chaîne de commandement en temps réel, ou exportez l'organigramme en PDF officiel."
+              actions={
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex rounded-lg bg-white p-0.5 border border-slate-300 text-xs font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setOrganigrammeViewMode('TREE')}
+                      className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                        organigrammeViewMode === 'TREE' ? 'bg-[#064E3B] text-white' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <FolderTree className="w-3.5 h-3.5" />
+                      Arbre Dynamique
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOrganigrammeViewMode('CARDS')}
+                      className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                        organigrammeViewMode === 'CARDS' ? 'bg-[#064E3B] text-white' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      Vue Cartes
+                    </button>
+                  </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Switcher Vue Arbre / Vue Cartes */}
-                <div className="flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
                   <button
                     type="button"
-                    onClick={() => setOrganigrammeViewMode('TREE')}
-                    className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-                      organigrammeViewMode === 'TREE' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'
-                    }`}
+                    onClick={() => setEnableWhatIfOnDrop(prev => !prev)}
+                    className={enableWhatIfOnDrop ? INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary : INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
+                    title="Intercepter le glisser-déposer pour tester la chaîne d'approbation avant toute validation"
                   >
-                    <FolderTree className="w-3.5 h-3.5" />
-                    Arbre Dynamique
+                    <GitMerge className="w-3.5 h-3.5" />
+                    <span>Simulation What-If : {enableWhatIfOnDrop ? 'ACTIVÉE' : 'DÉSACTIVÉE'}</span>
                   </button>
+
                   <button
                     type="button"
-                    onClick={() => setOrganigrammeViewMode('CARDS')}
-                    className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-                      organigrammeViewMode === 'CARDS' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'
-                    }`}
+                    onClick={() => {
+                      const s = structures[4] || structures[0];
+                      const t = structures[3] || structures[1];
+                      setWhatIfSourceId(s.id);
+                      setWhatIfTargetId(t.id);
+                      setIsWhatIfModalOpen(true);
+                    }}
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                   >
-                    <Layers className="w-3.5 h-3.5" />
-                    Vue Cartes
+                    <GitMerge className="w-3.5 h-3.5" />
+                    <span>Simuler Restructuration (What-If)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportPDF}
+                    className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Générer PDF Structuré</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsStructureModalOpen(true)}
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+                  >
+                    <Building2 className="w-3.5 h-3.5" />
+                    <span>+ Entité</span>
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setEnableWhatIfOnDrop(prev => !prev)}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    enableWhatIfOnDrop
-                      ? 'bg-indigo-50 border-indigo-300 text-indigo-900 shadow-2xs'
-                      : 'bg-slate-100 border-slate-300 text-slate-600'
-                  }`}
-                  title="Intercepter le glisser-déposer pour tester la chaîne d'approbation avant toute validation"
-                >
-                  <GitMerge className={`w-3.5 h-3.5 ${enableWhatIfOnDrop ? 'text-indigo-700' : 'text-slate-400'}`} />
-                  <span>Simulation What-If : <strong className={enableWhatIfOnDrop ? 'text-indigo-800 font-black' : 'text-slate-500 font-normal'}>{enableWhatIfOnDrop ? 'ACTIVÉE' : 'DÉSACTIVÉE'}</strong></span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const s = structures[4] || structures[0];
-                    const t = structures[3] || structures[1];
-                    setWhatIfSourceId(s.id);
-                    setWhatIfTargetId(t.id);
-                    setIsWhatIfModalOpen(true);
-                  }}
-                  className="px-3.5 py-2 bg-indigo-800 hover:bg-indigo-900 text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs transition-all hover:scale-102"
-                >
-                  <GitMerge className="w-3.5 h-3.5 text-indigo-200" />
-                  Simuler Restructuration (What-If)
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleExportPDF}
-                  className="px-3.5 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Générer PDF Structuré
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsStructureModalOpen(true)}
-                  className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs"
-                >
-                  <Building2 className="w-3.5 h-3.5" />
-                  + Entité
-                </button>
-              </div>
-            </div>
+              }
+            />
 
             {/* Notification de réorganisation */}
             {reorgNotification && (
@@ -1461,15 +1438,15 @@ export const ModuleAdminPlateforme: React.FC<ModuleAdminPlateformeProps> = ({
             )}
 
             {/* Bannière de Simulation 'What-If' dans le Module Organigramme */}
-            <div className="p-3.5 bg-gradient-to-r from-indigo-50/80 via-slate-50 to-emerald-50/50 border border-indigo-200/80 rounded-xl text-xs text-indigo-950 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs">
+            <div className="p-3.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-xs text-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-indigo-800 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-8 h-8 rounded-lg bg-[#064E3B] text-white flex items-center justify-center shrink-0">
                   <GitMerge className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="font-bold flex items-center gap-2">
                     <span>Simulateur 'What-If' de Restructuration & Chaînes d'Approbation</span>
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.2 rounded bg-indigo-200 text-indigo-900 font-black">
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-100 text-[#064E3B] font-black">
                       Loi 2007-26 & Titre IV
                     </span>
                   </div>
@@ -1488,10 +1465,10 @@ export const ModuleAdminPlateforme: React.FC<ModuleAdminPlateformeProps> = ({
                     setWhatIfTargetId(t.id);
                     setIsWhatIfModalOpen(true);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-950 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                 >
-                  <Play className="w-3.5 h-3.5 text-indigo-200" />
-                  Tester un Scénario
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Tester un Scénario</span>
                 </button>
               </div>
             </div>
@@ -1784,58 +1761,47 @@ export const ModuleAdminPlateforme: React.FC<ModuleAdminPlateformeProps> = ({
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-xs">
             {/* En-tête officiel du tableau de bord de suivi des versions */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded inline-flex items-center gap-1.5 border border-emerald-200">
-                    <Landmark className="w-3.5 h-3.5" />
-                    République du Niger · MENAPLN
-                  </span>
-                  <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
-                    Sous le haut patronage de Mr Le Ministre de l&apos;Éducation Nationale
-                  </span>
-                  <span className="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                    Loi 2007-26 & Décret 2024-042
-                  </span>
-                </div>
-                <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-emerald-700" />
-                  Tableau de Bord de Suivi des Versions des Textes Juridiques de Création
-                </h3>
-                <p className="text-xs text-slate-600 max-w-3xl leading-relaxed">
-                  Historique opposable des décrets, arrêtés ministériels et décisions régissant les directions, divisions, services et inspections déconcentrées. Consultation du <strong>diff chronologique</strong> des attributions, contrôle des abrogations et traçabilité des signatures régaliennes.
-                </p>
-              </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={BookOpen}
+              kickerSegments={[
+                'République du Niger · MENAPLN',
+                "Sous le haut patronage de Mr Le Ministre de l'Éducation Nationale",
+                'Loi 2007-26 & Décret 2024-042'
+              ]}
+              title="Tableau de Bord de Suivi des Versions des Textes Juridiques de Création"
+              description="Historique opposable des décrets, arrêtés ministériels et décisions régissant les directions, divisions, services et inspections déconcentrées. Consultation du diff chronologique des attributions, contrôle des abrogations et traçabilité des signatures régaliennes."
+              actions={
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIsNewVersionModalOpen(true)}
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+                  >
+                    <FilePlus2 className="w-4 h-4" />
+                    <span>Enregistrer un Nouvel Avenant / Version</span>
+                  </button>
 
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsNewVersionModalOpen(true)}
-                  className="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-all hover:scale-102"
-                >
-                  <FilePlus2 className="w-4 h-4 text-emerald-300" />
-                  Enregistrer un Nouvel Avenant / Version
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsCompareModalOpen(true)}
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
+                  >
+                    <Diff className="w-4 h-4" />
+                    <span>Comparer Deux Versions (Diff)</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => setIsCompareModalOpen(true)}
-                  className="px-3.5 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
-                >
-                  <Diff className="w-4 h-4" />
-                  Comparer Deux Versions (Diff)
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleExportTextesPdf}
-                  className="px-3.5 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  Exporter Registre PDF
-                </button>
-              </div>
-            </div>
+                  <button
+                    type="button"
+                    onClick={handleExportTextesPdf}
+                    className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Exporter Registre PDF</span>
+                  </button>
+                </>
+              }
+            />
 
             {/* Cartes d'indicateurs de pilotage juridique */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">

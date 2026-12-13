@@ -62,6 +62,10 @@ import { useSahelianTheme } from '../../context/ThemeContext';
 import { MinisterialPdfSecurityService } from '../../services/ministerialPdfSecurityService';
 import { ModuleInterconnectionBar } from '../common/ModuleInterconnectionBar';
 import { ActiveModuleId } from '../layout/Sidebar';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 export type PartnerCategory = 'BAILLEUR_PTF' | 'ONGI' | 'ONGN';
 export type CurrencyUnit = 'FCFA' | 'EUR' | 'USD';
@@ -585,47 +589,28 @@ Toutes les transactions sont enregistrées sous contrôle d'intégrité numériq
       />
 
       {/* EN-TÊTE DU MODULE DE TRANSPARENCE FINANCIÈRE */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 text-white rounded-3xl p-6 md:p-8 border border-slate-800 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center gap-1.5">
-                <Handshake className="w-3.5 h-3.5 text-teal-400" />
-                Dispositif de Transparence & Redevabilité
-              </span>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
-                BAILLEURS · ONGN · ONGI
-              </span>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                SUIVI FIDUCIAIRE TEMPS RÉEL WORM
-              </span>
-            </div>
-
-            <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-3">
-              <DollarSign className="w-8 h-8 text-teal-400 shrink-0" />
-              Financial Transparency & Partner Oversight
-            </h1>
-
-            <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
-              Plateforme nationale unifiée de suivi des décaissements et de corrélation directe entre fonds injectés et indicateurs d'impact terrain pour les Bailleurs Multilatéraux/Bilatéraux, les ONG Internationales (ONGI) et les ONG Nationales Nigériennes (ONGN).
-            </p>
-          </div>
-
-          {/* SÉLECTEUR DE DEVISE & ACTIONS EXÉCUTIVES */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            {/* Convertisseur Monétaire Multi-Devises */}
-            <div className="bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700/80 flex items-center gap-1 shadow-inner">
+      <InstitutionalHeaderBanner
+        icon={Handshake}
+        headingAs="h1"
+        kickerSegments={[
+          'Dispositif de Transparence & Redevabilité',
+          'Bailleurs · ONGN · ONGI'
+        ]}
+        kickerHighlight="Suivi Fiduciaire Temps Réel WORM"
+        title="Transparence Financière & Supervision des Partenaires (PTF · ONGI · ONGN)"
+        description="Plateforme nationale unifiée de suivi des décaissements et de corrélation directe entre fonds injectés et indicateurs d'impact terrain pour les Bailleurs Multilatéraux/Bilatéraux, les ONG Internationales (ONGI) et les ONG Nationales Nigériennes (ONGN)."
+        actions={
+          <>
+            <div className="bg-black/25 p-1 rounded-xl border border-white/15 flex items-center gap-1">
               {(['FCFA', 'EUR', 'USD'] as const).map(curr => (
                 <button
                   key={curr}
+                  type="button"
                   onClick={() => setCurrency(curr)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
                     currency === curr
-                      ? 'bg-teal-500 text-slate-950 shadow-md font-black'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-white text-[#064E3B] shadow-2xs'
+                      : 'text-emerald-100 hover:bg-white/10'
                   }`}
                   title={`Basculer l'affichage financier en ${curr}`}
                 >
@@ -634,130 +619,133 @@ Toutes les transactions sont enregistrées sous contrôle d'intégrité numériq
               ))}
             </div>
 
-            {/* Nouveau décaissement */}
             <button
+              type="button"
               onClick={() => setShowNewDisbursementModal(true)}
-              className="px-3.5 py-2 rounded-2xl text-xs font-black bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroPrimary}
             >
-              <PlusCircle className="w-4 h-4" />
+              <PlusCircle className="w-3.5 h-3.5" />
               <span>Avis de Décaissement</span>
             </button>
 
-            {/* Export PDF */}
             <button
+              type="button"
               onClick={() => handleExportPdfReport()}
               disabled={isExportingPdf}
-              className="px-3.5 py-2 rounded-2xl text-xs font-black bg-white hover:bg-slate-100 text-slate-950 flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <FileText className="w-4 h-4 text-teal-700" />
+              <FileText className="w-3.5 h-3.5 text-[#15803D]" />
               <span>{isExportingPdf ? 'Génération...' : 'Rapport Certifié'}</span>
             </button>
-          </div>
-        </div>
-
-        {/* 4 GRANDES MÉTRIQUES GLOBALES */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6 pt-6 border-t border-slate-800/80">
-          <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl p-4 border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
-              <DollarSign className="w-3 h-3 text-teal-400" />
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 tabular-nums">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 flex items-center gap-1">
+              <DollarSign className="w-3 h-3 text-emerald-300" />
               Enveloppe Totale Engagée
             </span>
-            <div className="text-xl md:text-2xl font-black text-white mt-1">
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">
               {formatMoney(globalMetrics.budgetTotal)}
             </div>
-            <p className="text-[10px] text-slate-400 mt-0.5">{globalMetrics.nombreProjets} conventions actives</p>
+            <p className="text-[11px] text-emerald-200">{globalMetrics.nombreProjets} conventions actives</p>
           </div>
 
-          <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl p-4 border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3 text-emerald-400" />
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 flex items-center gap-1">
+              <TrendingUp className="w-3 h-3 text-emerald-300" />
               Montant Décaissé en Temps Réel
             </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-xl md:text-2xl font-black text-emerald-400">
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-base sm:text-lg font-black text-emerald-300">
                 {formatMoney(globalMetrics.montantDecaisse)}
               </span>
-              <span className="text-xs font-bold text-emerald-300 font-mono">
+              <span className="text-xs font-bold text-white">
                 {globalMetrics.tauxDecaissementMoyen}%
               </span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-0.5">Reste : {formatMoney(globalMetrics.resteADecaisser)}</p>
+            <p className="text-[11px] text-emerald-100/90">Reste : {formatMoney(globalMetrics.resteADecaisser)}</p>
           </div>
 
-          <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl p-4 border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
-              <Users className="w-3 h-3 text-blue-400" />
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 flex items-center gap-1">
+              <Users className="w-3 h-3 text-emerald-300" />
               Élèves Bénéficiaires Directs
             </span>
-            <div className="text-xl md:text-2xl font-black text-white mt-1">
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">
               {globalMetrics.totalEleves.toLocaleString('fr-FR')}
             </div>
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-emerald-100/90">
               Dont {globalMetrics.totalBoursesFilles.toLocaleString('fr-FR')} filles scolarisées
             </p>
           </div>
 
-          <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl p-4 border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
-              <Building2 className="w-3 h-3 text-amber-400" />
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 flex items-center gap-1">
+              <Building2 className="w-3 h-3 text-amber-300" />
               Infrastructures Livrées
             </span>
-            <div className="text-xl md:text-2xl font-black text-amber-300 mt-1">
+            <div className="text-base sm:text-lg font-black text-amber-200 mt-0.5">
               {globalMetrics.totalClasses.toLocaleString('fr-FR')} classes
             </div>
-            <p className="text-[10px] text-slate-400 mt-0.5">{globalMetrics.totalWash} forages WASH raccordés</p>
+            <p className="text-[11px] text-emerald-100/90">{globalMetrics.totalWash} forages WASH raccordés</p>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* BARRE D'ONGLETS ET FILTRES D'ACTEURS */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 pb-0.5 max-w-full">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 p-2 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 max-w-full">
           <button
+            type="button"
             onClick={() => setActiveTab('OVERVIEW')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === 'OVERVIEW'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-teal-500" />
-            <span>Vue Consolidée & Analytics</span>
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>Vue Consolidée &amp; Analytics</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('BAILLEURS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === 'BAILLEURS'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <Handshake className="w-4 h-4 text-blue-500" />
+            <Handshake className="w-3.5 h-3.5" />
             <span>Bailleurs Multilatéraux / PTF</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('ONGI')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === 'ONGI'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <Globe2 className="w-4 h-4 text-purple-500" />
+            <Globe2 className="w-3.5 h-3.5" />
             <span>ONG Internationales (ONGI)</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('ONGN')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === 'ONGN'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <Building2 className="w-4 h-4 text-emerald-500" />
+            <Building2 className="w-3.5 h-3.5" />
             <span>ONG Nationales (ONGN Niger)</span>
           </button>
 

@@ -43,6 +43,11 @@ import {
   calculerProjectionsDynamiques
 } from '../../data/predictiveDemographicData';
 import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 export const PredictiveDemographicDashboard: React.FC = () => {
   const { currentTheme, theme } = useSahelianTheme();
@@ -212,171 +217,123 @@ L'enveloppe d'investissement cumulée pour les infrastructures s'établit à ${M
   return (
     <div className="space-y-6">
       {/* En-tête principal */}
-      <div 
-        className="p-6 rounded-2xl border bg-white shadow-xs space-y-4"
-        style={{ borderColor: currentTheme.colors.borderColorHex }}
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-indigo-100 text-indigo-900 border border-indigo-200 flex items-center gap-1.5">
-                <BrainCircuit className="w-3.5 h-3.5 text-indigo-700" />
-                Moteur Prédictif IA & Modélisation Quinquennale (2026-2031)
-              </span>
-              <span 
-                className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border"
-                style={{
-                  backgroundColor: currentTheme.colors.accentLight,
-                  color: currentTheme.colors.accentPrimary,
-                  borderColor: currentTheme.colors.accentPrimary + '40'
-                }}
-              >
-                Algorithme Démographique Niger (3.8% / an)
-              </span>
-            </div>
-            <h2 className={`text-xl font-black ${currentTheme.colors.textPrimary} tracking-tight mt-1.5`}>
-              Anticipation Prédictive IA : Nouvelles Salles de Classe & Recrutement d'Enseignants (5 Ans)
-            </h2>
-            <p className={`text-xs ${currentTheme.colors.textSecondary} max-w-3xl mt-1`}>
-              Projection mathématique et intelligence artificielle appliquée aux cohortes démographiques nigériennes : 
-              estimation précise des besoins en construction de salles en dur pour résorber les paillotes et des flux de recrutement d'enseignants pour maintenir le ratio légal &le; 40.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+      <InstitutionalHeaderBanner
+        icon={BrainCircuit}
+        kickerSegments={[
+          'DEP · Modélisation Quinquennale 2026–2031',
+          `Algorithme Démographique Niger (${params.tauxCroissanceDemoAnnuelPct}% / an)`
+        ]}
+        title="Anticipation Prédictive IA : Salles de Classe & Recrutement d'Enseignants (5 Ans)"
+        description="Projection mathématique appliquée aux cohortes démographiques nigériennes : estimation des besoins en salles en dur pour résorber les paillotes et flux de recrutement d'enseignants pour maintenir le ratio légal ≤ 40."
+        headingAs="h2"
+        actions={
+          <>
             <button
+              type="button"
               onClick={handleGenerateAiInsight}
               disabled={isAiGenerating}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2 shadow-xs cursor-pointer active:scale-95 transition-all bg-indigo-600 hover:bg-indigo-700"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
             >
-              <Sparkles className="w-4 h-4" />
-              {isAiGenerating ? 'Analyse IA en cours...' : 'Générer Avis Prospectif IA'}
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{isAiGenerating ? 'Analyse IA en cours...' : 'Générer Avis Prospectif IA'}</span>
             </button>
 
             <button
+              type="button"
               onClick={handleExportPlanQuinquennalPdf}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2 shadow-xs cursor-pointer active:scale-95 transition-all bg-emerald-700 hover:bg-emerald-800"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <FileDown className="w-4 h-4" />
-              Exporter Plan Quinquennal (PDF)
-              <span className="inline-flex items-center h-2.5 w-3.5 rounded-xs overflow-hidden border border-white/40 ml-0.5">
-                <span className="w-1/3 h-full bg-[#E05A10]" />
-                <span className="w-1/3 h-full bg-white" />
-                <span className="w-1/3 h-full bg-[#0D8738]" />
-              </span>
+              <FileDown className="w-3.5 h-3.5" />
+              <span>Exporter Plan Quinquennal (PDF)</span>
             </button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 tabular-nums">
+            <div className="p-3 rounded-xl bg-white/10 border border-white/15 space-y-0.5">
+              <span className="text-[11px] font-bold uppercase text-emerald-100 flex items-center justify-between">
+                Salles à Construire (5 Ans)
+                <Building className="w-3.5 h-3.5 text-emerald-300" />
+              </span>
+              <div className="text-xl font-black text-white">
+                {totaux5Ans.totalSalles5Ans.toLocaleString('fr-FR')}
+              </div>
+              <div className="text-[10px] text-emerald-200 flex justify-between">
+                <span>15 000 paillotes à résorber</span>
+                <span className="font-semibold text-white">100% dur</span>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-white/10 border border-white/15 space-y-0.5">
+              <span className="text-[11px] font-bold uppercase text-emerald-100 flex items-center justify-between">
+                Enseignants à Recruter (5 Ans)
+                <Users className="w-3.5 h-3.5 text-emerald-300" />
+              </span>
+              <div className="text-xl font-black text-white">
+                {totaux5Ans.totalEnseignantsRecruter.toLocaleString('fr-FR')}
+              </div>
+              <div className="text-[10px] text-emerald-200 flex justify-between">
+                <span>26 250 départs retraite</span>
+                <span className="font-semibold text-white">Ratio ≤ 40</span>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-white/10 border border-white/15 space-y-0.5">
+              <span className="text-[11px] font-bold uppercase text-emerald-100 flex items-center justify-between">
+                Investissement Salles Cumulé
+                <DollarSign className="w-3.5 h-3.5 text-emerald-300" />
+              </span>
+              <div className="text-xl font-black text-white">
+                {(totaux5Ans.totalInvestissementSalles / 1000).toFixed(1)} Mds F
+              </div>
+              <div className="text-[10px] text-emerald-200">
+                Inclus kits solaires &amp; blocs WASH
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-white/10 border border-white/15 space-y-0.5">
+              <span className="text-[11px] font-bold uppercase text-emerald-100 flex items-center justify-between">
+                Effectif Scolaire en 2031
+                <TrendingUp className="w-3.5 h-3.5 text-amber-300" />
+              </span>
+              <div className="text-xl font-black text-white">
+                {totaux5Ans.effectifFinal2031.toLocaleString('fr-FR')}
+              </div>
+              <div className="text-[10px] text-emerald-200 flex justify-between">
+                <span>Gain: +{totaux5Ans.gainEleves.toLocaleString()}</span>
+                <span className="font-bold text-amber-200">+{params.tauxCroissanceDemoAnnuelPct}%/an</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/15">
+            <span className="text-xs font-bold text-emerald-100 flex items-center gap-1.5 mr-1">
+              <Sliders className="w-3.5 h-3.5" /> Scénarios IA :
+            </span>
+
+            {[
+              { id: 'TENDANCE', label: '1. Tendance Actuelle (3.8% / an)' },
+              { id: 'ACCELERATION_ODD4', label: '2. Accélération ODD 4 (88% TBS, ratio 35)' },
+              { id: 'PRESSION_FORTE', label: '3. Pression Démographique Forte (4.4% / an)' },
+              { id: 'OPTIMISATION', label: '4. Optimisation Budgétaire & Solaire' }
+            ].map((sc) => (
+              <button
+                key={sc.id}
+                type="button"
+                onClick={() => handleApplyPreset(sc.id as any)}
+                className={
+                  selectedPresetScenario === sc.id
+                    ? INSTITUTIONAL_BUTTON_STYLES.heroHighlight
+                    : INSTITUTIONAL_BUTTON_STYLES.heroSecondary
+                }
+              >
+                {sc.label}
+              </button>
+            ))}
           </div>
         </div>
-
-        {/* 4 Cartes Synthétiques 5 Ans */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-          <div className="p-4 rounded-xl border bg-stone-50/50 space-y-1" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-            <span className="text-[11px] font-bold uppercase text-stone-500 flex items-center justify-between">
-              Salles de Classe à Construire (5 Ans)
-              <Building className="w-3.5 h-3.5 text-blue-600" />
-            </span>
-            <div className="text-2xl font-black text-blue-700">
-              {totaux5Ans.totalSalles5Ans.toLocaleString('fr-FR')}
-            </div>
-            <div className="text-[10px] text-stone-500 flex justify-between">
-              <span>15 000 paillotes à résorber</span>
-              <span className="font-semibold text-emerald-700">Norme 100% dur</span>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl border bg-stone-50/50 space-y-1" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-            <span className="text-[11px] font-bold uppercase text-stone-500 flex items-center justify-between">
-              Enseignants à Recruter (5 Ans)
-              <Users className="w-3.5 h-3.5 text-purple-600" />
-            </span>
-            <div className="text-2xl font-black text-purple-700">
-              {totaux5Ans.totalEnseignantsRecruter.toLocaleString('fr-FR')}
-            </div>
-            <div className="text-[10px] text-stone-500 flex justify-between">
-              <span>26 250 départs retraite</span>
-              <span className="font-semibold text-purple-700">Ratio &le; 40 respecté</span>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl border bg-stone-50/50 space-y-1" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-            <span className="text-[11px] font-bold uppercase text-stone-500 flex items-center justify-between">
-              Investissement Salles Cumulé
-              <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
-            </span>
-            <div className="text-2xl font-black text-emerald-700">
-              {(totaux5Ans.totalInvestissementSalles / 1000).toFixed(1)} Mds F
-            </div>
-            <div className="text-[10px] text-stone-500">
-              Inclus kits solaires & blocs sanitaires WASH
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl border bg-stone-50/50 space-y-1" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-            <span className="text-[11px] font-bold uppercase text-stone-500 flex items-center justify-between">
-              Effectif Scolaire en 2031
-              <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
-            </span>
-            <div className="text-2xl font-black text-amber-700">
-              {totaux5Ans.effectifFinal2031.toLocaleString('fr-FR')}
-            </div>
-            <div className="text-[10px] text-stone-500 flex justify-between">
-              <span>Gain: +{totaux5Ans.gainEleves.toLocaleString()}</span>
-              <span className="font-bold text-amber-700">+{params.tauxCroissanceDemoAnnuelPct}%/an</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Barre de Scénarios Prédéfinis */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-          <span className="text-xs font-bold text-stone-600 flex items-center gap-1.5 mr-2">
-            <Sliders className="w-3.5 h-3.5" /> Scénarios IA :
-          </span>
-
-          <button
-            onClick={() => handleApplyPreset('TENDANCE')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all border ${
-              selectedPresetScenario === 'TENDANCE'
-                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
-            }`}
-          >
-            1. Tendance Actuelle (3.8% / an)
-          </button>
-
-          <button
-            onClick={() => handleApplyPreset('ACCELERATION_ODD4')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all border ${
-              selectedPresetScenario === 'ACCELERATION_ODD4'
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
-            }`}
-          >
-            2. Accélération ODD 4 (88% TBS, ratio 35)
-          </button>
-
-          <button
-            onClick={() => handleApplyPreset('PRESSION_FORTE')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all border ${
-              selectedPresetScenario === 'PRESSION_FORTE'
-                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
-            }`}
-          >
-            3. Pression Démographique Forte (4.4% / an)
-          </button>
-
-          <button
-            onClick={() => handleApplyPreset('OPTIMISATION')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all border ${
-              selectedPresetScenario === 'OPTIMISATION'
-                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
-            }`}
-          >
-            4. Optimisation Budgétaire & Solaire
-          </button>
-        </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Zone d'Avis Prospectif IA (si généré) */}
       {aiInsightText && (
@@ -403,18 +360,16 @@ L'enveloppe d'investissement cumulée pour les infrastructures s'établit à ${M
 
       {/* Curseurs de Paramétrage Interactif */}
       <div 
-        className="p-5 rounded-2xl border bg-white shadow-xs space-y-3"
+        className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
         style={{ borderColor: currentTheme.colors.borderColorHex }}
       >
-        <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-          <h4 className="font-bold text-xs uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
-            <Sliders className="w-4 h-4 text-indigo-600" />
-            Curseurs Paramétriques de Simulation Démographique (Ajustement en Temps Réel)
-          </h4>
-          <span className="text-[10px] text-stone-500">
-            Les graphiques et calculs se recalculent instantanément lors du glissement des curseurs
-          </span>
-        </div>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Sliders}
+          kickerSegments={['Simulateur Paramétrique', 'Recalcul Temps Réel']}
+          title="Curseurs Paramétriques de Simulation Démographique"
+          description="Ajustez les hypothèses ci-dessous : les graphiques et besoins quinquennaux se recalculent instantanément."
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
           <div>
@@ -506,20 +461,13 @@ L'enveloppe d'investissement cumulée pour les infrastructures s'établit à ${M
           className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
           style={{ borderColor: currentTheme.colors.borderColorHex }}
         >
-          <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-            <div>
-              <h3 className={`font-bold text-sm ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                <Building className="w-4 h-4 text-blue-600" />
-                Besoins Annuels en Nouvelles Salles de Classe en Dur (2026-2031)
-              </h3>
-              <p className={`text-[11px] ${currentTheme.colors.textMuted}`}>
-                Ventilation : remplacement des paillotes + extension pour absorption démographique.
-              </p>
-            </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-              Total 5 Ans : {totaux5Ans.totalSalles5Ans.toLocaleString()} salles
-            </span>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Building}
+            kickerSegments={['Plan Zéro Paillote', `Total 5 Ans : ${totaux5Ans.totalSalles5Ans.toLocaleString()} salles`]}
+            title="Besoins Annuels en Nouvelles Salles en Dur (2026–2031)"
+            description="Ventilation : remplacement des paillotes + extension pour absorption démographique."
+          />
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -551,20 +499,13 @@ L'enveloppe d'investissement cumulée pour les infrastructures s'établit à ${M
           className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
           style={{ borderColor: currentTheme.colors.borderColorHex }}
         >
-          <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-            <div>
-              <h3 className={`font-bold text-sm ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                <Users className="w-4 h-4 text-purple-600" />
-                Flux Annuels de Recrutement d'Enseignants Nécessaires
-              </h3>
-              <p className={`text-[11px] ${currentTheme.colors.textMuted}`}>
-                Compensation des départs à la retraite + création de postes d'encadrement.
-              </p>
-            </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
-              Total 5 Ans : {totaux5Ans.totalEnseignantsRecruter.toLocaleString()} maîtres
-            </span>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Users}
+            kickerSegments={['DRH · Planification ENI', `Total 5 Ans : ${totaux5Ans.totalEnseignantsRecruter.toLocaleString()} maîtres`]}
+            title="Flux Annuels de Recrutement d'Enseignants Nécessaires"
+            description="Compensation des départs à la retraite + création de postes d'encadrement."
+          />
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -594,24 +535,16 @@ L'enveloppe d'investissement cumulée pour les infrastructures s'établit à ${M
 
       {/* GRAPHIQUE 3 : CARTOGRAPHIE RÉGIONALE DES DÉFICITS (8 RÉGIONS DU NIGER) */}
       <div 
-        className="p-6 rounded-2xl border bg-white shadow-xs space-y-4"
+        className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
         style={{ borderColor: currentTheme.colors.borderColorHex }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-          <div>
-            <h3 className={`font-bold text-base ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-              <MapPin className="w-5 h-5 text-rose-600" />
-              Cartographie des Besoins Prédictifs par Région (Horizon 2031)
-            </h3>
-            <p className={`text-xs ${currentTheme.colors.textSecondary}`}>
-              Priorisation des investissements DIES selon la pression de la natalité et le stock de paillotes résiduelles.
-            </p>
-          </div>
-
-          <span className="text-xs font-semibold px-2.5 py-1 rounded bg-stone-100 text-stone-700">
-            8 Régions du Niger
-          </span>
-        </div>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={MapPin}
+          kickerSegments={['Répartition Territoriale', '8 Régions du Niger']}
+          title="Cartographie des Besoins Prédictifs par Région (Horizon 2031)"
+          description="Priorisation des investissements DIES selon la pression de la natalité et le stock de paillotes résiduelles."
+        />
 
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">

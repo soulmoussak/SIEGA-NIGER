@@ -128,33 +128,33 @@ export const MinisterialExportButton: React.FC<MinisterialExportButtonProps> = (
   };
 
   // Styles de base selon le variant
-  let btnClasses = "inline-flex items-center gap-2 font-medium rounded-xl transition-all cursor-pointer select-none active:scale-95 shadow-xs ";
+  let btnClasses = "inline-flex items-center gap-1.5 font-bold rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 shadow-xs ";
   
   if (variant === 'compact') {
     btnClasses += "px-2.5 py-1.5 text-xs ";
   } else {
-    btnClasses += "px-3.5 py-2 text-xs ";
+    btnClasses += "px-3 py-1.5 text-xs ";
   }
 
   if (variant === 'primary') {
-    btnClasses += "text-white ";
+    btnClasses += "text-white hover:brightness-110 ";
   } else if (variant === 'outline') {
-    btnClasses += "border bg-white text-stone-700 hover:bg-stone-50 ";
+    btnClasses += "border border-slate-300 bg-white text-[#064E3B] hover:bg-[#ECFDF5] ";
   } else if (variant === 'secondary') {
-    btnClasses += "bg-stone-100 text-stone-800 hover:bg-stone-200 border border-stone-200 ";
+    btnClasses += "bg-[#ECFDF5] text-[#064E3B] hover:bg-[#D1FAE5] border border-[#A7F3D0] ";
   } else if (variant === 'ghost') {
-    btnClasses += "text-stone-700 hover:bg-stone-100 ";
+    btnClasses += "text-[#064E3B] hover:bg-[#ECFDF5] ";
   }
 
   const primaryBg = themeColor === 'EMERAUDE' 
-    ? '#0D8738' 
+    ? '#064E3B' 
     : themeColor === 'BLEU'
-    ? '#0284C7'
-    : '#C25E20';
+    ? '#065F46'
+    : '#064E3B';
 
   return (
     <div className={`relative inline-block ${className}`}>
-      <div className="inline-flex rounded-xl shadow-xs">
+      <div className="inline-flex rounded-lg shadow-xs">
         <button
           onClick={handleExport}
           disabled={isExporting}
@@ -163,7 +163,7 @@ export const MinisterialExportButton: React.FC<MinisterialExportButtonProps> = (
             variant === 'primary' 
               ? { backgroundColor: primaryBg } 
               : variant === 'outline'
-              ? { borderColor: currentTheme?.colors?.borderColorHex || '#E6D7C3' }
+              ? { borderColor: currentTheme?.colors?.borderColorHex || '#CBD5E1' }
               : undefined
           }
           title="Générer un PDF officiel conforme aux normes du Ministère de l'Éducation Nationale (Décret N° 2021-349/PRN)"

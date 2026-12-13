@@ -563,8 +563,21 @@ export const DONNEES_PERSONNEL_INITIALES: PersonnelBiometrique[] = [
   }
 ];
 
+import { CamosCentralDbService } from './camosCentralDbService';
+
+const KEY_BIOMETRIE = 'sigea_biometrie_personnels_v1';
+
 export class CarteBiometriqueService {
-  private static personnels: PersonnelBiometrique[] = [...DONNEES_PERSONNEL_INITIALES];
+  private static loadPersonnels(): PersonnelBiometrique[] {
+    const stored = CamosCentralDbService.readCollection<PersonnelBiometrique[]>(KEY_BIOMETRIE, []);
+    if (stored.length > 0) return stored;
+    CamosCentralDbService.writeCollection(KEY_BIOMETRIE, DONNEES_PERSONNEL_INITIALES);
+    return [...DONNEES_PERSONNEL_INITIALES];
+  }
+
+  private static savePersonnels(list: PersonnelBiometrique[]): void {
+    CamosCentralDbService.writeCollection(KEY_BIOMETRIE, list);
+  }
 
   public static getPersonnels(filtres?: {
     categorie?: string;
@@ -573,7 +586,8 @@ export class CarteBiometriqueService {
     secteur?: string;
     recherche?: string;
   }): PersonnelBiometrique[] {
-    return this.personnels.filter((p) => {
+    const personnels = this.loadPersonnels();
+    return personnels.filter((p) => {
       const matchCat = !filtres?.categorie || filtres.categorie === 'TOUTES' || p.categorie === filtres.categorie;
       const matchReg = !filtres?.region || filtres.region === 'TOUTES' || p.region === filtres.region;
       const matchStatut = !filtres?.statut || filtres.statut === 'TOUS' || p.statutBiometrique === filtres.statut;
@@ -594,27 +608,32 @@ export class CarteBiometriqueService {
   }
 
   public static getStatistiquesControle() {
-    const total = this.personnels.length;
-    const enrolesCertifies = this.personnels.filter((p) => p.statutBiometrique === 'ENROLE_CERTIFIE').length;
-    const litigesAnomalies = this.personnels.filter((p) => p.statutBiometrique === 'LITIGE_ANOMALIE').length;
-    const enAttente = this.personnels.filter((p) => p.statutBiometrique === 'EN_ATTENTE_CAPTURE').length;
-    const revoques = this.personnels.filter((p) => p.statutBiometrique === 'SUSPENDU_REVOQUE').length;
+    const personnels = this.loadPersonnels();
+    const total = personnels.length;
+    const enrolesCertifies = personnels.filter((p) => p.statutBiometrique === 'ENROLE_CERTIFIE').length;
+    const litigesAnomalies = personnels.filter((p) => p.statutBiometrique === 'LITIGE_ANOMALIE').length;
+    const enAttente = personnels.filter((p) => p.statutBiometrique === 'EN_ATTENTE_CAPTURE').length;
+    const revoques = personnels.filter((p) => p.statutBiometrique === 'SUSPENDU_REVOQUE').length;
 
-    const totalEtabAdminTech = this.personnels.filter((p) => p.categorie === 'ETABLISSEMENT_ADMIN_TECH').length;
-    const totalDirections = this.personnels.filter((p) => p.categorie === 'DIRECTIONS_DEMEMBREMENTS').length;
-    const totalEnseignantsPublic = this.personnels.filter((p) => p.categorie === 'ENSEIGNANT_PUBLIC').length;
-    const totalEnseignantsPrive = this.personnels.filter((p) => p.categorie === 'ENSEIGNANT_PRIVE').length;
+    const totalEtabAdminTech = personnels.filter((p) => p.categorie === 'ETABLISSEMENT_ADMIN_TECH').length;
+    const totalDirections = personnels.filter((p) => p.categorie === 'DIRECTIONS_DEMEMBREMENTS').length;
+    const totalEnseignantsPublic = personnels.filter((p) => p.categorie === 'ENSEIGNANT_PUBLIC').length;
+    const totalEnseignantsPrive = personnels.filter((p) => p.categorie === 'ENSEIGNANT_PRIVE').length;
 
     // Économies réalisées pour le budget de l'État par détection des postes fantômes
-    const economieTotaleFcfa = this.personnels
-      .filter((p) => p.statutBiometrique === 'LITIGE_ANOMALIE' && p.economiePotentielleFcfa)
+    const economieTotaleFcfa = personnels
+      .filter((p) => (p.statutBiometrique === 'LITIGE_ANOMALIE' || p.statutBiometrique === 'SUSPENDU_REVOQUE') && p.economiePotentielleFcfa)
       .reduce((acc, p) => acc + (p.economiePotentielleFcfa || 0), 0);
 
     // Taux d'assiduité moyen national
     const assiduiteMoyenne =
       Math.round(
-        (this.personnels.reduce((acc, p) => acc + p.pointage.tauxAssiduiteMensuelPct, 0) / (total || 1)) * 10
+        (personnels.reduce((acc, p) => acc + p.pointage.tauxAssiduiteMensuelPct, 0) / (total || 1)) * 10
       ) / 10;
+
+    const alertesNominatives = personnels.filter(
+      (p) => Boolean(p.alerteControle) || p.statutBiometrique === 'LITIGE_ANOMALIE' || p.statutBiometrique === 'SUSPENDU_REVOQUE'
+    );
 
     return {
       total,
@@ -628,45 +647,61 @@ export class CarteBiometriqueService {
       totalEnseignantsPublic,
       totalEnseignantsPrive,
       economieTotaleFcfa,
-      assiduiteMoyenne
+      assiduiteMoyenne,
+      alertesNominatives
     };
   }
 
   public static simulerPointage(id: string): PersonnelBiometrique | null {
-    const p = this.personnels.find((item) => item.id === id);
-    if (!p) return null;
+    const personnels = this.loadPersonnels();
+    const idx = personnels.findIndex((item) => item.id === id);
+    if (idx < 0) return null;
 
     const now = new Date();
     const dateStr = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR')}`;
 
-    p.pointage = {
-      dateHeureDernierPointage: dateStr,
-      terminalUtilise: 'Scanner Mobile Contrôle IGS / DREN',
-      statutPresence: 'EN_POSTE_EFFECTIF',
-      tauxAssiduiteMensuelPct: Math.min(100, p.pointage.tauxAssiduiteMensuelPct + 1.2)
+    const updated: PersonnelBiometrique = {
+      ...personnels[idx],
+      pointage: {
+        dateHeureDernierPointage: dateStr,
+        terminalUtilise: 'Scanner Mobile Contrôle IGS / DREN',
+        statutPresence: 'EN_POSTE_EFFECTIF',
+        tauxAssiduiteMensuelPct: Math.min(100, personnels[idx].pointage.tauxAssiduiteMensuelPct + 1.2)
+      }
     };
-
-    return p;
+    personnels[idx] = updated;
+    this.savePersonnels(personnels);
+    return updated;
   }
 
   public static revoquerCarte(id: string, motif: string): boolean {
-    const p = this.personnels.find((item) => item.id === id);
-    if (!p) return false;
+    const personnels = this.loadPersonnels();
+    const idx = personnels.findIndex((item) => item.id === id);
+    if (idx < 0) return false;
 
-    p.statutBiometrique = 'SUSPENDU_REVOQUE';
-    p.alerteControle = `CARTE RÉVOQUÉE : ${motif}`;
+    personnels[idx] = {
+      ...personnels[idx],
+      statutBiometrique: 'SUSPENDU_REVOQUE',
+      alerteControle: `CARTE RÉVOQUÉE : ${motif}`
+    };
+    this.savePersonnels(personnels);
     return true;
   }
 
   public static regulariserLitige(id: string): boolean {
-    const p = this.personnels.find((item) => item.id === id);
-    if (!p) return false;
+    const personnels = this.loadPersonnels();
+    const idx = personnels.findIndex((item) => item.id === id);
+    if (idx < 0) return false;
 
-    p.statutBiometrique = 'ENROLE_CERTIFIE';
-    p.alerteControle = undefined;
-    p.qualiteEmpreinteNfiq = 1;
-    p.reconnaissanceFacialeValidee = true;
-    p.cleSignatureSha256 = '4a9b8c7d6e5f403123456789abcdef0123456789abcdef0123456789abcdef01';
+    personnels[idx] = {
+      ...personnels[idx],
+      statutBiometrique: 'ENROLE_CERTIFIE',
+      alerteControle: undefined,
+      qualiteEmpreinteNfiq: 1,
+      reconnaissanceFacialeValidee: true,
+      cleSignatureSha256: '4a9b8c7d6e5f403123456789abcdef0123456789abcdef0123456789abcdef01'
+    };
+    this.savePersonnels(personnels);
     return true;
   }
 
@@ -691,6 +726,7 @@ export class CarteBiometriqueService {
     qualiteEmpreinteNfiq?: number;
     reconnaissanceFacialeValidee?: boolean;
   }): PersonnelBiometrique {
+    const personnels = this.loadPersonnels();
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const newId = `PERS-${Date.now().toString().slice(-4)}`;
     const numeroCarte = `CPB-MEN-2026-${randomSuffix}`;
@@ -743,7 +779,8 @@ export class CarteBiometriqueService {
       }
     };
 
-    this.personnels.unshift(nouveau);
+    personnels.unshift(nouveau);
+    this.savePersonnels(personnels);
     return nouveau;
   }
 }

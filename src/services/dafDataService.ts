@@ -12,6 +12,7 @@
 
 import { AuditLogger } from './auditLogger';
 import { CentralDataRegistryService } from './centralDataRegistryService';
+import { CamosCentralDbService } from './camosCentralDbService';
 
 export type TitreDepenseLOLF = 'TITRE_2_PERSONNEL' | 'TITRE_3_BIENS_SERVICES' | 'TITRE_5_INVESTISSEMENT';
 export type ProgrammeLOLF = 'PROG_021_ENSEIGNEMENT_BASE' | 'PROG_022_ENSEIGNEMENT_SECONDAIRE' | 'PROG_023_PILOTAGE_SOUTIEN';
@@ -93,12 +94,8 @@ export class DAFDataService {
 
   // --- GESTION BUDGÉTAIRE ---
   public static getLignesBudgetaires(): LigneBudgetaireLOLF[] {
-    try {
-      const stored = localStorage.getItem(this.STORAGE_KEY_BUDGET);
-      if (stored) return JSON.parse(stored);
-    } catch {
-      // fallback
-    }
+    const stored = CamosCentralDbService.readCollection<LigneBudgetaireLOLF[]>(this.STORAGE_KEY_BUDGET, []);
+    if (stored.length > 0) return stored;
     const defaults = this.buildDefaultBudget();
     this.saveLignesBudgetaires(defaults, 'SYSTEM_INIT');
     return defaults;
@@ -106,7 +103,7 @@ export class DAFDataService {
 
   public static saveLignesBudgetaires(data: LigneBudgetaireLOLF[], authorLogin: string): void {
     try {
-      localStorage.setItem(this.STORAGE_KEY_BUDGET, JSON.stringify(data));
+      CamosCentralDbService.writeCollection(this.STORAGE_KEY_BUDGET, data);
       this.notifyListeners();
       AuditLogger.log({
         login: authorLogin,
@@ -125,12 +122,8 @@ export class DAFDataService {
 
   // --- EXÉCUTION DES DÉPENSES ---
   public static getMandats(): MandatExecutionDepense[] {
-    try {
-      const stored = localStorage.getItem(this.STORAGE_KEY_DEPENSES);
-      if (stored) return JSON.parse(stored);
-    } catch {
-      // fallback
-    }
+    const stored = CamosCentralDbService.readCollection<MandatExecutionDepense[]>(this.STORAGE_KEY_DEPENSES, []);
+    if (stored.length > 0) return stored;
     const defaults = this.buildDefaultMandats();
     this.saveMandats(defaults, 'SYSTEM_INIT');
     return defaults;
@@ -138,7 +131,7 @@ export class DAFDataService {
 
   public static saveMandats(data: MandatExecutionDepense[], authorLogin: string): void {
     try {
-      localStorage.setItem(this.STORAGE_KEY_DEPENSES, JSON.stringify(data));
+      CamosCentralDbService.writeCollection(this.STORAGE_KEY_DEPENSES, data);
       this.notifyListeners();
       AuditLogger.log({
         login: authorLogin,
@@ -193,12 +186,8 @@ export class DAFDataService {
 
   // --- REDDITION DE COMPTES & CRÉDITS DÉLÉGUÉS ---
   public static getCreditsDelegues(): CreditDelegueTerritoire[] {
-    try {
-      const stored = localStorage.getItem(this.STORAGE_KEY_DELEGATIONS);
-      if (stored) return JSON.parse(stored);
-    } catch {
-      // fallback
-    }
+    const stored = CamosCentralDbService.readCollection<CreditDelegueTerritoire[]>(this.STORAGE_KEY_DELEGATIONS, []);
+    if (stored.length > 0) return stored;
     const defaults = this.buildDefaultCreditsDelegues();
     this.saveCreditsDelegues(defaults, 'SYSTEM_INIT');
     return defaults;
@@ -206,7 +195,7 @@ export class DAFDataService {
 
   public static saveCreditsDelegues(data: CreditDelegueTerritoire[], authorLogin: string): void {
     try {
-      localStorage.setItem(this.STORAGE_KEY_DELEGATIONS, JSON.stringify(data));
+      CamosCentralDbService.writeCollection(this.STORAGE_KEY_DELEGATIONS, data);
       this.notifyListeners();
       AuditLogger.log({
         login: authorLogin,
@@ -238,12 +227,8 @@ export class DAFDataService {
 
   // --- IMMOBILISATIONS & COMPTABILITÉ MATIÈRES ---
   public static getImmobilisations(): ImmobilisationMatiere[] {
-    try {
-      const stored = localStorage.getItem(this.STORAGE_KEY_MATIERES);
-      if (stored) return JSON.parse(stored);
-    } catch {
-      // fallback
-    }
+    const stored = CamosCentralDbService.readCollection<ImmobilisationMatiere[]>(this.STORAGE_KEY_MATIERES, []);
+    if (stored.length > 0) return stored;
     const defaults = this.buildDefaultImmobilisations();
     this.saveImmobilisations(defaults, 'SYSTEM_INIT');
     return defaults;
@@ -251,11 +236,57 @@ export class DAFDataService {
 
   public static saveImmobilisations(data: ImmobilisationMatiere[], authorLogin: string): void {
     try {
-      localStorage.setItem(this.STORAGE_KEY_MATIERES, JSON.stringify(data));
+      CamosCentralDbService.writeCollection(this.STORAGE_KEY_MATIERES, data);
       this.notifyListeners();
     } catch (err) {
       console.error('Erreur sauvegarde immobilisations:', err);
     }
+  }
+
+  public static getAggregatedLolfSummary() {
+    const lignes = this.getLignesBudgetaires();
+    const mandats = this.getMandats();
+    const delegations = this.getCreditsDelegues();
+
+    const totalCreditsOuvertsFcfa = lignes.reduce((acc, l) => acc + l.creditsOuvertsFCFA, 0);
+    const totalEngagementsFcfa = lignes.reduce((acc, l) => acc + l.engagementsFCFA, 0);
+    const totalMandatementsFcfa = lignes.reduce((acc, l) => acc + l.mandatementsFCFA, 0);
+    const tauxExecutionPonderePct =
+      totalCreditsOuvertsFcfa > 0
+        ? Number(((totalEngagementsFcfa / totalCreditsOuvertsFcfa) * 100).toFixed(1))
+        : 0;
+    const lignesEnVigilance = lignes.filter((l) => l.statutAlerte !== 'NORMAL').length;
+
+    const totalMandatsFcfa = mandats.reduce((acc, m) => acc + m.montantFCFA, 0);
+    const mandatsPayes = mandats.filter((m) => m.statutValidation === 'PAYE').length;
+
+    const totalDelegueFcfa = delegations.reduce((acc, d) => acc + d.montantDelegueFCFA, 0);
+    const totalJustifieFcfa = delegations.reduce((acc, d) => acc + d.montantDepenseJustifieFCFA, 0);
+    const tauxJustificationMoyenPct =
+      totalDelegueFcfa > 0 ? Number(((totalJustifieFcfa / totalDelegueFcfa) * 100).toFixed(1)) : 0;
+    const delegationsAvecReservesOuAttente = delegations.filter(
+      (d) => d.statutReddition === 'RESERVES_MISES' || d.statutReddition === 'EN_ATTENTE_PIECES'
+    ).length;
+
+    return {
+      lignes,
+      mandats,
+      delegations,
+      lignesCount: lignes.length,
+      lignesEnVigilance,
+      totalCreditsOuvertsFcfa,
+      totalEngagementsFcfa,
+      totalMandatementsFcfa,
+      tauxExecutionPonderePct,
+      mandatsCount: mandats.length,
+      mandatsPayes,
+      totalMandatsFcfa,
+      delegationsCount: delegations.length,
+      totalDelegueFcfa,
+      totalJustifieFcfa,
+      tauxJustificationMoyenPct,
+      delegationsAvecReservesOuAttente
+    };
   }
 
   // --- LISTENERS ---

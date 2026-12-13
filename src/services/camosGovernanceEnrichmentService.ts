@@ -7,6 +7,7 @@
 import { HierarchyLevel, SIGEAUser, SIRole } from '../types/sigea';
 import { AuditLogger } from './auditLogger';
 import { CamosPrimatureService } from './camosPrimatureService';
+import { CamosCentralDbService } from './camosCentralDbService';
 
 export type ActorCategoryGroup =
   | 'PRIMATURE_CABINET'
@@ -1352,29 +1353,14 @@ const INITIAL_PROTOCOLS: CamosInterministerialProtocol[] = [
 const MEMORY_FALLBACK_STORE = new Map<string, unknown[]>();
 
 function safeLoadStorage<T>(key: string, fallback: T[]): T[] {
-  if (typeof localStorage === 'undefined') {
-    return (MEMORY_FALLBACK_STORE.get(key) as T[] | undefined) || fallback;
-  }
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // fallback silencieux
-  }
+  const parsed = CamosCentralDbService.readCollection<T[]>(key, []);
+  if (Array.isArray(parsed) && parsed.length > 0) return parsed;
   return (MEMORY_FALLBACK_STORE.get(key) as T[] | undefined) || fallback;
 }
 
 function safeSaveStorage<T>(key: string, list: T[]): void {
   MEMORY_FALLBACK_STORE.set(key, list);
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-  } catch {
-    // quota sécurisé
-  }
+  CamosCentralDbService.writeCollection(key, list);
 }
 
 export class CamosGovernanceEnrichmentService {

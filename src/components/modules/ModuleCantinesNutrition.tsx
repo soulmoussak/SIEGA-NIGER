@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Utensils,
   Wheat,
@@ -52,6 +52,8 @@ import {
 } from '../../data/cantinesNutritionData';
 import { AuditLogger } from '../../services/auditLogger';
 import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
+import { CantinesDataService } from '../../services/cantinesDataService';
+import { CamosCentralDbService } from '../../services/camosCentralDbService';
 
 interface ModuleCantinesNutritionProps {
   currentUser: SIGEAUser;
@@ -71,11 +73,47 @@ export const ModuleCantinesNutrition: React.FC<ModuleCantinesNutritionProps> = (
     'CARTOGRAPHIE' | 'GESTION_STOCKS' | 'EQUILIBRE_NUTRITION' | 'CIRCUITS_COURTS' | 'SIMULATEUR'
   >('CARTOGRAPHIE');
 
-  // Données d'état
-  const [cantines, setCantines] = useState<CantineEtablissement[]>(CANTINES_ETABLISSEMENTS_INITIAL);
-  const [stocks, setStocks] = useState<StockAlimentaireItem[]>(STOCKS_ALIMENTAIRES_INITIAL);
-  const [convois, setConvois] = useState<ConvoiLivraisonPAM[]>(CONVOIS_LOGISTIQUE_INITIAL);
-  const [selectedCantineId, setSelectedCantineId] = useState<string>(CANTINES_ETABLISSEMENTS_INITIAL[0].id);
+  // Données d'état connectées à la base centrale partagée
+  const [cantines, setCantines] = useState<CantineEtablissement[]>(() =>
+    CantinesDataService.getCantines()
+  );
+  const [stocks, setStocks] = useState<StockAlimentaireItem[]>(() =>
+    CantinesDataService.getStocks()
+  );
+  const [convois, setConvois] = useState<ConvoiLivraisonPAM[]>(() =>
+    CantinesDataService.getConvois()
+  );
+  const [selectedCantineId, setSelectedCantineId] = useState<string>(
+    () => CantinesDataService.getCantines()[0]?.id || CANTINES_ETABLISSEMENTS_INITIAL[0].id
+  );
+  const isFirstMountRef = useRef(true);
+  const suppressSaveRef = useRef(false);
+
+  useEffect(() => {
+    const unsub = CamosCentralDbService.subscribe((changedKey) => {
+      if (!changedKey || changedKey.startsWith('sigea_cantines_')) {
+        suppressSaveRef.current = true;
+        setCantines(CantinesDataService.getCantines());
+        setStocks(CantinesDataService.getStocks());
+        setConvois(CantinesDataService.getConvois());
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (isFirstMountRef.current) {
+      isFirstMountRef.current = false;
+      return;
+    }
+    if (suppressSaveRef.current) {
+      suppressSaveRef.current = false;
+      return;
+    }
+    CantinesDataService.saveCantines(cantines);
+    CantinesDataService.saveStocks(stocks);
+    CantinesDataService.saveConvois(convois);
+  }, [cantines, stocks, convois]);
 
   // Filtres
   const [regionFilter, setRegionFilter] = useState<string>('TOUTES');

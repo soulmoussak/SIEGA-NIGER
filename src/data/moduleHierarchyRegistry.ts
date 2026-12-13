@@ -254,6 +254,10 @@ const CURATED_SUB_SUB_MENUS: Record<string, Omit<SubSubMenuItem, 'targetSubModul
   camos_kpi_360: [
     { id: 'camos_kpi_mat', label: 'Matrice Unifiée KPIs Inter-Modules (Tous Niveaux)', actionType: 'VUE', badge: '360°' },
     { id: 'camos_kpi_xls', label: 'Extraction Excel Multi-Onglets Primature (.xlsx)', actionType: 'RAPPORT' }
+  ],
+  camos_meal_apprentissage: [
+    { id: 'camos_meal_etat', label: 'Volet A : Leçons Apprises Ministères, État & DREN', actionType: 'REGISTRE', badge: 'État' },
+    { id: 'camos_meal_ptf', label: 'Volet B : Leçons Apprises Partenaires PTF / FCSE', actionType: 'REGISTRE', badge: 'PTF' }
   ]
 };
 

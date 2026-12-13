@@ -31,6 +31,10 @@ import {
 } from 'recharts';
 import { SIGEAUser } from '../../../types/sigea';
 import {
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
+import {
   ActorCategoryGroup,
   ActorChallengeItem,
   CamosActorPerformanceRecord,
@@ -75,6 +79,7 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
   onOpenDialogueWithActor,
   initialLinkedEntityFilter
 }) => {
+  const [voletFilter, setVoletFilter] = useState<'ALL' | 'MINISTERES_ETAT' | 'PARTENAIRES_PTF'>('ALL');
   const [groupFilter, setGroupFilter] = useState<'ALL' | ActorCategoryGroup>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PERFORMANT' | 'VIGILANCE' | 'CRITIQUE'>('ALL');
   const [challengeCatFilter, setChallengeCatFilter] = useState<'ALL' | ChallengeCategory>('ALL');
@@ -102,6 +107,8 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
   const filteredActors = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return performances.filter((a) => {
+      if (voletFilter === 'MINISTERES_ETAT' && a.groupe === 'PTF_BAILLEUR') return false;
+      if (voletFilter === 'PARTENAIRES_PTF' && a.groupe !== 'PTF_BAILLEUR') return false;
       if (groupFilter !== 'ALL' && a.groupe !== groupFilter) return false;
       if (statusFilter !== 'ALL' && a.statutPerformance !== statusFilter) return false;
       if (
@@ -120,7 +127,7 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
         a.solutionsActives.some((s) => s.titre.toLowerCase().includes(q))
       );
     });
-  }, [performances, groupFilter, statusFilter, challengeCatFilter, searchQuery]);
+  }, [performances, voletFilter, groupFilter, statusFilter, challengeCatFilter, searchQuery]);
 
   const kpis = useMemo(() => {
     const avgScore =
@@ -133,13 +140,25 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
     const allSols = performances.flatMap((a) => a.solutionsActives);
     const solsDeployOrActive = allSols.filter((s) => s.statut !== 'PROPOSEE').length;
     const vigilCount = performances.filter((a) => a.statutPerformance !== 'PERFORMANT').length;
+
+    const stateActors = performances.filter((a) => a.groupe !== 'PTF_BAILLEUR');
+    const ptfActors = performances.filter((a) => a.groupe === 'PTF_BAILLEUR');
+    const stateAvgScore =
+      stateActors.reduce((acc, a) => acc + a.scorePerformanceGlobal, 0) / Math.max(1, stateActors.length);
+    const ptfAvgScore =
+      ptfActors.reduce((acc, a) => acc + a.scorePerformanceGlobal, 0) / Math.max(1, ptfActors.length);
+
     return {
       avgScore: avgScore.toFixed(1),
       totalDefis,
       critDefis,
       totalSols: allSols.length,
       solsDeployOrActive,
-      vigilCount
+      vigilCount,
+      stateCount: stateActors.length,
+      ptfCount: ptfActors.length,
+      stateAvgScore: stateAvgScore.toFixed(1),
+      ptfAvgScore: ptfAvgScore.toFixed(1)
     };
   }, [performances]);
 
@@ -240,39 +259,79 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
     <div className="space-y-4">
       {/* En-tête synthétique & 4 KPIs */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Activity className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-              <span>Observatoire Performance, Défis &amp; Solutions par Acteur</span>
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-              Visibilité intégrale de la CAMOS sur chaque ministère, agence EPA/ANFICT, partenaire FCSE, DREN/URSE et fédération CGDES.
-            </p>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Activity}
+          kickerSegments={['Observatoire CAMOS Primature', '6 Niveaux Institutionnels']}
+          title="Observatoire Performance, Défis & Solutions par Acteur"
+          description="Visibilité intégrale de la CAMOS sur chaque ministère, agence EPA/ANFICT, partenaire FCSE, DREN/URSE et fédération CGDES."
+          actions={
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 dark:text-slate-200 tabular-nums">
+              <span>Indice moyen : <strong className="text-slate-900 dark:text-white">{kpis.avgScore}%</strong></span>
+              <span>·</span>
+              <span>Sous vigilance : <strong className="text-amber-700 dark:text-amber-400">{kpis.vigilCount}</strong></span>
+              <span>·</span>
+              <span>Défis critiques : <strong className="text-rose-700 dark:text-rose-400">{kpis.critDefis}/{kpis.totalDefis}</strong></span>
+              <span>·</span>
+              <span>Solutions actives : <strong className="text-emerald-700 dark:text-emerald-400">{kpis.solsDeployOrActive}/{kpis.totalSols}</strong></span>
+            </div>
+          }
+        />
+
+        {/* Séparation stricte Volet Ministères / État vs Volet Partenaires PTF */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/70 border border-[#E2E8F0] dark:border-slate-700">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'ALL' as const, label: `Tous Volets (${performances.length})` },
+              { id: 'MINISTERES_ETAT' as const, label: `Volet Ministères, État & DREN (${kpis.stateCount})` },
+              { id: 'PARTENAIRES_PTF' as const, label: `Volet Partenaires PTF / FCSE (${kpis.ptfCount})` }
+            ].map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => {
+                  setVoletFilter(v.id);
+                  if (v.id === 'PARTENAIRES_PTF') setGroupFilter('PTF_BAILLEUR');
+                  else if (v.id === 'MINISTERES_ETAT' && groupFilter === 'PTF_BAILLEUR') setGroupFilter('ALL');
+                  else if (v.id === 'ALL') setGroupFilter('ALL');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  voletFilter === v.id
+                    ? 'bg-[#064E3B] dark:bg-[#15803D] text-white border-[#064E3B] dark:border-emerald-500 shadow-2xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-            <span>Indice moyen : <strong className="text-slate-900 dark:text-white">{kpis.avgScore}%</strong></span>
-            <span>·</span>
-            <span>Acteurs sous vigilance : <strong className="text-amber-700 dark:text-amber-400">{kpis.vigilCount}</strong></span>
-            <span>·</span>
-            <span>Défis critiques : <strong className="text-rose-700 dark:text-rose-400">{kpis.critDefis}/{kpis.totalDefis}</strong></span>
-            <span>·</span>
-            <span>Solutions actives/déployées : <strong className="text-emerald-700 dark:text-emerald-400">{kpis.solsDeployOrActive}/{kpis.totalSols}</strong></span>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
+            <span className="px-2.5 py-1 rounded-lg bg-[#ECFDF5] dark:bg-emerald-950/60 border border-[#BBF7D0] dark:border-emerald-800 text-[#064E3B] dark:text-emerald-200 font-bold">
+              Volet Ministères &amp; État : <strong className="font-black">{kpis.stateAvgScore}%</strong>
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200 font-bold">
+              Volet Partenaires PTF : <strong className="font-black">{kpis.ptfAvgScore}%</strong>
+            </span>
           </div>
         </div>
 
         {/* Barre de filtrage multi-axes */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            {GROUP_LABELS.map((g) => (
+            {GROUP_LABELS.filter((g) => {
+              if (voletFilter === 'MINISTERES_ETAT') return g.id !== 'PTF_BAILLEUR';
+              if (voletFilter === 'PARTENAIRES_PTF') return g.id === 'PTF_BAILLEUR';
+              return true;
+            }).map((g) => (
               <button
                 key={g.id}
                 type="button"
                 onClick={() => setGroupFilter(g.id)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   groupFilter === g.id
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    ? 'bg-[#064E3B] dark:bg-[#15803D] text-white border-[#064E3B] dark:border-emerald-500 shadow-2xs'
+                    : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
                 }`}
               >
                 {g.label}
@@ -430,7 +489,7 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
                   <button
                     type="button"
                     onClick={() => onOpenDialogueWithActor(actor.sigle, actor.entiteIdLie || actor.id)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Interpeller l&apos;acteur</span>
@@ -530,13 +589,13 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
                         <button
                           type="button"
                           onClick={() => setChallengeFormActorId(null)}
-                          className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold cursor-pointer"
+                          className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                         >
                           Annuler
                         </button>
                         <button
                           type="submit"
-                          className="px-2.5 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer"
+                          className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
                         >
                           Enregistrer Défi
                         </button>
@@ -659,13 +718,13 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
                         <button
                           type="button"
                           onClick={() => setSolutionFormActorId(null)}
-                          className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold cursor-pointer"
+                          className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                         >
                           Annuler
                         </button>
                         <button
                           type="submit"
-                          className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer"
+                          className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                         >
                           Valider Solution
                         </button>
@@ -716,7 +775,7 @@ export const CamosActorPerformanceHub: React.FC<CamosActorPerformanceHubProps> =
                               onClick={() =>
                                 handleAdvanceSolution(actor.id, sol.id, sol.statut, sol.avancementPct)
                               }
-                              className="px-2 py-1 rounded bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                             >
                               <Wrench className="w-3 h-3" />
                               <span>Avancer (+20%)</span>

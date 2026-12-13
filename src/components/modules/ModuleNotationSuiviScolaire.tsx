@@ -35,6 +35,11 @@ import { ActiveModuleId } from '../layout/Sidebar';
 import { MinisterialPdfSecurityService } from '../../services/ministerialPdfSecurityService';
 import { TableauBordPerformancesEleves } from './notation/TableauBordPerformancesEleves';
 import { GraphiqueProgressionTrimestresClasses } from './notation/GraphiqueProgressionTrimestresClasses';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 export interface NoteEleve {
   eleveId: string;
@@ -238,69 +243,57 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
       />
 
       {/* En-tête officiel */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 font-mono">
-                DGE / INSPECTION ACADÉMIQUE · ÉVALUATION CONTINUE
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800">
-                NOTIFICATION MULTI-CANAUX PARENTS (SMS & ESPACE PARENTS)
-              </span>
-            </div>
-            <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
-              <GraduationCap className="w-7 h-7 text-emerald-700" />
-              Notation et Suivi Scolaire en Temps Réel
-            </h1>
-            <p className="text-xs text-slate-600 mt-1 max-w-3xl">
-              Saisie directe des notes d'interrogations, devoirs et compositions, calcul automatisé des moyennes officielles, visualisation de la progression de chaque apprenant et envoi instantané des alertes aux familles.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <button
-              onClick={handleNotifierTousLesParents}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2 cursor-pointer transition-all hover:opacity-90"
-              style={{ backgroundColor: theme.colors.accentPrimary }}
-            >
-              <Send className="w-4 h-4" />
-              <span>Diffuser Notes aux Parents (SMS)</span>
-            </button>
-          </div>
-        </div>
-
+      <InstitutionalHeaderBanner
+        icon={GraduationCap}
+        kickerSegments={[
+          'DGE / Inspection Académique',
+          'Évaluation Continue'
+        ]}
+        kickerHighlight="Notification SMS & Espace Parents"
+        title="Notation et Suivi Scolaire en Temps Réel"
+        description="Saisie directe des notes d'interrogations, devoirs et compositions, calcul automatisé des moyennes officielles, courbes de progression par élève et diffusion instantanée aux familles."
+        actions={
+          <button
+            type="button"
+            onClick={handleNotifierTousLesParents}
+            className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+          >
+            <Send className="w-4 h-4" />
+            <span>Diffuser Notes aux Parents (SMS)</span>
+          </button>
+        }
+      >
         {/* Chiffres clés */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100">
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[11px] font-medium text-emerald-800 block">Moyenne de Classe</span>
-            <div className="text-xl font-black text-emerald-900 mt-0.5">{moyenneClasse} / 20</div>
-            <span className="text-[10px] text-emerald-700">Matière : {selectedMatiere}</span>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">Moyenne de Classe</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">{moyenneClasse} / 20</div>
+            <span className="text-[10px] text-emerald-200">Matière : {selectedMatiere}</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
-            <span className="text-[11px] font-medium text-blue-800 block">Taux de Réussite (≥ 10)</span>
-            <div className="text-xl font-black text-blue-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">Taux de Réussite (≥ 10)</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">
               {Math.round((elevesNotes.filter(e => e.moyenneTrimestre >= 10).length / elevesNotes.length) * 100)}%
             </div>
-            <span className="text-[10px] text-blue-700">3/4 élèves au-dessus de 10</span>
+            <span className="text-[10px] text-emerald-200">Élèves au-dessus du seuil</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-purple-50 border border-purple-200">
-            <span className="text-[11px] font-medium text-purple-800 block">Meilleure Moyenne</span>
-            <div className="text-xl font-black text-purple-900 mt-0.5">{elevesNotes[0]?.moyenneTrimestre} / 20</div>
-            <span className="text-[10px] text-purple-700">{elevesNotes[0]?.prenom} {elevesNotes[0]?.nom}</span>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">Meilleure Moyenne</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">{elevesNotes[0]?.moyenneTrimestre} / 20</div>
+            <span className="text-[10px] text-emerald-200">{elevesNotes[0]?.prenom} {elevesNotes[0]?.nom}</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <span className="text-[11px] font-medium text-amber-800 block">Alertes Parents Notifiées</span>
-            <div className="text-xl font-black text-amber-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">Alertes Parents Notifiées</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">
               {elevesNotes.filter(e => e.notificationEnvoyee).length} / {elevesNotes.length}
             </div>
-            <span className="text-[10px] text-amber-700">Traçabilité SMS confirmée</span>
+            <span className="text-[10px] text-emerald-200">Traçabilité SMS confirmée</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Toast */}
       {toastMessage && (
@@ -382,11 +375,11 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
           onClick={() => setActiveTab('PERFORMANCES_DASHBOARD')}
           className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'PERFORMANCES_DASHBOARD'
-              ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-emerald-50/70'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <BarChart3 className="w-4 h-4 text-indigo-700" />
+          <BarChart3 className="w-4 h-4 text-[#15803D]" />
           <span>6. Tableau de Bord Global des Performances (8 Régions)</span>
         </button>
       </div>
@@ -516,10 +509,11 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
 
                       <td className="p-3 text-right">
                         <button
+                          type="button"
                           onClick={() => handleExportBulletinEleve(e)}
-                          className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer"
+                          className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                         >
-                          Générer
+                          <span>Générer PDF</span>
                         </button>
                       </td>
                     </tr>
@@ -534,15 +528,14 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
       {/* --- ONGLET 2: MOYENNES & CLASSEMENT --- */}
       {activeTab === 'CLASSEMENT_CLASSE' && (
         <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Award className="w-4 h-4 text-amber-600" />
-                Tableau d'Honneur et Palmarès : {selectedClasse} ({selectedMatiere})
-              </h3>
-              <p className="text-xs text-slate-500">Moyenne générale de la classe : {moyenneClasse} / 20</p>
-            </div>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Award}
+            kickerSegments={['Palmarès Scolaire', selectedClasse]}
+            kickerHighlight={`Moyenne : ${moyenneClasse} / 20`}
+            title={`Tableau d'Honneur et Palmarès : ${selectedClasse} (${selectedMatiere})`}
+            description="Classement officiel calculé selon la pondération réglementaire (Interrogation ×1, Devoir ×2, Composition ×3)."
+          />
 
           <div className="space-y-3">
             {elevesNotes.map((e) => (
@@ -598,19 +591,24 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
           </div>
 
           <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">{eleveActif.prenom} {eleveActif.nom}</h3>
-                <span className="text-xs text-slate-500">{eleveActif.matriculeNIM} · {selectedClasse} · Rang actuel : {eleveActif.rang}e</span>
-              </div>
-              <button
-                onClick={() => handleExportBulletinEleve(eleveActif)}
-                className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Bulletin Officiel</span>
-              </button>
-            </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={TrendingUp}
+              kickerSegments={['Dossier Élève', eleveActif.matriculeNIM]}
+              kickerHighlight={`Rang ${eleveActif.rang}e`}
+              title={`${eleveActif.prenom} ${eleveActif.nom}`}
+              description={`Classe : ${selectedClasse} · Discipline : ${selectedMatiere}`}
+              actions={
+                <button
+                  type="button"
+                  onClick={() => handleExportBulletinEleve(eleveActif)}
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Bulletin Officiel</span>
+                </button>
+              }
+            />
 
             <div className="space-y-4">
               <span className="font-bold text-slate-800 text-xs block">Courbe d'évolution trimestrielle :</span>
@@ -643,21 +641,23 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
       {/* --- ONGLET 4: NOTIFICATIONS PARENTS --- */}
       {activeTab === 'NOTIFICATIONS_PARENTS' && (
         <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Bell className="w-4 h-4 text-purple-700" />
-                Passerelle de Notification Multi-Canaux aux Parents
-              </h3>
-              <p className="text-xs text-slate-500">Diffusion par SMS et intégration directe dans l'Espace Parents</p>
-            </div>
-            <button
-              onClick={handleNotifierTousLesParents}
-              className="px-3.5 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold cursor-pointer"
-            >
-              Notifier Tous ({elevesNotes.length})
-            </button>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Bell}
+            kickerSegments={['Relation Familles', 'SMS & Espace Parents']}
+            title="Passerelle de Notification Multi-Canaux aux Parents"
+            description="Diffusion des relevés de notes par SMS et publication synchronisée sur l'Espace Parents."
+            actions={
+              <button
+                type="button"
+                onClick={handleNotifierTousLesParents}
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>Notifier Tous ({elevesNotes.length})</span>
+              </button>
+            }
+          />
 
           <div className="space-y-3">
             {elevesNotes.map((e) => (
@@ -665,7 +665,7 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
                 <div>
                   <div className="font-bold text-slate-900">{e.prenom} {e.nom}</div>
                   <div className="text-slate-600">Contact parent : <strong>{e.telephoneParent}</strong></div>
-                  <div className="text-emerald-800 font-semibold mt-0.5">
+                  <div className="text-emerald-800 font-semibold mt-0.5 tabular-nums">
                     Moyenne : {e.moyenneTrimestre}/20 ({e.rang}e de la classe)
                   </div>
                 </div>
@@ -678,8 +678,9 @@ export const ModuleNotationSuiviScolaire: React.FC<ModuleNotationSuiviScolairePr
                     </span>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => handleEnvoyerNotificationParent(e)}
-                      className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
+                      className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                     >
                       <Send className="w-3 h-3" />
                       <span>Envoyer SMS</span>

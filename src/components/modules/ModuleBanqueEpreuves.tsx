@@ -36,6 +36,11 @@ import {
 } from '../../data/banqueEpreuvesData';
 import { AuditLogger } from '../../services/auditLogger';
 import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface ModuleBanqueEpreuvesProps {
   currentUser: SIGEAUser;
@@ -235,52 +240,43 @@ export const ModuleBanqueEpreuves: React.FC<ModuleBanqueEpreuvesProps> = ({
       )}
 
       {/* En-tête du Module */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border bg-gradient-to-r from-indigo-950/40 via-slate-900 to-purple-950/30 border-indigo-500/30 shadow-lg">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              Ressources Didactiques & Examens
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
-              Curriculum National • DEXCO / INDAP
-            </span>
+      <InstitutionalHeaderBanner
+        kickerSegments={[
+          'Ressources Didactiques & Examens',
+          'Curriculum National',
+          'DEXCO / INDAP'
+        ]}
+        kickerHighlight="CAPED"
+        title="Banque Nationale d'Épreuves Mutualisées & Ressources CAPED"
+        description="Répertoire centralisé d'épreuves d'examens blancs (CEP, BEPC, BAC), fiches pédagogiques homologuées par l'inspection, corrigés types officiels et générateur d'épreuves personnalisées avec en-tête républicain."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setIsDepotModalOpen(true)}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+            >
+              <PlusCircle className="w-4 h-4" />
+              Déposer une Épreuve CAPED
+            </button>
+            <button
+              onClick={() => handleExportEpreuvePdf(currentEpreuve)}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
+            >
+              <FileDown className="w-4 h-4" />
+              Imprimer Sujet Actif PDF
+            </button>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-white flex items-center gap-3">
-            <BookOpen className="w-7 h-7 text-indigo-400" />
-            Banque Nationale d'Épreuves Mutualisées & Ressources CAPED
-          </h1>
-          <p className="text-slate-300 text-sm max-w-3xl mt-1">
-            Répertoire centralisé d'épreuves d'examens blancs (CEP, BEPC, BAC), fiches pédagogiques homologuées par l'inspection,
-            corrigés types officiels et générateur d'épreuves personnalisées avec en-tête républicain.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setIsDepotModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg transition-all"
-          >
-            <PlusCircle className="w-4 h-4" />
-            Déposer une Épreuve CAPED
-          </button>
-          <button
-            onClick={() => handleExportEpreuvePdf(currentEpreuve)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 shadow transition-all"
-          >
-            <FileDown className="w-4 h-4 text-indigo-400" />
-            Imprimer Sujet Actif PDF
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Barre d'onglets interne */}
-      <div className="flex flex-wrap border-b border-slate-700/80 gap-2 pb-1">
+      <div className="flex flex-wrap border-b border-slate-200 gap-2 pb-1">
         <button
           onClick={() => setActiveTab('REPERTOIRE')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'REPERTOIRE'
-              ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-[#064E3B] text-white border-b-2 border-[#E06D1B] shadow-xs'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -289,37 +285,37 @@ export const ModuleBanqueEpreuves: React.FC<ModuleBanqueEpreuvesProps> = ({
 
         <button
           onClick={() => setActiveTab('VISUALISATEUR')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'VISUALISATEUR'
-              ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-[#064E3B] text-white border-b-2 border-[#E06D1B] shadow-xs'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
-          <Eye className="w-4 h-4 text-emerald-400" />
+          <Eye className="w-4 h-4" />
           2. Sujet Complet & Corrigé Type
         </button>
 
         <button
           onClick={() => setActiveTab('FICHES_CAPED')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'FICHES_CAPED'
-              ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-[#064E3B] text-white border-b-2 border-[#E06D1B] shadow-xs'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
-          <Layers className="w-4 h-4 text-amber-400" />
+          <Layers className="w-4 h-4" />
           3. Fiches Pédagogiques Maîtres (CAPED)
         </button>
 
         <button
           onClick={() => setActiveTab('GENERATEUR')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'GENERATEUR'
-              ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-[#064E3B] text-white border-b-2 border-[#E06D1B] shadow-xs'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-purple-400" />
+          <Sparkles className="w-4 h-4" />
           4. Générateur d'Épreuves Personnalisées
         </button>
       </div>
@@ -327,7 +323,7 @@ export const ModuleBanqueEpreuves: React.FC<ModuleBanqueEpreuvesProps> = ({
       {/* CONTENU ONGLET 1 : REPERTOIRE DES EPREUVES */}
       {activeTab === 'REPERTOIRE' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border bg-slate-900/60 border-slate-700/60">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border bg-white border-slate-200 shadow-xs">
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -484,16 +480,12 @@ export const ModuleBanqueEpreuves: React.FC<ModuleBanqueEpreuvesProps> = ({
       {/* CONTENU ONGLET 3 : FICHES PEDAGOGIQUES CAPED */}
       {activeTab === 'FICHES_CAPED' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-950/20">
-            <h3 className="text-sm font-bold text-amber-300 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-amber-400" />
-              Fiches Pédagogiques de Préparation de Cours (Standard INDAP / ICEP)
-            </h3>
-            <p className="text-xs text-slate-300 mt-1">
-              Modèles de fiches de cours élaborées et validées par les cellules d'animation pédagogique (CAPED).
-              Chaque fiche détaille les étapes méthodologiques, les activités du maître et des élèves.
-            </p>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            kickerSegments={['Standards INDAP / ICEP', 'Cellules CAPED']}
+            title="Fiches Pédagogiques de Préparation de Cours (Standard INDAP / ICEP)"
+            description="Modèles de fiches de cours élaborées et validées par les cellules d'animation pédagogique (CAPED), détaillant les étapes méthodologiques et activités."
+          />
 
           <div className="space-y-4">
             {fichesCaped.map((fich) => (

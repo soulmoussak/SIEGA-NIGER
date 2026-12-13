@@ -28,6 +28,10 @@ import { CrossModuleAnalyticsService } from '../../services/crossModuleAnalytics
 import { CrossModuleQualityObservatory } from '../analytics/CrossModuleQualityObservatory';
 import { D3StatisticalCorrelationPanel } from '../analytics/D3StatisticalCorrelationPanel';
 import { ActiveModuleId } from '../layout/Sidebar';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface AdvancedDataAnalyticsProps {
   currentUser: SIGEAUser;
@@ -296,67 +300,60 @@ Rédige une Note Stratégique synthétique sur : "${themeStrategique}". Zone : $
         </div>
       )}
 
-      {/* En-tête compatible Light / Dark / Windows OS */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
-            <span className="px-2.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
-              Intelligence Décisionnelle & Statistique
-            </span>
-            <span className="px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-700 font-mono tabular-nums">
-              IQSE {liveSnapshot.indiceQualiteServiceGlobal}% · Fiabilité {liveSnapshot.indiceFiabiliteDonneesGlobal}%
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
-            <BrainCircuit className="w-6 h-6 text-purple-700 dark:text-purple-400 shrink-0" />
-            <span>Analyses Transversales, Qualité des Données & Policy Briefs</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
-            Pilotage analytique multi-modules pour les décideurs, techniciens planificateurs et spécialistes du MEN, combinant baromètre de fiabilité en direct et génération de notes de cadrage.
-          </p>
-        </div>
+      {/* En-tête officiel CAMOS Vert Souverain */}
+      <InstitutionalHeaderBanner
+        icon={BrainCircuit}
+        headingAs="h1"
+        kickerSegments={[
+          'Intelligence Décisionnelle & Statistique',
+          'Observatoire Inter-Modules'
+        ]}
+        kickerHighlight={`IQSE ${liveSnapshot.indiceQualiteServiceGlobal}% · Fiabilité ${liveSnapshot.indiceFiabiliteDonneesGlobal}%`}
+        title="Analyses Transversales, Qualité des Données & Policy Briefs"
+        description="Pilotage analytique multi-modules pour les décideurs, techniciens planificateurs et spécialistes du MEN, combinant baromètre de fiabilité en direct, corrélations D3 et notes de cadrage."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setActiveView('OBSERVATOIRE')}
+              className={
+                activeView === 'OBSERVATOIRE'
+                  ? INSTITUTIONAL_BUTTON_STYLES.heroHighlight
+                  : INSTITUTIONAL_BUTTON_STYLES.heroSecondary
+              }
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Observatoire Qualité</span>
+            </button>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveView('OBSERVATOIRE')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
-              activeView === 'OBSERVATOIRE'
-                ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            <span>Observatoire Qualité & Planification</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveView('STATISTIQUES_D3')}
+              className={
+                activeView === 'STATISTIQUES_D3'
+                  ? INSTITUTIONAL_BUTTON_STYLES.heroHighlight
+                  : INSTITUTIONAL_BUTTON_STYLES.heroSecondary
+              }
+            >
+              <Activity className="w-3.5 h-3.5" />
+              <span>Corrélations D3</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveView('STATISTIQUES_D3')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
-              activeView === 'STATISTIQUES_D3'
-                ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Activity className="w-4 h-4" />
-            <span>Corrélations &amp; Projections D3</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveView('POLICY_BRIEFS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
-              activeView === 'POLICY_BRIEFS'
-                ? 'bg-purple-700 text-white border-purple-700 shadow-2xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Policy Briefs &amp; Synthèses IA ({briefs.length})</span>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setActiveView('POLICY_BRIEFS')}
+              className={
+                activeView === 'POLICY_BRIEFS'
+                  ? INSTITUTIONAL_BUTTON_STYLES.heroHighlight
+                  : INSTITUTIONAL_BUTTON_STYLES.heroSecondary
+              }
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Policy Briefs IA ({briefs.length})</span>
+            </button>
+          </>
+        }
+      />
 
       {/* VUE PRINCIPALE 1 : OBSERVATOIRE TRANSVERSAL QUALITÉ, FIABILITÉ & PLANIFICATION */}
       {activeView === 'OBSERVATOIRE' && (
@@ -393,9 +390,9 @@ Rédige une Note Stratégique synthétique sur : "${themeStrategique}". Zone : $
               <button
                 type="button"
                 onClick={handleExportBriefPdf}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white shadow-2xs cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
               >
-                <FileDown className="w-4 h-4" />
+                <FileDown className="w-3.5 h-3.5" />
                 <span>Télécharger Policy Brief PDF</span>
               </button>
             </div>

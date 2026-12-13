@@ -32,6 +32,10 @@ import { MinisterialPdfSecurityService } from '../../services/ministerialPdfSecu
 import { GlobalTableExportButton } from '../common/GlobalTableExportButton';
 import { ModuleInterconnectionBar } from '../common/ModuleInterconnectionBar';
 import { ActiveModuleId } from '../layout/Sidebar';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 import { AuditLogger } from '../../services/auditLogger';
 
 interface ModuleInteroperabiliteEtatProps {
@@ -286,30 +290,19 @@ export const ModuleInteroperabiliteEtat: React.FC<ModuleInteroperabiliteEtatProp
       )}
 
       {/* Bannière Régalienne */}
-      <div 
-        className="rounded-2xl p-6 text-white shadow-xl relative overflow-hidden"
-        style={{
-          background: 'linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #065f46 100%)'
-        }}
-      >
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold border border-teal-400/30">
-              <Network className="w-3.5 h-3.5 text-teal-400 animate-pulse" />
-              SOUVERAINETÉ NUMÉRIQUE & ÉCHANGE DE DONNÉES D'ÉTAT
-            </div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight">
-              Hub d'Interopérabilité Gouvernementale
-            </h1>
-            <p className="text-slate-300 text-sm max-w-3xl leading-relaxed">
-              Supervision télémétrique en temps réel des 6 passerelles souveraines de la République du Niger reliant le SIGEA-MEN à l'État Civil (RNEC/NINA), au Trésor Public (SIGFIP), aux Douanes, à la Santé, à l'espace CAMES/UEMOA et aux Forces de Défense et Sécurité.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+      <InstitutionalHeaderBanner
+        icon={Network}
+        kickerSegments={[
+          'Souveraineté Numérique',
+          "Échange de Données d'État"
+        ]}
+        title="Hub d'Interopérabilité Gouvernementale"
+        description="Supervision télémétrique en temps réel des 6 passerelles souveraines de la République du Niger reliant le SIGEA-MEN à l'État Civil (RNEC/NINA), au Trésor Public (SIGFIP), aux Douanes, à la Santé, à l'espace CAMES/UEMOA et aux Forces de Défense et Sécurité."
+        actions={
+          <>
             <button
               onClick={() => setIsNewGatewayModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 cursor-pointer whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
               <PlusCircle className="w-4 h-4" />
               <span>Déclarer Passerelle d'État</span>
@@ -320,47 +313,47 @@ export const ModuleInteroperabiliteEtat: React.FC<ModuleInteroperabiliteEtatProp
                 handleRunHandshake(selectedNode);
               }}
               disabled={isTesting}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg transition-transform active:scale-95 cursor-pointer whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <Zap className="w-4 h-4 fill-slate-950" />
+              <Zap className="w-4 h-4" />
               <span>{isTesting ? 'Handshake mTLS en cours...' : 'Tester le Nœud Actif'}</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Métriques globales du Hub */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/10">
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Nœuds d'État Connectés</div>
-            <div className="text-xl md:text-2xl font-black text-emerald-400 mt-1 tabular-nums">{stateGateways.length} / {stateGateways.length} Régies</div>
-            <div className="text-[11px] text-emerald-300 font-semibold mt-0.5">mTLS 1.3 Strict</div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 tabular-nums">
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Nœuds d'État Connectés</div>
+            <div className="text-xl font-black text-emerald-300 mt-0.5 tabular-nums">{stateGateways.length} / {stateGateways.length} Régies</div>
+            <div className="text-[11px] text-emerald-200 font-semibold mt-0.5">mTLS 1.3 Strict</div>
           </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Latence Réseau Médiane</div>
-            <div className="text-xl md:text-2xl font-black text-amber-400 mt-1 tabular-nums">168 ms</div>
-            <div className="text-[11px] text-slate-300 font-medium mt-0.5">Liaison fibre & satellite</div>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Latence Réseau Médiane</div>
+            <div className="text-xl font-black text-amber-300 mt-0.5 tabular-nums">168 ms</div>
+            <div className="text-[11px] text-emerald-200/80 font-medium mt-0.5">Liaison fibre & satellite</div>
           </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Trafic Régalien Quotidien</div>
-            <div className="text-xl md:text-2xl font-black text-white mt-1 tabular-nums">
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Trafic Régalien Quotidien</div>
+            <div className="text-xl font-black text-white mt-0.5 tabular-nums">
               {stateGateways.reduce((s, g) => s + g.requetesJour, 0).toLocaleString('fr-FR')} req/j
             </div>
-            <div className="text-[11px] text-teal-300 font-medium mt-0.5">0 perte de paquet</div>
+            <div className="text-[11px] text-emerald-200/80 font-medium mt-0.5">0 perte de paquet</div>
           </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Conformité ANPDP & Normes</div>
-            <div className="text-xl md:text-2xl font-black text-cyan-400 mt-1">100.0%</div>
-            <div className="text-[11px] text-cyan-300 font-medium mt-0.5">Loi sur la cybersécurité</div>
+          <div className="bg-white/10 rounded-xl p-2.5 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Conformité ANPDP & Normes</div>
+            <div className="text-xl font-black text-emerald-300 mt-0.5">100.0%</div>
+            <div className="text-[11px] text-emerald-200 font-medium mt-0.5">Loi sur la cybersécurité</div>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Onglets Explicites */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white rounded-xl p-2 shadow-xs">
         <button
           onClick={() => setActiveTab('CONSOLE_FLUX')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'CONSOLE_FLUX' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'CONSOLE_FLUX' ? 'bg-[#064E3B] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
           <Network className="w-4 h-4" />
@@ -368,8 +361,8 @@ export const ModuleInteroperabiliteEtat: React.FC<ModuleInteroperabiliteEtatProp
         </button>
         <button
           onClick={() => setActiveTab('SIMULATEUR_HANDSHAKE')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'SIMULATEUR_HANDSHAKE' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'SIMULATEUR_HANDSHAKE' ? 'bg-[#064E3B] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
           <Terminal className="w-4 h-4" />
@@ -377,8 +370,8 @@ export const ModuleInteroperabiliteEtat: React.FC<ModuleInteroperabiliteEtatProp
         </button>
         <button
           onClick={() => setActiveTab('STANDARDS_SOUVERAINETE')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'STANDARDS_SOUVERAINETE' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'STANDARDS_SOUVERAINETE' ? 'bg-[#064E3B] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />

@@ -40,6 +40,11 @@ import {
 import { SIGEAUser } from '../../../types/sigea';
 import { useSahelianTheme } from '../../../context/ThemeContext';
 import { MinisterialPdfSecurityService } from '../../../services/ministerialPdfSecurityService';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 export type CycleScolaire = 'PRIMAIRE' | 'COLLEGE' | 'LYCEE' | 'TECHNIQUE';
 
@@ -728,101 +733,87 @@ export const TableauBordPerformancesEleves: React.FC<TableauBordPerformancesElev
       )}
 
       {/* En-tête officiel du tableau de bord */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-hidden relative">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 font-mono">
-                SUIVI PÉDAGOGIQUE & NOTATION CONTINU
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                COMPARATIF INTER-ÉTABLISSEMENTS & MULTI-CYCLES
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">
-                PROJECTIONS TEMPORELLES 3 ANS
-              </span>
-            </div>
-
-            <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
-              <BarChart3 className="w-7 h-7 text-indigo-700" />
-              Tableau de Bord des Performances Élèves
-            </h1>
-            <p className="text-xs text-slate-600 mt-1 max-w-4xl">
-              Analyse comparative des moyennes scolaires par établissement et par cycle d'enseignement (Primaire, Collège, Lycée, Technique).
-              Suivi de la progression temporelle trimestrielle et pluriannuelle, identification des pôles d'excellence et alertes de sous-performance.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+      <InstitutionalHeaderBanner
+        icon={BarChart3}
+        kickerSegments={[
+          'Suivi Pédagogique & Notation Continue',
+          'Multi-Cycles (8 Régions)'
+        ]}
+        kickerHighlight="Projections 3 Ans"
+        title="Tableau de Bord des Performances Élèves"
+        description="Analyse comparative des moyennes scolaires par établissement et par cycle d'enseignement (Primaire, Collège, Lycée, Technique), suivi de la progression trimestrielle et alertes de remédiation."
+        actions={
+          <>
             <button
+              type="button"
               onClick={handleExportCSV}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs flex items-center gap-2 cursor-pointer transition-all"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Download className="w-4 h-4 text-slate-600" />
+              <Download className="w-4 h-4" />
               <span>Exporter CSV</span>
             </button>
 
             <button
+              type="button"
               onClick={handleExportPDF}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2 cursor-pointer transition-all hover:opacity-90"
-              style={{ backgroundColor: theme.colors.accentPrimary }}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
               <Printer className="w-4 h-4" />
               <span>Générer Bilan PDF</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Chiffres clés bandeau */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-6 pt-6 border-t border-slate-100">
-          <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
-            <span className="text-[11px] font-semibold text-indigo-800 block">Moyenne Consolidée</span>
-            <div className="text-xl font-black text-indigo-900 mt-0.5">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Moyenne Consolidée</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">
               {statsGlobales.moyenneGenerale} / 20
             </div>
-            <span className="text-[10px] text-emerald-700 font-bold flex items-center gap-0.5 mt-0.5">
+            <span className="text-[10px] text-emerald-200 font-bold flex items-center gap-0.5 mt-0.5">
               <ArrowUpRight className="w-3 h-3" />
-              +{statsGlobales.deltaMoyen} pt vs 2024-2025
+              +{statsGlobales.deltaMoyen} pt vs 2024–2025
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[11px] font-semibold text-emerald-800 block">Taux de Réussite (≥ 10)</span>
-            <div className="text-xl font-black text-emerald-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Taux de Réussite (≥ 10)</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">
               {statsGlobales.tauxReussite}%
             </div>
-            <span className="text-[10px] text-emerald-700">Seuil ministériel validé</span>
+            <span className="text-[10px] text-emerald-200">Seuil ministériel validé</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
-            <span className="text-[11px] font-semibold text-purple-800 block">Indice de Parité F / G</span>
-            <div className="text-xl font-black text-purple-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Indice de Parité F / G</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">
               {statsGlobales.pariteRatio}
             </div>
-            <span className="text-[10px] text-purple-700">Quasi-parité des résultats</span>
+            <span className="text-[10px] text-emerald-200">Quasi-parité des résultats</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-            <span className="text-[11px] font-semibold text-amber-800 block">Établissement Leader</span>
-            <div className="text-sm font-black text-amber-900 mt-1 truncate">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Établissement Leader</span>
+            <div className="text-sm font-black text-white mt-1 truncate">
               {statsGlobales.meilleurEtab?.nom || 'N/A'}
             </div>
-            <span className="text-[10px] text-amber-700 block">
+            <span className="text-[10px] text-emerald-200 block tabular-nums">
               {statsGlobales.meilleurEtab ? `${statsGlobales.meilleurEtab.moyenneAnnuelle} / 20 (${statsGlobales.meilleurEtab.region})` : ''}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 col-span-2 md:col-span-1">
-            <span className="text-[11px] font-semibold text-slate-700 block">Effectif Suivi</span>
-            <div className="text-xl font-black text-slate-900 mt-0.5">
-              {statsGlobales.totalEleves.toLocaleString()}
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15 col-span-2 md:col-span-1">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Effectif Suivi</span>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">
+              {statsGlobales.totalEleves.toLocaleString('fr-FR')}
             </div>
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[10px] text-emerald-200">
               {filteredEtablissements.length} établissements actifs
             </span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Barre de filtres multicritères */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs grid grid-cols-1 md:grid-cols-6 gap-3 text-xs">
@@ -919,21 +910,15 @@ export const TableauBordPerformancesEleves: React.FC<TableauBordPerformancesElev
       {/* SECTION DES GRAPHIQUES RECHARTS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* GRAPHIQUE 1 : Comparatif des Moyennes par Établissement */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-indigo-700" />
-                Comparatif des Moyennes par Établissement ({selectedTrimestre})
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                Discipline et parité filles/garçons avec ligne de passage fixée à 10/20.
-              </p>
-            </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700">
-              Top {dataChartEtablissements.length}
-            </span>
-          </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={BarChart3}
+            kickerSegments={['Comparatif Établissements', `Période ${selectedTrimestre}`]}
+            kickerHighlight={`Top ${dataChartEtablissements.length}`}
+            title={`Comparatif des Moyennes par Établissement (${selectedTrimestre})`}
+            description="Discipline et parité filles/garçons comparées au seuil de passage fixé à 10/20."
+          />
 
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -955,21 +940,14 @@ export const TableauBordPerformancesEleves: React.FC<TableauBordPerformancesElev
         </div>
 
         {/* GRAPHIQUE 2 : Progression Temporelle (Trimestrielle & Pluriannuelle) */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-emerald-700" />
-                Trajectoire & Progression Temporelle (2023 à 2026)
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                Évolution temporelle des moyennes scolaires consolidées vs cible CCT ministérielle.
-              </p>
-            </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">
-              Dynamique 3 Ans
-            </span>
-          </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={TrendingUp}
+            kickerSegments={['Trajectoire Pluriannuelle', 'Dynamique 3 Ans']}
+            title="Trajectoire & Progression Temporelle (2023 à 2026)"
+            description="Évolution temporelle des moyennes scolaires consolidées face à la cible CCT ministérielle."
+          />
 
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -995,21 +973,14 @@ export const TableauBordPerformancesEleves: React.FC<TableauBordPerformancesElev
         </div>
 
         {/* GRAPHIQUE 3 : Comparatif Inter-Cycles (Primaire, Collège, Lycée, Technique) */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-purple-700" />
-                Performances Comparées par Cycle d'Enseignement
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                Moyenne annuelle consolidée et taux de réussite (≥10/20) par niveau.
-              </p>
-            </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700">
-              4 Cycles
-            </span>
-          </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Layers}
+            kickerSegments={['Ordres d’Enseignement', '4 Cycles']}
+            title="Performances Comparées par Cycle d'Enseignement"
+            description="Moyenne annuelle consolidée et taux de réussite (≥ 10/20) ventilés par palier scolaire."
+          />
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -1030,19 +1001,15 @@ export const TableauBordPerformancesEleves: React.FC<TableauBordPerformancesElev
         </div>
 
         {/* GRAPHIQUE 4 : Répartition par Tranche de Performance */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                  <Award className="w-4 h-4 text-amber-600" />
-                  Diagnostic Pédagogique & Typologie des Établissements
-                </h2>
-                <p className="text-[11px] text-slate-500">
-                  Répartition des établissements selon les seuils d'excellence et d'alerte.
-                </p>
-              </div>
-            </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div className="space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Award}
+              kickerSegments={['Inspection Pédagogique', 'Seuils d’Excellence']}
+              title="Diagnostic Pédagogique & Typologie des Établissements"
+              description="Répartition des établissements selon les paliers d'excellence et de remédiation."
+            />
 
             <div className="grid grid-cols-2 gap-3 text-xs mb-4">
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
@@ -1088,23 +1055,20 @@ export const TableauBordPerformancesEleves: React.FC<TableauBordPerformancesElev
 
       {/* TABLEAU DÉTAILLÉ DE COMPARAISON DES ÉTABLISSEMENTS */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-indigo-700" />
-              Classement Comparatif des Établissements ({filteredEtablissements.length})
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Cliquez sur un établissement pour consulter la fiche analytique détaillée par discipline et l'historique sur 3 ans.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500">Tri par :</span>
-            <span className="font-bold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg">
-              Moyenne Décroissante ({selectedTrimestre})
-            </span>
-          </div>
+        <div className="p-4 border-b border-slate-100">
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Building2}
+            kickerSegments={['Tableau de Suivi', 'Classement National']}
+            kickerHighlight={`${filteredEtablissements.length} établissements`}
+            title={`Classement Comparatif des Établissements (${filteredEtablissements.length})`}
+            description="Sélectionnez un établissement pour consulter sa fiche analytique par discipline et son historique sur 3 ans."
+            actions={
+              <span className="font-bold text-[#064E3B] bg-white px-3 py-1.5 rounded-lg border border-[#A7F3D0] text-xs">
+                Tri : Moyenne Décroissante ({selectedTrimestre})
+              </span>
+            }
+          />
         </div>
 
         <div className="overflow-x-auto">
@@ -1312,9 +1276,9 @@ export const TableauBordPerformancesEleves: React.FC<TableauBordPerformancesElev
               <button
                 type="button"
                 onClick={() => setSelectedEtablissementModal(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
               >
-                Fermer
+                <span>Fermer</span>
               </button>
             </div>
           </div>

@@ -45,6 +45,11 @@ import {
   AnneePerformanceData 
 } from '../../data/etablissementsKpisTriennauxData';
 import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface EtablissementsAnalyticsDashboardProps {
   etablissements: FicheDetailleeEtablissement[];
@@ -357,98 +362,56 @@ export const EtablissementsAnalyticsDashboard: React.FC<EtablissementsAnalyticsD
   return (
     <div className="space-y-6">
       {/* En-tête principal du tableau de bord */}
-      <div 
-        className="p-6 rounded-2xl border bg-white shadow-xs space-y-4"
-        style={{ borderColor: currentTheme.colors.borderColorHex }}
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-purple-100 text-purple-900 border border-purple-200 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-purple-700" />
-                Tableau de Bord National des Indicateurs de Performance (KPIs)
-              </span>
-              <span 
-                className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border"
-                style={{
-                  backgroundColor: currentTheme.colors.accentLight,
-                  color: currentTheme.colors.accentPrimary,
-                  borderColor: currentTheme.colors.accentPrimary + '40'
-                }}
-              >
-                Suivi Triennal 2023-2026 · Titre I Loi 98-12
-              </span>
-            </div>
-            <h2 className={`text-2xl font-black ${currentTheme.colors.textPrimary} tracking-tight mt-1.5`}>
-              Indicateurs de Performance, Taux de Réussite & Ratios Scolaires
-            </h2>
-            <p className={`text-xs ${currentTheme.colors.textSecondary} max-w-3xl mt-1`}>
-              Pilotage stratégique de l'éducation : analyse de l'évolution des effectifs sur les trois dernières années, 
-              suivi du taux de réussite aux examens nationaux (CFEPD, BEPC, BAC, FPT), réduction de l'abandon scolaire et couverture des équipements didactiques.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              onClick={handleExportRapportTriennalPdf}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2 shadow-xs cursor-pointer active:scale-95 transition-all bg-emerald-700 hover:bg-emerald-800"
-            >
-              <FileDown className="w-4 h-4" />
-              Exporter Bilan Triennal (PDF)
-              <span className="inline-flex items-center h-2.5 w-3.5 rounded-xs overflow-hidden border border-white/40 ml-0.5">
-                <span className="w-1/3 h-full bg-[#E05A10]" />
-                <span className="w-1/3 h-full bg-white" />
-                <span className="w-1/3 h-full bg-[#0D8738]" />
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Sélecteur d'onglets internes du dashboard */}
-        <div 
-          className="flex flex-wrap gap-2 pt-3 border-t"
-          style={{ borderColor: currentTheme.colors.borderColorHex }}
-        >
+      <InstitutionalHeaderBanner
+        icon={Sparkles}
+        kickerSegments={[
+          'Direction des Statistiques & Informatique (DSI)',
+          'Suivi Triennal 2023–2026'
+        ]}
+        kickerHighlight="Loi 98-12"
+        title="Indicateurs de Performance, Taux de Réussite & Ratios Scolaires"
+        description="Pilotage stratégique de l'éducation : évolution triennale des effectifs, suivi des taux de réussite aux examens nationaux (CFEPD, BEPC, BAC, FPT), recul de l'abandon scolaire et couverture en équipements didactiques."
+        headingAs="h2"
+        actions={
           <button
+            type="button"
+            onClick={handleExportRapportTriennalPdf}
+            className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+          >
+            <FileDown className="w-4 h-4" />
+            <span>Exporter Bilan Triennal (PDF)</span>
+          </button>
+        }
+      >
+        {/* Sélecteur d'onglets internes du dashboard */}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
             onClick={() => setActiveAnalyticsView('KPIS_TRIENNAUX')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border whitespace-nowrap ${
               activeAnalyticsView === 'KPIS_TRIENNAUX'
-                ? 'text-white shadow-xs'
-                : 'bg-white hover:bg-stone-50'
+                ? 'bg-white text-[#064E3B] border-white shadow-xs'
+                : 'bg-[#022C22]/45 text-white border-emerald-200/30 hover:bg-[#022C22]/75'
             }`}
-            style={{
-              backgroundColor: activeAnalyticsView === 'KPIS_TRIENNAUX' ? currentTheme.colors.accentPrimary : 'transparent',
-              borderColor: activeAnalyticsView === 'KPIS_TRIENNAUX' ? currentTheme.colors.accentPrimary : currentTheme.colors.borderColorHex,
-              color: activeAnalyticsView === 'KPIS_TRIENNAUX' ? '#FFFFFF' : undefined
-            }}
           >
             <TrendingUp className="w-4 h-4" />
-            1. Indicateurs Triennaux de Performance (3 Ans : Réussite, Abandon & Effectifs)
-            <span className={`px-2 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-              activeAnalyticsView === 'KPIS_TRIENNAUX' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
-            }`}>
-              2023-2026
-            </span>
+            <span>1. Indicateurs Triennaux de Performance (2023–2026)</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveAnalyticsView('RATIOS_EQUIPEMENTS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border whitespace-nowrap ${
               activeAnalyticsView === 'RATIOS_EQUIPEMENTS'
-                ? 'text-white shadow-xs'
-                : 'bg-white hover:bg-stone-50'
+                ? 'bg-white text-[#064E3B] border-white shadow-xs'
+                : 'bg-[#022C22]/45 text-white border-emerald-200/30 hover:bg-[#022C22]/75'
             }`}
-            style={{
-              backgroundColor: activeAnalyticsView === 'RATIOS_EQUIPEMENTS' ? currentTheme.colors.accentPrimary : 'transparent',
-              borderColor: activeAnalyticsView === 'RATIOS_EQUIPEMENTS' ? currentTheme.colors.accentPrimary : currentTheme.colors.borderColorHex,
-              color: activeAnalyticsView === 'RATIOS_EQUIPEMENTS' ? '#FFFFFF' : undefined
-            }}
           >
             <Layers className="w-4 h-4" />
-            2. Ratios Didactiques, Équipements & Inclusion Éducative
+            <span>2. Ratios Didactiques, Équipements & Inclusion Éducative</span>
           </button>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* ========================================================================= */}
       {/* VUE 1 : INDICATEURS TRIENNAUX DE PERFORMANCE (RÉUSSITE, ABANDON, EFFECTIFS) */}
@@ -573,23 +536,19 @@ export const EtablissementsAnalyticsDashboard: React.FC<EtablissementsAnalyticsD
             className="p-6 rounded-2xl border bg-white shadow-xs space-y-4"
             style={{ borderColor: currentTheme.colors.borderColorHex }}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-              <div>
-                <h3 className={`font-bold text-base ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                  <Users className="w-5 h-5 text-blue-600" />
-                  1. Évolution des Effectifs Scolaires sur les 3 Dernières Années (2023-2026)
-                </h3>
-                <p className={`text-xs ${currentTheme.colors.textSecondary}`}>
-                  Progression continue des inscriptions scolaires : ventilation globale, par genre (Garçons / Filles) et par ordre d'enseignement.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs">
-                <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-semibold border border-blue-200">
-                  Total 2026: {anneeRecente.effectifTotal.toLocaleString()} élèves (+{croissanceEffectifsPct}%)
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Users}
+              kickerSegments={['Effectifs Scolaires', 'Série Triennale 2023–2026']}
+              kickerHighlight={`+${croissanceEffectifsPct}% sur 3 ans`}
+              title="1. Évolution des Effectifs Scolaires sur les 3 Dernières Années"
+              description="Progression continue des inscriptions scolaires ventilée par genre (Garçons / Filles) et par ordre d'enseignement."
+              actions={
+                <span className="px-3 py-1 rounded-lg bg-white text-[#064E3B] text-xs font-bold border border-[#A7F3D0] tabular-nums">
+                  Total 2026 : {anneeRecente.effectifTotal.toLocaleString('fr-FR')} élèves
                 </span>
-              </div>
-            </div>
+              }
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Graphique Courbes / Barres Effectifs Total + Genre */}
@@ -680,23 +639,19 @@ export const EtablissementsAnalyticsDashboard: React.FC<EtablissementsAnalyticsD
             className="p-6 rounded-2xl border bg-white shadow-xs space-y-4"
             style={{ borderColor: currentTheme.colors.borderColorHex }}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-              <div>
-                <h3 className={`font-bold text-base ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                  <Award className="w-5 h-5 text-emerald-600" />
-                  2. Taux de Réussite Scolaire et Examens Nationaux (2023-2026)
-                </h3>
-                <p className={`text-xs ${currentTheme.colors.textSecondary}`}>
-                  Évolution comparée du taux de réussite global et par palier d'évaluation : CFEPD, BEPC, Baccalauréat et FPT.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
-                  Progression : +{gainReussitePoints} points (de {anneeBase.tauxReussiteGlobalPct}% à {anneeRecente.tauxReussiteGlobalPct}%)
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Award}
+              kickerSegments={['Examens Nationaux', 'CFEPD · BEPC · BAC · FPT']}
+              kickerHighlight={`+${gainReussitePoints} pts sur 3 ans`}
+              title="2. Taux de Réussite Scolaire et Examens Nationaux (2023–2026)"
+              description="Évolution comparée du taux de réussite global et par palier d'évaluation face à la cible PDES de 75%."
+              actions={
+                <span className="px-3 py-1 rounded-lg bg-white text-[#064E3B] text-xs font-bold border border-[#A7F3D0] tabular-nums">
+                  {anneeBase.tauxReussiteGlobalPct}% → {anneeRecente.tauxReussiteGlobalPct}%
                 </span>
-              </div>
-            </div>
+              }
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Courbes d'évolution par examen */}
@@ -758,23 +713,19 @@ export const EtablissementsAnalyticsDashboard: React.FC<EtablissementsAnalyticsD
             className="p-6 rounded-2xl border bg-white shadow-xs space-y-4"
             style={{ borderColor: currentTheme.colors.borderColorHex }}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-              <div>
-                <h3 className={`font-bold text-base ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                  <UserMinus className="w-5 h-5 text-rose-600" />
-                  3. Taux d'Abandon Scolaire & Facteurs d'Attrition (2023-2026)
-                </h3>
-                <p className={`text-xs ${currentTheme.colors.textSecondary}`}>
-                  Suivi de la déperdition scolaire : forte diminution du taux d'abandon de 8.7% à 4.6% grâce au déploiement des cantines scolaires et des bourses d'État.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
-                  Baisse globale : -{baisseAbandonPoints} pts (Seuil d'alerte &le; 5.0% respecté)
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={UserMinus}
+              kickerSegments={['Rétention Scolaire', 'Suivi Déperdition']}
+              kickerHighlight={`-${baisseAbandonPoints} pts`}
+              title="3. Taux d'Abandon Scolaire & Facteurs d'Attrition (2023–2026)"
+              description="Suivi de la déperdition scolaire : baisse continue grâce au déploiement des cantines scolaires et des bourses de rétention."
+              actions={
+                <span className="px-3 py-1 rounded-lg bg-white text-[#064E3B] text-xs font-bold border border-[#A7F3D0] tabular-nums">
+                  Seuil d'alerte ≤ 5.0% respecté
                 </span>
-              </div>
-            </div>
+              }
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Courbes d'évolution du Taux d'Abandon par Cycle */}
@@ -836,21 +787,14 @@ export const EtablissementsAnalyticsDashboard: React.FC<EtablissementsAnalyticsD
             className="p-6 rounded-2xl border bg-white shadow-xs space-y-4"
             style={{ borderColor: currentTheme.colors.borderColorHex }}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-              <div>
-                <h3 className={`font-bold text-base ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                  <Building2 className="w-5 h-5 text-amber-600" />
-                  4. Palmarès et Synthèse de Performance par Établissement (2023-2026)
-                </h3>
-                <p className={`text-xs ${currentTheme.colors.textSecondary}`}>
-                  Bilan individuel des effectifs, taux de réussite aux examens et réduction de l'abandon sur 3 ans.
-                </p>
-              </div>
-
-              <span className="text-xs font-semibold px-2.5 py-1 rounded bg-stone-100 text-stone-700">
-                {performanceEtabs.length} Établissements Audités
-              </span>
-            </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Building2}
+              kickerSegments={['Tableau de Suivi', 'Établissements Audités']}
+              kickerHighlight={`${performanceEtabs.length} Établissements`}
+              title="4. Palmarès et Synthèse de Performance par Établissement (2023–2026)"
+              description="Bilan comparatif des effectifs, taux de réussite aux examens et réduction de l'abandon scolaire sur trois ans."
+            />
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -987,20 +931,14 @@ export const EtablissementsAnalyticsDashboard: React.FC<EtablissementsAnalyticsD
               className="lg:col-span-2 p-5 rounded-2xl border bg-white shadow-xs space-y-4"
               style={{ borderColor: currentTheme.colors.borderColorHex }}
             >
-              <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-                <div>
-                  <h3 className={`font-bold text-sm ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                    <GraduationCap className="w-4 h-4 text-emerald-600" />
-                    Effectifs des Élèves par Établissement (Parité Garçons / Filles)
-                  </h3>
-                  <p className={`text-[11px] ${currentTheme.colors.textMuted}`}>
-                    Ventilation par établissement et par genre selon les listes officielles.
-                  </p>
-                </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                  Total : {kpis.totalEleves} élèves
-                </span>
-              </div>
+              <InstitutionalTrackingHeader
+                variant="subtle"
+                icon={GraduationCap}
+                kickerSegments={['Effectifs & Parité', 'Listes Officielles']}
+                kickerHighlight={`${kpis.totalEleves} élèves`}
+                title="Effectifs des Élèves par Établissement (Parité Garçons / Filles)"
+                description="Ventilation consolidée par établissement et par genre selon les fiches d'enrôlement certifiées."
+              />
 
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -1091,28 +1029,26 @@ export const EtablissementsAnalyticsDashboard: React.FC<EtablissementsAnalyticsD
             className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
             style={{ borderColor: currentTheme.colors.borderColorHex }}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3" style={{ borderColor: currentTheme.colors.borderColorHex }}>
-              <div>
-                <h3 className={`font-bold text-sm ${currentTheme.colors.textPrimary} flex items-center gap-2`}>
-                  <Briefcase className="w-4 h-4 text-amber-600" />
-                  Taux de Couverture en Équipements Didactiques Indispensables (%)
-                </h3>
-                <p className={`text-[11px] ${currentTheme.colors.textMuted}`}>
-                  Quantités requises vs disponibles dans les classes (tables-bancs, triptyques, armoires, kits didactiques).
-                </p>
-              </div>
-              <div className="flex items-center gap-3 text-xs">
-                <span className="flex items-center gap-1 text-emerald-700 font-semibold">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" /> &ge; 90% Satisfaisant
-                </span>
-                <span className="flex items-center gap-1 text-amber-700 font-semibold">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> 75-89% Vigilance
-                </span>
-                <span className="flex items-center gap-1 text-rose-700 font-semibold">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> &lt; 75% Déficit Critique
-                </span>
-              </div>
-            </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Briefcase}
+              kickerSegments={['Inventaire Pédagogique', 'Couverture Matérielle']}
+              title="Taux de Couverture en Équipements Didactiques Indispensables (%)"
+              description="Quantités requises versus disponibles dans les salles de classe (tables-bancs, triptyques, armoires et kits didactiques)."
+              actions={
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <span className="flex items-center gap-1 text-emerald-800 font-bold">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" /> ≥ 90% Satisfaisant
+                  </span>
+                  <span className="flex items-center gap-1 text-amber-800 font-bold">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> 75-89% Vigilance
+                  </span>
+                  <span className="flex items-center gap-1 text-rose-800 font-bold">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-600" /> &lt; 75% Critique
+                  </span>
+                </div>
+              }
+            />
 
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">

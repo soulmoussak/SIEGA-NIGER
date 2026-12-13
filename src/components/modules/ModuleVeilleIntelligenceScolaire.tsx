@@ -57,6 +57,10 @@ import {
   D3VeilleVulnerabiliteMap,
   VeilleMapLayersState
 } from '../sig/D3VeilleVulnerabiliteMap';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface ModuleVeilleIntelligenceScolaireProps {
   currentUser: SIGEAUser;
@@ -557,60 +561,45 @@ export const ModuleVeilleIntelligenceScolaire: React.FC<
       />
 
       {/* En-tête du Module */}
-      <div
-        className={`${theme.colors.bgBanner} text-white p-5 rounded-2xl shadow-sm border border-black/10`}
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/90">
-              <span className="inline-flex items-center gap-1.5 font-bold bg-white/15 px-2.5 py-0.5 rounded border border-white/25">
-                <Radio className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-                Cellule Veille &amp; Sécurité Scolaire (DPPS / ESU)
-              </span>
-              <span>·</span>
-              <span>Synchronisation DREN, DDEP, ICEP, FDS &amp; CGDES</span>
-            </div>
-            <h2
-              className="text-2xl sm:text-3xl font-black tracking-tight text-white"
-              style={{ textWrap: 'balance' }}
-            >
-              Veille &amp; Intelligence Scolaire
-            </h2>
-            <p className="text-sm sm:text-base text-white/90 max-w-3xl leading-relaxed">
-              Centralisation des alertes en provenance des zones de conflits, suivi territorial des
-              élèves déplacés internes (PDI), journalisation des incidents sécuritaires et
-              cartographie interactive des établissements vulnérables.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+      <InstitutionalHeaderBanner
+        icon={Radio}
+        headingAs="h2"
+        kickerSegments={[
+          'Cellule Veille & Sécurité Scolaire (DPPS / ESU)',
+          'Synchronisation DREN, DDEP, ICEP, FDS & CGDES'
+        ]}
+        kickerHighlight="Veille Territoriale"
+        title="Veille & Intelligence Scolaire"
+        description="Centralisation des alertes en provenance des zones de conflits, suivi territorial des élèves déplacés internes (PDI), journalisation des incidents sécuritaires et cartographie interactive des établissements vulnérables."
+        actions={
+          <>
             <button
               type="button"
               onClick={() => setIsNewAlertModalOpen(true)}
-              className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
             >
-              <AlertTriangle className="w-4 h-4" />
+              <AlertTriangle className="w-3.5 h-3.5" />
               <span>Émettre Alerte Conflit</span>
             </button>
             <button
               type="button"
               onClick={() => setIsNewIncidentModalOpen(true)}
-              className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors border border-rose-400/40"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
             >
-              <ShieldAlert className="w-4 h-4" />
+              <ShieldAlert className="w-3.5 h-3.5" />
               <span>Déclarer Incident</span>
             </button>
             <button
               type="button"
               onClick={handleExportVeillePdf}
-              className="px-3.5 py-2 bg-white/15 hover:bg-white/25 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 border border-white/30 cursor-pointer transition-colors"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <FileDown className="w-4 h-4" />
+              <FileDown className="w-3.5 h-3.5 text-[#15803D]" />
               <span>Bulletin PDF</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* 4 KPIs de synthèse */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -669,31 +658,31 @@ export const ModuleVeilleIntelligenceScolaire: React.FC<
       </div>
 
       {/* Barre de navigation des sous-vues + Filtres globaux */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold">
+      <div className="bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 rounded-xl p-2 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('CARTOGRAPHIE')}
-            className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
               activeTab === 'CARTOGRAPHIE'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-bold'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <Compass className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <Compass className="w-3.5 h-3.5" />
             <span>Cartographie Établissements Vulnérables</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('CONFLITS')}
-            className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
               activeTab === 'CONFLITS'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-bold'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="w-3.5 h-3.5" />
             <span>Alertes Zones de Conflits ({filteredAlerts.length})</span>
           </button>
 

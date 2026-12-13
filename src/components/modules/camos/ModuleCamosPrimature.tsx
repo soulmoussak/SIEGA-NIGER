@@ -5,7 +5,7 @@
  * Coordination 6 Ministères + 8 PTF + 8 DREN/URSE + ANFICT Communes + Villages/CGDES
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
 import {
   Landmark,
   Box,
@@ -34,7 +34,11 @@ import {
   Activity,
   Handshake,
   ClipboardCheck,
-  Calculator
+  Calculator,
+  BrainCircuit,
+  Database,
+  Upload,
+  RefreshCw
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -50,15 +54,20 @@ import { SIGEAUser } from '../../../types/sigea';
 import { ActiveModuleId } from '../../layout/Sidebar';
 import { ModuleInterconnectionBar } from '../../common/ModuleInterconnectionBar';
 import {
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
+import {
   CamosPrimatureService,
   CamosLevelFilter,
   CamosApprovalChainItem,
   CamosVillageSchoolRecord
 } from '../../../services/camosPrimatureService';
-import {
-  Camos3DGovernanceScene,
-  Camos3DSelectedNode
-} from './Camos3DGovernanceScene';
+import type { Camos3DSelectedNode } from './Camos3DGovernanceScene';
+
+const Camos3DGovernanceScene = lazy(() =>
+  import('./Camos3DGovernanceScene').then((m) => ({ default: m.Camos3DGovernanceScene }))
+);
 import {
   CamosEportailDialogueService,
   CamosSystemConnector,
@@ -78,6 +87,10 @@ import { CamosEportailPanel } from './CamosEportailPanel';
 import { CamosActorDialogueHub } from './CamosActorDialogueHub';
 import { CamosActorPerformanceHub } from './CamosActorPerformanceHub';
 import { CamosGovernanceProtocolsPanel } from './CamosGovernanceProtocolsPanel';
+import { CamosAiCompletionForecastPanel } from './CamosAiCompletionForecastPanel';
+import { CamosMealSeparationPanel } from './CamosMealSeparationPanel';
+import { CamosCentralDbService, CentralSyncBundle } from '../../../services/camosCentralDbService';
+import { CamosMealLessonRecord, CamosMealService } from '../../../services/camosMealService';
 
 export type CamosSubModuleTab =
   | 'camos_cockpit_3d'
@@ -89,7 +102,8 @@ export type CamosSubModuleTab =
   | 'camos_fcse_bailleurs'
   | 'camos_anfict_cgdes'
   | 'camos_marches_approbations'
-  | 'camos_kpi_360';
+  | 'camos_kpi_360'
+  | 'camos_meal_apprentissage';
 
 interface ModuleCamosPrimatureProps {
   currentUser: SIGEAUser;
@@ -107,7 +121,8 @@ const VALID_CAMOS_TABS: CamosSubModuleTab[] = [
   'camos_fcse_bailleurs',
   'camos_anfict_cgdes',
   'camos_marches_approbations',
-  'camos_kpi_360'
+  'camos_kpi_360',
+  'camos_meal_apprentissage'
 ];
 
 export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
@@ -127,11 +142,21 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
     }
   }, [activeSubModule]);
 
+  const selectTab = (tabId: CamosSubModuleTab) => {
+    setActiveTab(tabId);
+    onNavigateToModule('CAMOS_PRIMATURE', tabId);
+  };
+
   const [selectedLevel, setSelectedLevel] = useState<CamosLevelFilter>('TOUS');
   const [selectedMinistryId, setSelectedMinistryId] = useState<string>('ALL');
   const [selectedRegionCode, setSelectedRegionCode] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const [syncVersion, setSyncVersion] = useState(0);
+  const [mealVoletPref, setMealVoletPref] = useState<'COMPARATIF' | 'MINISTERES_ETAT' | 'PARTENAIRES_PTF'>(
+    'COMPARATIF'
+  );
 
   // Données métier chargées depuis CamosPrimatureService
   const ministries = useMemo(() => CamosPrimatureService.getMinistries(), []);
@@ -139,7 +164,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
   const audits = useMemo(() => CamosPrimatureService.getFcseAudits(), []);
   const regions = useMemo(() => CamosPrimatureService.getRegionalDrenUrseNodes(), []);
   const communesAnfict = useMemo(() => CamosPrimatureService.getAnfictCommunes(), []);
-  const allKpis360 = useMemo(() => CamosPrimatureService.getAllModulesKpiMatrix(), []);
+  const allKpis360 = useMemo(() => CamosPrimatureService.getAllModulesKpiMatrix(), [syncVersion]);
 
   const [villages, setVillages] = useState<CamosVillageSchoolRecord[]>(() =>
     CamosPrimatureService.getVillagesAndSchools()
@@ -166,7 +191,25 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
   const [protocols, setProtocols] = useState<CamosInterministerialProtocol[]>(() =>
     CamosGovernanceEnrichmentService.getProtocols()
   );
+  const [mealLessons, setMealLessons] = useState<CamosMealLessonRecord[]>(() =>
+    CamosMealService.getLessons()
+  );
   const [prefillActorPerfFilter, setPrefillActorPerfFilter] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = CamosCentralDbService.subscribe(() => {
+      setSyncVersion((v) => v + 1);
+      setApprovals(CamosPrimatureService.getApprovalChains());
+      setVillages(CamosPrimatureService.getVillagesAndSchools());
+      setConnectors(CamosEportailDialogueService.getConnectors());
+      setEportailSubmissions(CamosEportailDialogueService.getEportailSubmissions());
+      setDialogueThreads(CamosEportailDialogueService.getInteractionThreads());
+      setActorPerformances(CamosGovernanceEnrichmentService.getAllActorPerformances());
+      setProtocols(CamosGovernanceEnrichmentService.getProtocols());
+      setMealLessons(CamosMealService.getLessons());
+    });
+    return unsubscribe;
+  }, []);
   const [daoChecklistState, setDaoChecklistState] = useState<Record<string, boolean>>({
     'CHK-1': true,
     'CHK-2': true,
@@ -204,7 +247,15 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
     [actorPerformances]
   );
 
-  const summary = useMemo(() => CamosPrimatureService.getExecutiveSummary(), [approvals, villages]);
+  const summary = useMemo(
+    () => CamosPrimatureService.getExecutiveSummary(),
+    [approvals, villages, syncVersion]
+  );
+
+  const liveAggregation = useMemo(
+    () => CamosPrimatureService.getLiveSigeaLineByLineAggregation(),
+    [syncVersion, approvals, villages, mealLessons]
+  );
 
   const [selected3DNode, setSelected3DNode] = useState<Camos3DSelectedNode | null>({
     kind: 'PRIMATURE',
@@ -260,6 +311,40 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
   const notify = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 4200);
+  };
+
+  const handleExportSyncBundle = () => {
+    const bundle = CamosCentralDbService.exportSyncBundle(`${currentUser.prenom} ${currentUser.nom}`);
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SIGEA_CAMOS_SyncBundle_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify(
+      `Paquet JSON centralisé exporté (${bundle.collectionsCount} collections · ${bundle.totalRecords} enregistrements · ${bundle.checksumSha256Like}).`
+    );
+  };
+
+  const handleImportSyncFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}')) as CentralSyncBundle;
+        const res = CamosCentralDbService.importSyncBundle(parsed);
+        setSyncVersion((v) => v + 1);
+        notify(
+          `Synchronisation importée : ${res.importedCollections} collections et ${res.totalRecords} enregistrements consolidés.`
+        );
+      } catch {
+        notify('Fichier JSON de synchronisation SIGEA invalide ou incompatible.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const filteredMinistries = useMemo(() => {
@@ -350,7 +435,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <ModuleInterconnectionBar
         currentModuleId="CAMOS_PRIMATURE"
         currentUser={currentUser}
@@ -359,35 +444,39 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
       />
 
       {toastMsg && (
-        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100 text-xs font-bold flex items-center justify-between gap-2">
+        <div className="p-2.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-950/60 border border-[#16A34A]/40 dark:border-emerald-700 text-[#064E3B] dark:text-emerald-100 text-xs font-bold flex items-center justify-between gap-2">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#15803D] dark:text-emerald-400 shrink-0" />
             <span>{toastMsg}</span>
           </span>
-          <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300">PRIMATURE · WORM SHA-256</span>
+          <span className="text-[10px] font-mono text-[#15803D] dark:text-emerald-300">PRIMATURE · WORM SHA-256</span>
         </div>
       )}
 
-      {/* EN-TÊTE EXÉCUTIF PRIMATURE / CAMOS (STYLE GOVTECH ÉPURÉ) */}
-      <div className="bg-slate-900 dark:bg-slate-950 text-white rounded-2xl border border-slate-800 p-5 shadow-sm space-y-4">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-amber-300 uppercase tracking-wider">
-              <Crown className="w-3.5 h-3.5" />
-              <span>Primature · Cabinet du Premier Ministre</span>
-              <span className="text-slate-500">·</span>
-              <span className="text-emerald-300">Coordination PSEF / PTSEF & FCSE</span>
+      {/* EN-TÊTE EXÉCUTIF PRIMATURE / CAMOS (THÈME OFFICIEL VERT SOUVERAIN #064E3B / #15803D) */}
+      <div className="bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] dark:from-slate-950 dark:via-[#064E3B]/85 dark:to-slate-900 text-white rounded-2xl border border-[#16A34A]/40 dark:border-emerald-900 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <Crown className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                <span>Primature · Cabinet du Premier Ministre</span>
+              </span>
+              <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                <span className="text-emerald-300/70" aria-hidden="true">·</span>
+                <span className="text-white font-bold">Coordination PSEF / PTSEF &amp; FCSE</span>
+              </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+            <h1 className="text-lg sm:text-xl font-black tracking-tight text-white leading-tight">
               Tour de Contrôle eGov 3D — Cellule CAMOS
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-4xl leading-relaxed">
+            <p className="text-xs text-emerald-50/95 max-w-3xl leading-snug">
               Supervision consolidée du Cabinet du Ministre jusqu&apos;aux écoles de villages : 6 ministères sectoriels, 8 bailleurs FCSE, 8 DREN/URSE, sous-guichet ANFICT, CGDES/COGES et chaînes de validation SIGMAP/Trésor.
             </p>
           </div>
 
-          {/* Boutons de commande directs */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Boutons exécutifs principaux (alignés sans écraser le titre) */}
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0 lg:justify-end">
             <button
               type="button"
               onClick={() =>
@@ -396,7 +485,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                   'Rapport Exécutif CAMOS — Primature & Secrétariat Technique FCSE/PSEF'
                 )
               }
-              className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroPrimary}
             >
               <FileDown className="w-3.5 h-3.5" />
               <span>Rapport PDF Primature</span>
@@ -407,113 +496,159 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                 CamosPrimatureService.exportKpiMatrixExcel();
                 notify('Classeur Excel Matrice 360° & 8 DREN/URSE téléchargé.');
               }}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-200" />
               <span>Export Excel 360°</span>
             </button>
             <button
               type="button"
               onClick={() => {
-                setPrefillActorPerfFilter(null);
-                setActiveTab('camos_acteurs_defis');
+                selectTab('camos_cockpit_3d');
+                setTimeout(() => {
+                  document
+                    .getElementById('camos-ai-completion-forecast')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
               }}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Activity className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Perf. &amp; Défis ({criticalActorsCount} vig.)</span>
+              <BrainCircuit className="w-3.5 h-3.5 text-emerald-200" />
+              <span>Prévisions IA Achèvement</span>
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('camos_gouvernance_echanges')}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              onClick={() => selectTab('camos_marches_approbations')}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <Handshake className="w-3.5 h-3.5 text-sky-400" />
-              <span>Protocoles ({protocols.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('camos_interop_eportail')}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-            >
-              <UploadCloud className="w-3.5 h-3.5 text-amber-400" />
-              <span>e-Portail ({offlineSubEntitiesCount} hors-ligne)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('camos_dialogue_acteurs')}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-sky-400" />
-              <span>Acteurs ({openThreadsCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('camos_marches_approbations')}
-              className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-            >
-              <FileCheck2 className="w-3.5 h-3.5" />
+              <FileCheck2 className="w-3.5 h-3.5 text-[#15803D]" />
               <span>Visas en Attente ({summary.pendingApprovalsCount})</span>
             </button>
           </div>
         </div>
 
         {/* Bandeau de 5 KPIs souverains (tabular-nums) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2 border-t border-slate-800">
-          <div className="bg-slate-800/75 rounded-xl p-3 border border-slate-700/80">
-            <div className="text-[11px] font-medium text-slate-400">Engagements & Décaissements FCSE</div>
-            <div className="text-lg font-black text-white tabular-nums mt-0.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2.5 border-t border-white/15">
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 rounded-xl p-2.5 border border-emerald-200/25 min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              Engagements &amp; Décaissements FCSE
+            </div>
+            <div className="text-base sm:text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
               {summary.totalDecaisseFcseMds} / {summary.totalEngagementFcseMds} Mds
             </div>
-            <div className="text-[11px] font-semibold text-emerald-400 tabular-nums">
+            <div className="text-[11px] font-semibold text-emerald-200 tabular-nums mt-0.5 leading-snug">
               {summary.tauxDecaissementFcsePct}% décaissés (8 PTF)
             </div>
           </div>
 
-          <div className="bg-slate-800/75 rounded-xl p-3 border border-slate-700/80">
-            <div className="text-[11px] font-medium text-slate-400">Absorption DREN &amp; Conditionnalité</div>
-            <div className="text-lg font-black text-white tabular-nums mt-0.5">
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 rounded-xl p-2.5 border border-emerald-200/25 min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              Absorption DREN &amp; Conditionnalité
+            </div>
+            <div className="text-base sm:text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
               {summary.tauxAbsorptionMoyenPct}%
             </div>
-            <div className="text-[11px] font-semibold text-emerald-400">
+            <div className="text-[11px] font-semibold text-emerald-200 tabular-nums mt-0.5 leading-snug">
               Seuil tranche 75% atteint · {summary.partDecentraliseePct}% déconcentré
             </div>
           </div>
 
-          <div className="bg-slate-800/75 rounded-xl p-3 border border-slate-700/80">
-            <div className="text-[11px] font-medium text-slate-400">Portefeuille Interministériel PSEF</div>
-            <div className="text-lg font-black text-white tabular-nums mt-0.5">
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 rounded-xl p-2.5 border border-emerald-200/25 min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              Portefeuille Interministériel PSEF
+            </div>
+            <div className="text-base sm:text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
               {summary.budgetTotalSecteurMds} Mds FCFA
             </div>
-            <div className="text-[11px] font-semibold text-amber-300">
+            <div className="text-[11px] font-semibold text-emerald-200 tabular-nums mt-0.5 leading-snug">
               6 ministères · 4,36M élèves · 22 890 UEI
             </div>
           </div>
 
-          <div className="bg-slate-800/75 rounded-xl p-3 border border-slate-700/80">
-            <div className="text-[11px] font-medium text-slate-400">Qualité &amp; Fiabilité SIGEA (IQSE/IFD)</div>
-            <div className="text-lg font-black text-white tabular-nums mt-0.5">
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 rounded-xl p-2.5 border border-emerald-200/25 min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              Qualité &amp; Fiabilité SIGEA (IQSE/IFD)
+            </div>
+            <div className="text-base sm:text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
               {summary.iqseGlobal}% / {summary.ifdGlobal}%
             </div>
-            <div className="text-[11px] font-semibold text-sky-300 tabular-nums">
+            <div className="text-[11px] font-semibold text-emerald-200 tabular-nums mt-0.5 leading-snug">
               {summary.elevesPdiRefugies.toLocaleString('fr-FR')} PDI/Réfugiés suivis
             </div>
           </div>
 
-          <div className="bg-slate-800/75 rounded-xl p-3 border border-slate-700/80 col-span-2 sm:col-span-1">
-            <div className="text-[11px] font-medium text-slate-400">Conformité Fiduciaire &amp; Audits</div>
-            <div className="text-lg font-black text-white tabular-nums mt-0.5">
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 rounded-xl p-2.5 border border-emerald-200/25 min-w-0 sm:col-span-2 lg:col-span-1">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              Conformité Fiduciaire &amp; Audits
+            </div>
+            <div className="text-base sm:text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
               {(summary.totalIneligiblesFcfa / 1000000).toFixed(1)} M FCFA
             </div>
-            <div className="text-[11px] font-semibold text-amber-300">
+            <div className="text-[11px] font-semibold text-amber-200 mt-0.5 leading-snug">
               En cours d&apos;apurement · 5 axes d&apos;audit
             </div>
           </div>
         </div>
       </div>
 
-      {/* BARRE DES 10 SOUS-MODULES CAMOS */}
-      <div className="bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-1.5 shadow-2xs">
+      {/* BARRE BASE CENTRALE PARTAGÉE & SYNCHRONISATION LOCALE TEMPS RÉEL (SANS CLOUD EXTERNE) */}
+      <div className="bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-2 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 dark:text-slate-200 tabular-nums">
+          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#064E3B] dark:text-emerald-300">
+            <Database className="w-3.5 h-3.5 text-[#15803D]" />
+            <span>{liveAggregation.syncStats.storageBackend}</span>
+          </span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span>
+            <strong className="text-slate-900 dark:text-white">{liveAggregation.syncStats.activeCollections}</strong>{' '}
+            collections actives ·{' '}
+            <strong className="text-slate-900 dark:text-white">{liveAggregation.syncStats.totalRecords}</strong>{' '}
+            enregistrements SIGEA
+          </span>
+          <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">|</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Bus inter-onglets :{' '}
+            <strong className="text-[#15803D] dark:text-emerald-400">
+              {liveAggregation.syncStats.broadcastActive ? 'Actif' : 'Local'}
+            </strong>
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setSyncVersion((v) => v + 1);
+              notify('Consolidation temps réel des registres SIGEA actualisée.');
+            }}
+            className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
+          >
+            <RefreshCw className="w-3.5 h-3.5 text-[#15803D]" />
+            <span>Actualiser Registres</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportSyncBundle}
+            className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
+          >
+            <FileDown className="w-3.5 h-3.5" />
+            <span>Exporter Sync JSON</span>
+          </button>
+          <label className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}>
+            <Upload className="w-3.5 h-3.5" />
+            <span>Importer Sync JSON</span>
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImportSyncFile}
+              className="hidden"
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* BARRE DES 11 SOUS-MODULES CAMOS */}
+      <div className="bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 flex flex-wrap items-center gap-1 shadow-2xs">
         {[
           { id: 'camos_cockpit_3d' as CamosSubModuleTab, label: 'Observatoire 3D', icon: Box },
           { id: 'camos_acteurs_defis' as CamosSubModuleTab, label: 'Perf. & Défis Acteurs', icon: Activity },
@@ -524,7 +659,8 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
           { id: 'camos_fcse_bailleurs' as CamosSubModuleTab, label: 'FCSE, 8 PTF & Audits', icon: Coins },
           { id: 'camos_anfict_cgdes' as CamosSubModuleTab, label: 'ANFICT, Normes & Villages', icon: MapPin },
           { id: 'camos_marches_approbations' as CamosSubModuleTab, label: 'SIGMAP & Visas eGov', icon: FileCheck2 },
-          { id: 'camos_kpi_360' as CamosSubModuleTab, label: 'Matrice KPIs 360°', icon: BarChart3 }
+          { id: 'camos_kpi_360' as CamosSubModuleTab, label: 'Matrice KPIs 360°', icon: BarChart3 },
+          { id: 'camos_meal_apprentissage' as CamosSubModuleTab, label: 'Suivi-Éval. & Leçons (MEAL)', icon: ClipboardCheck }
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -532,33 +668,46 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              onClick={() => {
+                if (tab.id === 'camos_acteurs_defis') setPrefillActorPerfFilter(null);
+                selectTab(tab.id);
+              }}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
                 active
-                  ? 'bg-emerald-700 text-white shadow-2xs'
-                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-[#064E3B] text-white border-[#16A34A] shadow-2xs'
+                  : 'text-[#064E3B] dark:text-slate-200 border-transparent hover:bg-[#ECFDF5] dark:hover:bg-slate-800'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className={`w-3.5 h-3.5 ${active ? 'text-emerald-300' : 'text-[#15803D] dark:text-emerald-400'}`} />
               <span>{tab.label}</span>
               {tab.id === 'camos_acteurs_defis' && criticalActorsCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-rose-600 text-white">
-                  {criticalActorsCount}
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#B91C1C] text-white tabular-nums leading-none">
+                  {criticalActorsCount} vig.
+                </span>
+              )}
+              {tab.id === 'camos_gouvernance_echanges' && protocols.length > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#047857] text-white tabular-nums leading-none">
+                  {protocols.length}
                 </span>
               )}
               {tab.id === 'camos_marches_approbations' && summary.pendingApprovalsCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-amber-500 text-white">
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#15803D] text-white tabular-nums leading-none">
                   {summary.pendingApprovalsCount}
                 </span>
               )}
               {tab.id === 'camos_interop_eportail' && offlineSubEntitiesCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-amber-600 text-white">
-                  {offlineSubEntitiesCount}
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#B45309] text-white tabular-nums leading-none">
+                  {offlineSubEntitiesCount} hors-ligne
                 </span>
               )}
               {tab.id === 'camos_dialogue_acteurs' && openThreadsCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.2 rounded-md text-[10px] font-mono bg-sky-600 text-white">
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#065F46] text-white tabular-nums leading-none">
                   {openThreadsCount}
+                </span>
+              )}
+              {tab.id === 'camos_meal_apprentissage' && mealLessons.length > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#064E3B] text-white tabular-nums leading-none">
+                  {mealLessons.length}
                 </span>
               )}
             </button>
@@ -568,15 +717,24 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
 
       {/* SOUS-MODULE 1 : COCKPIT 3D SPATIAL & DRILL-DOWN HIÉRARCHIQUE */}
       {activeTab === 'camos_cockpit_3d' && (
-        <div className="space-y-4">
-          <Camos3DGovernanceScene
-            ministries={ministries}
-            partners={partners}
-            regions={regions}
-            villages={villages}
-            selectedNode={selected3DNode}
-            onSelectNode={setSelected3DNode}
-          />
+        <div className="space-y-3">
+          <Suspense
+            fallback={
+              <div className="h-[340px] w-full rounded-2xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col items-center justify-center gap-2 text-xs font-bold text-[#064E3B] dark:text-emerald-300">
+                <div className="w-7 h-7 rounded-full border-2 border-[#15803D] border-t-transparent animate-spin" />
+                <span>Initialisation de l&apos;Observatoire 3D CAMOS...</span>
+              </div>
+            }
+          >
+            <Camos3DGovernanceScene
+              ministries={ministries}
+              partners={partners}
+              regions={regions}
+              villages={villages}
+              selectedNode={selected3DNode}
+              onSelectNode={setSelected3DNode}
+            />
+          </Suspense>
 
           {/* Fiche d'inspection du nœud sélectionné dans la scène 3D + Défis & Solutions Acteur */}
           {selected3DNode && (() => {
@@ -615,9 +773,9 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                         type="button"
                         onClick={() => {
                           setPrefillActorPerfFilter(nodePerf.sigle);
-                          setActiveTab('camos_acteurs_defis');
+                          selectTab('camos_acteurs_defis');
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        className="px-3 py-1.5 rounded-lg bg-[#064E3B] hover:bg-[#065F46] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <Activity className="w-3.5 h-3.5" />
                         <span>Défis &amp; Solutions ({nodePerf.defisMajeurs.length})</span>
@@ -628,7 +786,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                         type="button"
                         onClick={() => {
                           setSelectedMinistryId(selected3DNode.id);
-                          setActiveTab('camos_ministeres_psef');
+                          selectTab('camos_ministeres_psef');
                         }}
                         className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
@@ -639,7 +797,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                     {selected3DNode.kind === 'PTF' && (
                       <button
                         type="button"
-                        onClick={() => setActiveTab('camos_fcse_bailleurs')}
+                        onClick={() => selectTab('camos_fcse_bailleurs')}
                         className="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <span>Voir Suivi FCSE &amp; ILD</span>
@@ -653,7 +811,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                           if (selected3DNode.kind === 'REGION') {
                             setSelectedRegionCode(selected3DNode.id);
                           }
-                          setActiveTab('camos_anfict_cgdes');
+                          selectTab('camos_anfict_cgdes');
                         }}
                         className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       >
@@ -663,7 +821,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                     )}
                     <button
                       type="button"
-                      onClick={() => setActiveTab('camos_kpi_360')}
+                      onClick={() => selectTab('camos_kpi_360')}
                       className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 text-xs font-bold cursor-pointer whitespace-nowrap"
                     >
                       Matrice 360°
@@ -715,21 +873,21 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                   titre: 'Primature · CAMOS',
                   chiffre: '644,5 Mds',
                   detail: 'Arbitrage PSEF/PTSEF & FCSE',
-                  action: () => setActiveTab('camos_fcse_bailleurs')
+                  action: () => selectTab('camos_fcse_bailleurs')
                 },
                 {
                   niveau: 'Échelon 2',
                   titre: 'Cabinet Ministre & 6 Min.',
                   chiffre: '6 Ministères',
                   detail: 'MEN, EFTP, MESRI/T, MJCAS, MFPTE, MFIN',
-                  action: () => setActiveTab('camos_ministeres_psef')
+                  action: () => selectTab('camos_ministeres_psef')
                 },
                 {
                   niveau: 'Échelon 3',
                   titre: '8 DREN & 8 URSE',
                   chiffre: `${summary.tauxAbsorptionMoyenPct}% absorb.`,
                   detail: 'SIGE, Carte Scolaire & PTA/PAR',
-                  action: () => setActiveTab('camos_anfict_cgdes')
+                  action: () => selectTab('camos_anfict_cgdes')
                 },
                 {
                   niveau: 'Échelon 4',
@@ -743,30 +901,315 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                   titre: '266 Communes ANFICT',
                   chiffre: 'Péréquation 45/28',
                   detail: 'Salles 63m², PMR & WASH',
-                  action: () => setActiveTab('camos_anfict_cgdes')
+                  action: () => selectTab('camos_anfict_cgdes')
                 },
                 {
                   niveau: 'Échelon 6',
                   titre: 'Villages & CGDES',
                   chiffre: '18 710 CGDES',
                   detail: 'PAE/PAAQ & cantines locales',
-                  action: () => setActiveTab('camos_anfict_cgdes')
+                  action: () => selectTab('camos_anfict_cgdes')
                 }
               ].map((step) => (
                 <button
                   key={step.niveau}
                   type="button"
                   onClick={step.action}
-                  className="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition-colors cursor-pointer space-y-1"
+                  className="text-left p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/70 hover:bg-[#ECFDF5] dark:hover:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 hover:border-[#15803D] transition-colors cursor-pointer space-y-0.5"
                 >
-                  <div className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
+                  <div className="text-[10px] font-mono font-bold text-[#15803D] dark:text-emerald-400 uppercase">
                     {step.niveau}
                   </div>
-                  <div className="text-xs font-black text-slate-900 dark:text-white">{step.titre}</div>
-                  <div className="text-sm font-black text-slate-900 dark:text-slate-100 tabular-nums">{step.chiffre}</div>
+                  <div className="text-xs font-black text-[#064E3B] dark:text-white">{step.titre}</div>
+                  <div className="text-sm font-black text-[#064E3B] dark:text-slate-100 tabular-nums">{step.chiffre}</div>
                   <div className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">{step.detail}</div>
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* COCKPIT EXÉCUTIF : GRAPHIQUE RÉGIONAL 8 DREN & ALERTES PRIORITAIRES */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            {/* Comparatif Exécution Physique vs Absorption Financière (8 DREN/URSE) */}
+            <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 p-3.5 shadow-2xs space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-black text-[#064E3B] dark:text-white flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-[#15803D]" />
+                    <span>Exécution Physique vs Absorption Financière · 8 DREN / URSE (%)</span>
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Comparaison des performances territoriales consolidées (seuil conditionnel de tranche FCSE à 75%).
+                  </p>
+                </div>
+                <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono font-bold bg-[#ECFDF5] dark:bg-slate-800 border border-[#16A34A]/40 dark:border-slate-700 text-[#064E3B] dark:text-emerald-300 tabular-nums">
+                  Moy. {summary.tauxAbsorptionMoyenPct}% absorb.
+                </span>
+              </div>
+
+              <div className="h-[235px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={regions.map((r) => ({
+                      code: r.code,
+                      nom: r.nom,
+                      physique: r.executionPhysiquePct,
+                      absorption: r.tauxAbsorptionPct
+                    }))}
+                    margin={{ top: 8, right: 12, left: -12, bottom: 4 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis
+                      dataKey="code"
+                      tick={{ fontSize: 11, fontWeight: 700, fill: '#064E3B' }}
+                    />
+                    <YAxis
+                      domain={[0, 100]}
+                      tickFormatter={(v) => `${v}%`}
+                      tick={{ fontSize: 11, fill: '#475569' }}
+                    />
+                    <Tooltip
+                      formatter={(val, name) => [`${val ?? 0}%`, String(name ?? '')]}
+                      contentStyle={{
+                        borderRadius: '0.75rem',
+                        border: '1px solid #E2E8F0',
+                        fontSize: '12px'
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 700 }} />
+                    <Bar
+                      dataKey="physique"
+                      name="Exécution Physique (%)"
+                      fill="#064E3B"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="absorption"
+                      name="Absorption Financière (%)"
+                      fill="#16A34A"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Panel Alertes Prioritaires & Arbitrages */}
+            <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 p-3.5 shadow-2xs flex flex-col justify-between space-y-2.5">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-black text-[#064E3B] dark:text-white flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-[#B91C1C]" />
+                    <span>Alertes Prioritaires &amp; Arbitrages CAMOS</span>
+                  </h3>
+                  <span className="text-[10.5px] font-mono font-bold text-[#B91C1C] dark:text-rose-400 tabular-nums">
+                    {criticalActorsCount + summary.pendingApprovalsCount} signaux
+                  </span>
+                </div>
+
+                {/* Blocs synthétiques d'action rapide */}
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => selectTab('camos_marches_approbations')}
+                    className="text-left p-2.5 rounded-xl bg-[#ECFDF5] dark:bg-slate-800 border border-[#16A34A]/40 hover:border-[#15803D] transition-colors cursor-pointer"
+                  >
+                    <div className="text-[10.5px] font-bold uppercase text-[#15803D] dark:text-emerald-300">
+                      Visas eGov SIGMAP
+                    </div>
+                    <div className="text-base font-black text-[#064E3B] dark:text-white tabular-nums mt-0.5">
+                      {summary.pendingApprovalsCount} dossiers
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300">En attente d&apos;arbitrage</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => selectTab('camos_interop_eportail')}
+                    className="text-left p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 hover:border-[#064E3B] transition-colors cursor-pointer"
+                  >
+                    <div className="text-[10.5px] font-bold uppercase text-[#064E3B] dark:text-slate-300">
+                      e-Portail Hors-Ligne
+                    </div>
+                    <div className="text-base font-black text-[#B45309] dark:text-amber-400 tabular-nums mt-0.5">
+                      {offlineSubEntitiesCount} entités
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300">Remontées manuelles</div>
+                  </button>
+                </div>
+
+                {/* Top acteurs nécessitant attention */}
+                <div className="space-y-1.5">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Entités sous vigilance ou critique
+                  </div>
+                  {actorPerformances
+                    .filter((a) => a.statutPerformance !== 'PERFORMANT')
+                    .slice(0, 3)
+                    .map((act) => {
+                      const isCritical = act.statutPerformance === 'CRITIQUE';
+                      return (
+                        <button
+                          key={act.id}
+                          type="button"
+                          onClick={() => {
+                            setPrefillActorPerfFilter(act.sigle);
+                            selectTab('camos_acteurs_defis');
+                          }}
+                          className="w-full text-left p-2 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/80 hover:bg-[#ECFDF5] dark:hover:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 transition-colors cursor-pointer space-y-0.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold text-[#064E3B] dark:text-white truncate">
+                              {act.sigle} · {act.nomActeur}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold tabular-nums shrink-0 ${
+                                isCritical
+                                  ? 'bg-rose-50 dark:bg-rose-950/60 text-[#B91C1C] dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                                  : 'bg-amber-50 dark:bg-amber-950/60 text-[#B45309] dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                              }`}
+                            >
+                              {act.scorePerformanceGlobal}%
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                            {act.defisMajeurs[0]?.titre || act.niveauTerritorial}
+                          </div>
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPrefillActorPerfFilter(null);
+                  selectTab('camos_acteurs_defis');
+                }}
+                className="w-full px-3 py-2 rounded-xl bg-[#064E3B] hover:bg-[#065F46] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <span>Ouvrir la Matrice Complète Défis &amp; Solutions</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-emerald-300" />
+              </button>
+            </div>
+          </div>
+
+          {/* ANALYSE PRÉVISIONNELLE PAR IA DES TAUX D'ACHÈVEMENT SCOLAIRE PAR RÉGION (4 AXES D'ACTIVITÉS) */}
+          <div id="camos-ai-completion-forecast">
+            <CamosAiCompletionForecastPanel
+              currentUser={currentUser}
+              regions={regions}
+              actorPerformances={actorPerformances}
+              onSelectRegion={(code) => {
+                setSelectedRegionCode(code);
+                selectTab('camos_anfict_cgdes');
+              }}
+              onNotify={notify}
+            />
+          </div>
+
+          {/* TABLEAU SYNTHÉTIQUE DES 8 DREN / URSE */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-2xs overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[#E2E8F0] dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-slate-800/70">
+              <div>
+                <h3 className="text-sm font-black text-[#064E3B] dark:text-white">
+                  Synthèse Opérationnelle des 8 Académies / DREN &amp; Unités URSE
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Cliquez sur une région pour ouvrir le détail des communes ANFICT, chantiers et CGDES associés.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRegionCode('ALL');
+                  selectTab('camos_anfict_cgdes');
+                }}
+                className="text-xs font-bold text-[#064E3B] dark:text-emerald-300 hover:text-[#15803D] flex items-center gap-1 cursor-pointer"
+              >
+                <span>Explorer ANFICT &amp; Villages</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="camos-data-table w-full text-left border-collapse text-xs tabular-nums">
+                <thead>
+                  <tr className="bg-[#F0FDF4] dark:bg-slate-800/90 border-b border-[#CBD5E1] dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B] dark:text-emerald-200">
+                    <th className="py-2.5 px-3 text-left">Région / DREN &amp; URSE</th>
+                    <th className="py-2.5 px-3 text-right">Dotation FCSE</th>
+                    <th className="py-2.5 px-3 text-right">Exéc. Physique</th>
+                    <th className="py-2.5 px-3 text-right">Absorption</th>
+                    <th className="py-2.5 px-3 text-right">Écoles (Risque ESU)</th>
+                    <th className="py-2.5 px-3 text-right">Élèves PDI/Réf.</th>
+                    <th className="py-2.5 px-3 text-right">Statut SIGE</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
+                  {regions.map((reg) => {
+                    const statutBadge =
+                      reg.statutSige === 'A_JOUR'
+                        ? {
+                            label: 'À JOUR',
+                            cls: 'bg-emerald-50 dark:bg-emerald-950/60 text-[#15803D] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                          }
+                        : reg.statutSige === 'RETARD_MINEUR'
+                          ? {
+                              label: 'RETARD MINEUR',
+                              cls: 'bg-amber-50 dark:bg-amber-950/60 text-[#B45309] dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                            }
+                          : {
+                              label: 'VIGILANCE CRISE',
+                              cls: 'bg-rose-50 dark:bg-rose-950/60 text-[#B91C1C] dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                            };
+                    return (
+                      <tr
+                        key={reg.code}
+                        onClick={() => {
+                          setSelectedRegionCode(reg.code);
+                          selectTab('camos_anfict_cgdes');
+                        }}
+                        className="hover:bg-[#F0FDF4] dark:hover:bg-slate-800/60 cursor-pointer transition-colors"
+                      >
+                        <td className="py-2 px-3">
+                          <div className="font-extrabold text-[#064E3B] dark:text-white">
+                            {reg.nom} <span className="font-mono text-[10.5px] text-slate-500">({reg.code})</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {reg.urseResponsable} · {reg.communesCouvertes} communes · {reg.cgdesActifs.toLocaleString('fr-FR')} CGDES
+                          </div>
+                        </td>
+                        <td className="py-2 px-3 text-right font-bold text-[#064E3B] dark:text-slate-100">
+                          {reg.dotationFcseMds.toFixed(1)} Mds
+                        </td>
+                        <td className="py-2 px-3 text-right font-bold text-[#064E3B] dark:text-slate-200">
+                          {reg.executionPhysiquePct}%
+                        </td>
+                        <td className="py-2 px-3 text-right font-extrabold text-[#15803D] dark:text-emerald-400">
+                          {reg.tauxAbsorptionPct}%
+                        </td>
+                        <td className="py-2 px-3 text-right text-slate-700 dark:text-slate-300">
+                          {reg.ecolesTotales.toLocaleString('fr-FR')}
+                          {reg.ecolesRisqueEsu > 0 && (
+                            <span className="ml-1 text-[#B91C1C] dark:text-rose-400 font-bold">
+                              ({reg.ecolesRisqueEsu} ESU)
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2 px-3 text-right font-semibold text-slate-700 dark:text-slate-300">
+                          {reg.elevesPdiRefugies.toLocaleString('fr-FR')}
+                        </td>
+                        <td className="py-2 px-3 text-right">
+                          <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${statutBadge.cls}`}>
+                            {statutBadge.label}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -774,52 +1217,70 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
 
       {/* SOUS-MODULE 2 : COORDINATION INTERMINISTÉRIELLE (6 MINISTÈRES & EPA) */}
       {activeTab === 'camos_ministeres_psef' && (
-        <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-black text-slate-900 dark:text-white">
-                Portefeuille Interministériel Accompagné par CAMOS (PSEF / PTSEF)
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Suivi consolidé des sous-secteurs éducatifs, des agences (UNN, ANAQ-Sup, ANAB, FAFPA, CNAFA, ENI) et des appuis transversaux MFPTE &amp; Finances.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSelectedMinistryId('ALL')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                  selectedMinistryId === 'ALL'
-                    ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                }`}
-              >
-                Tous (6)
-              </button>
-              {ministries.map((m) => (
+        <div className="space-y-3">
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Landmark}
+            headingAs="h2"
+            kickerSegments={['Coordination Interministérielle', '6 Ministères & EPA']}
+            kickerHighlight="PSEF / PTSEF"
+            title="Portefeuille Interministériel Accompagné par CAMOS (PSEF / PTSEF)"
+            description="Suivi consolidé des sous-secteurs éducatifs, des agences (UNN, ANAQ-Sup, ANAB, FAFPA, CNAFA, ENI) et des appuis transversaux MFPTE & Finances."
+            actions={
+              <>
                 <button
-                  key={m.id}
                   type="button"
-                  onClick={() => setSelectedMinistryId(m.id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                    selectedMinistryId === m.id
-                      ? 'bg-emerald-700 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  onClick={() => setSelectedMinistryId('ALL')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                    selectedMinistryId === 'ALL'
+                      ? 'bg-[#064E3B] text-white'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-[#E2E8F0] dark:border-slate-700 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
                   }`}
                 >
-                  {m.sigle.split(' ')[0]}
+                  Tous (6)
                 </button>
-              ))}
-            </div>
+                {ministries.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedMinistryId(m.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                      selectedMinistryId === m.id
+                        ? 'bg-[#15803D] text-white'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-[#E2E8F0] dark:border-slate-700 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
+                    }`}
+                  >
+                    {m.sigle.split(' ')[0]}
+                  </button>
+                ))}
+              </>
+            }
+          />
+
+          <div className="rounded-xl border border-[#BBF7D0] dark:border-emerald-800 bg-[#F0FDF4] dark:bg-emerald-950/35 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <span className="text-[#064E3B] dark:text-emerald-200 font-semibold">
+              <strong>Cloisonnement Gouvernemental :</strong> Les budgets, réalisations et évaluations de ce volet concernent exclusivement les <strong>6 Ministères, EPA &amp; 8 DREN</strong> (séparés des appuis PTF).
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setMealVoletPref('MINISTERES_ETAT');
+                selectTab('camos_meal_apprentissage');
+              }}
+              className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              <span>Leçons Apprises (MEAL Ministères)</span>
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {filteredMinistries.map((m) => {
               const minPerf = actorPerformances.find((a) => a.entiteIdLie === m.id);
               return (
                 <div
                   key={m.id}
-                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xs"
+                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-3 shadow-2xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -895,7 +1356,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                           type="button"
                           onClick={() => {
                             setPrefillActorPerfFilter(minPerf.sigle);
-                            setActiveTab('camos_acteurs_defis');
+                            selectTab('camos_acteurs_defis');
                           }}
                           className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                         >
@@ -983,8 +1444,8 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
 
       {/* SOUS-MODULE 3 : FCSE, 8 PARTENAIRES PTF & AUDITS */}
       {activeTab === 'camos_fcse_bailleurs' && (
-        <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+        <div className="space-y-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-black text-slate-900 dark:text-white">
@@ -994,12 +1455,25 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                   Fonds mutualisé non affecté (créé le 5 juillet 2017 · comptes BCEAO &amp; Trésor) · Tranches conditionnelles &amp; ILD.
                 </p>
               </div>
-              <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300 tabular-nums">
-                Seuil Conditionnel Tranche : 75% Absorption (Atteint : {summary.tauxAbsorptionMoyenPct}%)
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300 tabular-nums">
+                  Seuil Conditionnel Tranche : 75% Absorption (Atteint : {summary.tauxAbsorptionMoyenPct}%)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMealVoletPref('PARTENAIRES_PTF');
+                    selectTab('camos_meal_apprentissage');
+                  }}
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
+                >
+                  <ClipboardCheck className="w-3.5 h-3.5" />
+                  <span>Leçons Apprises (MEAL PTF)</span>
+                </button>
               </div>
             </div>
 
-            <div className="h-72 w-full">
+            <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={fcseChartData} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#cbd5e1" />
@@ -1014,8 +1488,8 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                   <Legend
                     formatter={(val) => (val === 'engage' ? 'Engagements (Mds FCFA)' : 'Décaissements (Mds FCFA)')}
                   />
-                  <Bar dataKey="engage" fill="#94a3b8" radius={[5, 5, 0, 0]} maxBarSize={32} />
-                  <Bar dataKey="decaisse" fill="#0d8738" radius={[5, 5, 0, 0]} maxBarSize={32} />
+                  <Bar dataKey="engage" fill="#064E3B" radius={[5, 5, 0, 0]} maxBarSize={32} />
+                  <Bar dataKey="decaisse" fill="#16A34A" radius={[5, 5, 0, 0]} maxBarSize={32} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -1031,7 +1505,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                 type="button"
                 onClick={() => {
                   setPrefillActorPerfFilter('Pool 8 PTF');
-                  setActiveTab('camos_acteurs_defis');
+                  selectTab('camos_acteurs_defis');
                 }}
                 className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
               >
@@ -1110,31 +1584,31 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
             <h3 className="text-sm font-black text-slate-900 dark:text-white">
               Gouvernance Fiduciaire : 5 Mécanismes d&apos;Audit, RSF BCEAO &amp; Cour des Comptes
             </h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="table-responsive">
+              <table className="camos-data-table w-full text-left text-xs border-collapse tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                    <th className="py-2 pr-3 font-bold">Dispositif d&apos;Audit</th>
-                    <th className="py-2 pr-3 font-bold">Organe</th>
-                    <th className="py-2 pr-3 font-bold">Périodicité</th>
-                    <th className="py-2 pr-3 font-bold">Apurement</th>
-                    <th className="py-2 pr-3 font-bold">Inéligibles</th>
-                    <th className="py-2 font-bold">Observation CAMOS</th>
+                  <tr className="bg-[#F0FDF4] dark:bg-slate-800/90 border-b border-[#CBD5E1] dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B] dark:text-emerald-200">
+                    <th className="py-2.5 px-3 text-left">Dispositif d&apos;Audit</th>
+                    <th className="py-2.5 px-3 text-left">Organe</th>
+                    <th className="py-2.5 px-3 text-left">Périodicité</th>
+                    <th className="py-2.5 px-3 text-right">Apurement</th>
+                    <th className="py-2.5 px-3 text-right">Inéligibles</th>
+                    <th className="py-2.5 px-3 text-left">Observation CAMOS</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {audits.map((a) => (
-                    <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="py-2.5 pr-3 font-bold text-slate-900 dark:text-white">{a.typeAudit}</td>
-                      <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">{a.organeControle}</td>
-                      <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">{a.periodicite}</td>
-                      <td className="py-2.5 pr-3 font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                        {a.tauxApurementPct}%
+                    <tr key={a.id} className="hover:bg-[#F0FDF4]/80 dark:hover:bg-slate-800/50">
+                      <td className="py-2.5 px-3 font-bold text-[#064E3B] dark:text-white">{a.typeAudit}</td>
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">{a.organeControle}</td>
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">{a.periodicite}</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-[#15803D] dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                        {a.tauxApurementPct.toFixed(1)}%
                       </td>
-                      <td className="py-2.5 pr-3 font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-[#B45309] dark:text-amber-300 tabular-nums whitespace-nowrap">
                         {(a.depensesIneligiblesFcfa / 1000000).toFixed(1)} M FCFA
                       </td>
-                      <td className="py-2.5 text-slate-600 dark:text-slate-300">{a.observations}</td>
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">{a.observations}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1146,10 +1620,10 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
 
       {/* SOUS-MODULE 4 : ANFICT, DREN/URSE, NORMES 63m² & VILLAGES/CGDES */}
       {activeTab === 'camos_anfict_cgdes' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Critères Péréquation ANFICT & Normes Techniques Salles */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2.5">
               <h3 className="text-sm font-black text-slate-900 dark:text-white">
                 Sous-Guichet Éducation ANFICT — Clé de Péréquation Communale
               </h3>
@@ -1221,27 +1695,27 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                 Clarification institutionnelle complète : la Commune gère le chantier, la DREN/DIES détient le veto technique et cosigne les PV, le CGDES assure la veille citoyenne.
               </p>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="table-responsive">
+              <table className="camos-data-table w-full text-left text-xs border-collapse tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                    <th className="py-2 pr-3 font-bold">Phase</th>
-                    <th className="py-2 pr-3 font-bold">Commune (Maître d&apos;Ouvrage)</th>
-                    <th className="py-2 pr-3 font-bold">DREN / URSE / DIES (Veto Technique)</th>
-                    <th className="py-2 pr-3 font-bold">CGDES (Veille Citoyenne)</th>
-                    <th className="py-2 font-bold">Point de Vigilance</th>
+                  <tr className="bg-[#F0FDF4] dark:bg-slate-800/90 border-b border-[#CBD5E1] dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B] dark:text-emerald-200">
+                    <th className="py-2.5 px-3 text-left">Phase</th>
+                    <th className="py-2.5 px-3 text-left">Commune (Maître d&apos;Ouvrage)</th>
+                    <th className="py-2.5 px-3 text-left">DREN / URSE / DIES (Veto Technique)</th>
+                    <th className="py-2.5 px-3 text-left">CGDES (Veille Citoyenne)</th>
+                    <th className="py-2.5 px-3 text-left">Point de Vigilance</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {DREN_COMMUNE_CONSTRUCTION_STAGES.map((st) => (
-                    <tr key={st.etapeNum} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="py-2 pr-3 font-black text-slate-900 dark:text-white">
+                    <tr key={st.etapeNum} className="hover:bg-[#F0FDF4]/80 dark:hover:bg-slate-800/50">
+                      <td className="py-2.5 px-3 font-black text-[#064E3B] dark:text-white whitespace-nowrap">
                         {st.etapeNum}. {st.phase}
                       </td>
-                      <td className="py-2 pr-3 text-slate-700 dark:text-slate-300">{st.roleCommuneMaitreOuvrage}</td>
-                      <td className="py-2 pr-3 text-slate-700 dark:text-slate-300">{st.roleDrenAppuiTechnique}</td>
-                      <td className="py-2 pr-3 text-slate-700 dark:text-slate-300">{st.roleCgdesVeille}</td>
-                      <td className="py-2 text-amber-800 dark:text-amber-300 font-semibold">{st.pointVigilance}</td>
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">{st.roleCommuneMaitreOuvrage}</td>
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">{st.roleDrenAppuiTechnique}</td>
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">{st.roleCgdesVeille}</td>
+                      <td className="py-2.5 px-3 text-[#B45309] dark:text-amber-300 font-semibold">{st.pointVigilance}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1260,7 +1734,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                 type="button"
                 onClick={() => {
                   setPrefillActorPerfFilter('DREN/URSE');
-                  setActiveTab('camos_acteurs_defis');
+                  selectTab('camos_acteurs_defis');
                 }}
                 className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
               >
@@ -1387,44 +1861,46 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
               </select>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="table-responsive">
+              <table className="camos-data-table w-full text-left text-xs border-collapse tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                    <th className="py-2 pr-3 font-bold">Commune ANFICT (Région)</th>
-                    <th className="py-2 pr-3 font-bold">Score Péréquation</th>
-                    <th className="py-2 pr-3 font-bold">Dotation ANFICT</th>
-                    <th className="py-2 pr-3 font-bold">Salles 63m² (Livrées/Prog.)</th>
-                    <th className="py-2 pr-3 font-bold">Mode / PMR</th>
-                    <th className="py-2 pr-3 font-bold">CGDES Fédérés</th>
-                    <th className="py-2 font-bold">Justification CGDES</th>
+                  <tr className="bg-[#F0FDF4] dark:bg-slate-800/90 border-b border-[#CBD5E1] dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B] dark:text-emerald-200">
+                    <th className="py-2.5 px-3 text-left">Commune ANFICT (Région)</th>
+                    <th className="py-2.5 px-3 text-right">Score Péréquation</th>
+                    <th className="py-2.5 px-3 text-right">Dotation ANFICT</th>
+                    <th className="py-2.5 px-3 text-right">Salles 63m² (Livrées/Prog.)</th>
+                    <th className="py-2.5 px-3 text-left">Mode / PMR</th>
+                    <th className="py-2.5 px-3 text-right">CGDES Fédérés</th>
+                    <th className="py-2.5 px-3 text-right">Justification CGDES</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {communesAnfict
                     .filter((c) => selectedRegionCode === 'ALL' || c.regionCode === selectedRegionCode)
                     .map((c) => (
-                      <tr key={c.codeCommune} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                        <td className="py-2.5 pr-3">
-                          <div className="font-bold text-slate-900 dark:text-white">{c.commune}</div>
+                      <tr key={c.codeCommune} className="hover:bg-[#F0FDF4]/80 dark:hover:bg-slate-800/50">
+                        <td className="py-2.5 px-3">
+                          <div className="font-bold text-[#064E3B] dark:text-white">{c.commune}</div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">
                             {c.departement} · {c.regionNom}
                           </div>
                         </td>
-                        <td className="py-2.5 pr-3 font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
+                        <td className="py-2.5 px-3 text-right font-mono font-black text-[#15803D] dark:text-emerald-400 tabular-nums whitespace-nowrap">
                           {c.scorePerequation} / 100
                         </td>
-                        <td className="py-2.5 pr-3 font-bold text-slate-900 dark:text-white tabular-nums">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#064E3B] dark:text-white tabular-nums whitespace-nowrap">
                           {(c.allocationAnfictFcfa / 1000000).toFixed(0)} M FCFA
                         </td>
-                        <td className="py-2.5 pr-3 tabular-nums font-semibold">
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap">
                           {c.sallesDurLivrees} / {c.sallesDurProgrammees} salles
                         </td>
-                        <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">
+                        <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
                           {c.modeConstruction.replace(/_/g, ' ')} · {c.rampePmrConforme ? 'PMR OK' : 'Reprise PMR'}
                         </td>
-                        <td className="py-2.5 pr-3 tabular-nums">{c.cgdesFederes}</td>
-                        <td className="py-2.5 font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold">
+                          {c.cgdesFederes}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#15803D] dark:text-emerald-400 tabular-nums whitespace-nowrap">
                           {c.tauxJustificationCgdesPct}%
                         </td>
                       </tr>
@@ -1536,47 +2012,47 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
               </form>
             )}
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="table-responsive">
+              <table className="camos-data-table w-full text-left text-xs border-collapse tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                    <th className="py-2 pr-3 font-bold">École / Village</th>
-                    <th className="py-2 pr-3 font-bold">Commune · Région</th>
-                    <th className="py-2 pr-3 font-bold">Distance &amp; GPS</th>
-                    <th className="py-2 pr-3 font-bold">Élèves (dont PDI)</th>
-                    <th className="py-2 pr-3 font-bold">Dur / Paillotes</th>
-                    <th className="py-2 pr-3 font-bold">Cantine / WASH / Solaire</th>
-                    <th className="py-2 font-bold">Subvention CGDES</th>
+                  <tr className="bg-[#F0FDF4] dark:bg-slate-800/90 border-b border-[#CBD5E1] dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B] dark:text-emerald-200">
+                    <th className="py-2.5 px-3 text-left">École / Village</th>
+                    <th className="py-2.5 px-3 text-left">Commune · Région</th>
+                    <th className="py-2.5 px-3 text-right">Distance &amp; GPS</th>
+                    <th className="py-2.5 px-3 text-right">Élèves (dont PDI)</th>
+                    <th className="py-2.5 px-3 text-right">Dur / Paillotes</th>
+                    <th className="py-2.5 px-3 text-left">Cantine / WASH / Solaire</th>
+                    <th className="py-2.5 px-3 text-right">Subvention CGDES</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {filteredVillages.map((v) => (
-                    <tr key={v.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="py-2.5 pr-3">
-                        <div className="font-bold text-slate-900 dark:text-white">{v.nomEcole}</div>
+                    <tr key={v.id} className="hover:bg-[#F0FDF4]/80 dark:hover:bg-slate-800/50">
+                      <td className="py-2.5 px-3">
+                        <div className="font-bold text-[#064E3B] dark:text-white">{v.nomEcole}</div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
                           {v.village} ({v.hameauOuCampement})
                         </div>
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-300">
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">
                         {v.commune} · <strong>{v.regionNom}</strong>
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-400 tabular-nums">
-                        {v.distanceChefLieuKm} km · <span className="font-mono text-[10px]">{v.coordonneesGps}</span>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                        {v.distanceChefLieuKm} km · <span className="text-[10px]">{v.coordonneesGps}</span>
                       </td>
-                      <td className="py-2.5 pr-3 tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">
                         <strong>{v.elevesInscrits}</strong> ({v.fillesPct}% F) ·{' '}
-                        <span className="text-amber-700 dark:text-amber-300 font-semibold">{v.elevesPdi} PDI</span>
+                        <span className="text-[#B45309] dark:text-amber-300 font-semibold">{v.elevesPdi} PDI</span>
                       </td>
-                      <td className="py-2.5 pr-3 tabular-nums">
-                        <span className="text-emerald-700 dark:text-emerald-400 font-bold">{v.sallesEnDur} dur</span> /{' '}
-                        <span className="text-rose-700 dark:text-rose-400 font-semibold">{v.classesPaillotes} paillotes</span>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                        <span className="text-[#15803D] dark:text-emerald-400 font-bold">{v.sallesEnDur} dur</span> /{' '}
+                        <span className="text-[#B91C1C] dark:text-rose-400 font-semibold">{v.classesPaillotes} paillotes</span>
                       </td>
-                      <td className="py-2.5 pr-3 text-[11px]">
+                      <td className="py-2.5 px-3 text-[11px] text-slate-700 dark:text-slate-300">
                         {v.cantineActive ? 'Cantine OK' : 'Sans cantine'} · {v.forageWash ? 'WASH OK' : 'Sans eau'} ·{' '}
                         {v.kitSolaire ? 'Solaire OK' : 'Hors solaire'}
                       </td>
-                      <td className="py-2.5 font-bold text-slate-900 dark:text-white tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-[#064E3B] dark:text-white tabular-nums whitespace-nowrap">
                         {v.subventionCgdesFcfa.toLocaleString('fr-FR')} FCFA
                       </td>
                     </tr>
@@ -1590,8 +2066,8 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
 
       {/* SOUS-MODULE 5 : PASSATION DES MARCHÉS SIGMAP/ARCOP & CHAÎNE D'APPROBATION eGOV */}
       {activeTab === 'camos_marches_approbations' && (
-        <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Circuits d&apos;Approbation eGov, Marchés SIGMAP/ARCOP &amp; Délégations Trésor
@@ -1603,7 +2079,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
             <button
               type="button"
               onClick={() => setShowNewDossierForm((v) => !v)}
-              className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-xl bg-[#064E3B] hover:bg-[#065F46] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Initier Dossier eGov CAMOS</span>
@@ -1613,7 +2089,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
           {showNewDossierForm && (
             <form
               onSubmit={handleCreateDossier}
-              className="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-300 dark:border-emerald-700 p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs shadow-sm"
+              className="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-300 dark:border-emerald-700 p-3.5 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs shadow-sm"
             >
               <div className="md:col-span-2">
                 <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Intitulé du Dossier / Marché</label>
@@ -1690,7 +2166,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg bg-[#064E3B] hover:bg-[#065F46] text-white font-bold cursor-pointer"
                 >
                   Soumettre au Parapheur CAMOS
                 </button>
@@ -1699,7 +2175,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
           )}
 
           {/* Vérificateur Réglementaire Conformité DAO / SIGMAP 2.0 & ARCOP */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -1715,13 +2191,13 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
               {SIGMAP_DAO_CHECKLIST_ITEMS.map((chk) => {
                 const checked = Boolean(daoChecklistState[chk.id]);
                 return (
                   <label
                     key={chk.id}
-                    className={`p-2.5 rounded-xl cursor-pointer transition-colors flex items-start gap-2 ${
+                    className={`p-2 rounded-xl cursor-pointer transition-colors flex items-start gap-2 ${
                       checked
                         ? 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
                         : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300'
@@ -1747,11 +2223,11 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {approvals.map((item) => (
               <div
                 key={item.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-3.5 shadow-2xs"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-3 shadow-2xs"
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                   <div className="space-y-1">
@@ -1874,8 +2350,8 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
 
       {/* SOUS-MODULE 6 : MATRICE UNIFIÉE KPIs DE TOUS LES MODULES SIGEA */}
       {activeTab === 'camos_kpi_360' && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Matrice Intégrale KPIs Inter-Modules (Tout l&apos;Écosystème Éducation en 1 Clic)
@@ -1911,48 +2387,52 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="table-responsive">
+            <table className="camos-data-table w-full text-left text-xs border-collapse tabular-nums">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                  <th className="py-2 pr-3 font-bold">Module &amp; Acteur Source</th>
-                  <th className="py-2 pr-3 font-bold">Indicateur Clé</th>
-                  <th className="py-2 pr-3 font-bold">Valeur Actuelle</th>
-                  <th className="py-2 pr-3 font-bold">Cible PSEF</th>
-                  <th className="py-2 pr-3 font-bold">Atteinte</th>
-                  <th className="py-2 pr-3 font-bold">Note Analytique CAMOS</th>
-                  <th className="py-2 font-bold text-right">Accès 1 Clic</th>
+                <tr className="bg-[#F0FDF4] dark:bg-slate-800/90 border-b border-[#CBD5E1] dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B] dark:text-emerald-200">
+                  <th className="py-2.5 px-3 text-left">Module &amp; Acteur Source</th>
+                  <th className="py-2.5 px-3 text-left">Indicateur Clé</th>
+                  <th className="py-2.5 px-3 text-right">Valeur Actuelle</th>
+                  <th className="py-2.5 px-3 text-right">Cible PSEF</th>
+                  <th className="py-2.5 px-3 text-right">Atteinte</th>
+                  <th className="py-2.5 px-3 text-left">Note Analytique CAMOS</th>
+                  <th className="py-2.5 px-3 text-right">Accès 1 Clic</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredKpis360.map((k) => (
-                  <tr key={k.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="py-2.5 pr-3">
-                      <div className="font-bold text-slate-900 dark:text-white">{k.moduleNom}</div>
+                  <tr key={k.id} className="hover:bg-[#F0FDF4]/80 dark:hover:bg-slate-800/50">
+                    <td className="py-2.5 px-3">
+                      <div className="font-bold text-[#064E3B] dark:text-white">{k.moduleNom}</div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">{k.acteurSource}</div>
                     </td>
-                    <td className="py-2.5 pr-3 font-medium text-slate-800 dark:text-slate-200">{k.indicateur}</td>
-                    <td className="py-2.5 pr-3 font-black text-slate-900 dark:text-white tabular-nums">{k.valeurActuelle}</td>
-                    <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300 tabular-nums">{k.ciblePsef}</td>
-                    <td className="py-2.5 pr-3">
+                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{k.indicateur}</td>
+                    <td className="py-2.5 px-3 text-right font-mono font-black text-[#064E3B] dark:text-white tabular-nums whitespace-nowrap">
+                      {k.valeurActuelle}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                      {k.ciblePsef}
+                    </td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
                       <span
-                        className={`font-black tabular-nums ${
+                        className={`font-mono font-black tabular-nums ${
                           k.statut === 'OPTIMAL'
-                            ? 'text-emerald-700 dark:text-emerald-400'
+                            ? 'text-[#15803D] dark:text-emerald-400'
                             : k.statut === 'VIGILANCE'
-                              ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-rose-700 dark:text-rose-400'
+                              ? 'text-[#B45309] dark:text-amber-400'
+                              : 'text-[#B91C1C] dark:text-rose-400'
                         }`}
                       >
                         {k.tauxAtteintePct}%
                       </span>
                     </td>
-                    <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300 max-w-xs">{k.commentaireCamos}</td>
-                    <td className="py-2.5 text-right">
+                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 max-w-xs">{k.commentaireCamos}</td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => onNavigateToModule(k.moduleId as ActiveModuleId)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="px-2.5 py-1 rounded-lg bg-[#ECFDF5] dark:bg-emerald-950/60 hover:bg-emerald-100 text-[#064E3B] dark:text-emerald-200 border border-[#BBF7D0] dark:border-emerald-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <span>Ouvrir</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -1962,6 +2442,281 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* AGRÉGATION LIGNE À LIGNE TEMPS RÉEL DES REGISTRES SIGEA (SANS SIMULATION) */}
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-700 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-[#064E3B] dark:text-white">
+                  Agrégation Ligne à Ligne Temps Réel des Registres SIGEA (Sans Simulation)
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Calcul direct sur les enregistrements stockés dans DAF LOLF, DEC/OS Examens, Biométrie RH, Cantines PAM et Logistique DRFM.
+                </p>
+              </div>
+              <span className="font-mono text-[11px] font-bold text-[#15803D] dark:text-emerald-300 tabular-nums">
+                {liveAggregation.syncStats.totalRecords} lignes indexées · Actualisé en direct
+              </span>
+            </div>
+
+            {/* 4 cartes de synthèse issue des registres */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/70 p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase text-[#064E3B] dark:text-emerald-300">
+                    DAF · LOLF ({liveAggregation.dafSummary.lignesCount} lignes)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToModule('DAF')}
+                    className="text-[11px] font-bold text-[#15803D] dark:text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    Ouvrir →
+                  </button>
+                </div>
+                <div className="text-base font-black text-slate-900 dark:text-white tabular-nums">
+                  {liveAggregation.dafSummary.tauxExecutionPonderePct}% exécuté
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                  {liveAggregation.dafSummary.mandatsPayes}/{liveAggregation.dafSummary.mandatsCount} mandats payés ·{' '}
+                  {liveAggregation.dafSummary.tauxJustificationMoyenPct}% justifié
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/70 p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase text-[#064E3B] dark:text-emerald-300">
+                    Examens DEC/OS ({liveAggregation.examensSummary.sessions.length} sessions)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToModule('EXAMENS')}
+                    className="text-[11px] font-bold text-[#15803D] dark:text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    Ouvrir →
+                  </button>
+                </div>
+                <div className="text-base font-black text-slate-900 dark:text-white tabular-nums">
+                  {liveAggregation.examensSummary.tauxAdmissibilitePonderePct}% admissibilité
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                  {liveAggregation.examensSummary.totalInscrits.toLocaleString('fr-FR')} inscrits ·{' '}
+                  {liveAggregation.examensSummary.jurysClotures}/{liveAggregation.examensSummary.jurysTotal} jurys clôturés
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/70 p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase text-[#064E3B] dark:text-emerald-300">
+                    Biométrie RH ({liveAggregation.biometrieSummary.total} dossiers)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToModule('CARTE_PROFESSIONNELLE_BIOMETRIQUE')}
+                    className="text-[11px] font-bold text-[#15803D] dark:text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    Ouvrir →
+                  </button>
+                </div>
+                <div className="text-base font-black text-slate-900 dark:text-white tabular-nums">
+                  {liveAggregation.biometrieSummary.tauxCouvertureBiometriquePct}% certifiés
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                  {liveAggregation.biometrieSummary.litigesAnomalies} litiges ·{' '}
+                  {(liveAggregation.biometrieSummary.economieTotaleFcfa / 1e6).toFixed(1)} M FCFA économisés
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/70 p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase text-[#064E3B] dark:text-emerald-300">
+                    Cantines &amp; Logistique
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToModule('CANTINES_NUTRITION')}
+                    className="text-[11px] font-bold text-[#15803D] dark:text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    Ouvrir →
+                  </button>
+                </div>
+                <div className="text-base font-black text-slate-900 dark:text-white tabular-nums">
+                  {liveAggregation.cantinesSummary.totalRationnaires.toLocaleString('fr-FR')} rationnaires
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                  {liveAggregation.cantinesSummary.cantinesCritiques} cantines critiques ·{' '}
+                  {liveAggregation.logistiqueSummary.articlesCritiquesCount} ruptures logistiques
+                </div>
+              </div>
+            </div>
+
+            {/* Tables détaillées ligne à ligne */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {/* Lignes budgétaires DAF LOLF */}
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 overflow-hidden">
+                <div className="bg-[#F0FDF4] dark:bg-slate-800 px-3.5 py-2 border-b border-[#E2E8F0] dark:border-slate-700 flex items-center justify-between">
+                  <span className="text-xs font-black text-[#064E3B] dark:text-emerald-200">
+                    Lignes Budgétaires LOLF (DAF Live)
+                  </span>
+                  <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+                    {(liveAggregation.dafSummary.totalCreditsOuvertsFcfa / 1e9).toFixed(2)} Mds ouverts
+                  </span>
+                </div>
+                <div className="table-responsive">
+                  <table className="camos-data-table w-full text-xs border-collapse tabular-nums">
+                    <thead>
+                      <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[10px] font-extrabold uppercase text-slate-600 dark:text-slate-300">
+                        <th className="py-2 px-3 text-left">Ligne &amp; Libellé</th>
+                        <th className="py-2 px-3 text-right">Ouverts (M)</th>
+                        <th className="py-2 px-3 text-right">Engagés (M)</th>
+                        <th className="py-2 px-3 text-right">Exéc.</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {liveAggregation.dafSummary.lignes.slice(0, 5).map((ligne) => (
+                        <tr key={ligne.id} className="hover:bg-[#F0FDF4]/60 dark:hover:bg-slate-800/40">
+                          <td className="py-2 px-3">
+                            <div className="font-mono font-bold text-[#064E3B] dark:text-emerald-300">
+                              {ligne.codeLigne}
+                            </div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate max-w-[220px]">
+                              {ligne.libelle}
+                            </div>
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono">
+                            {(ligne.creditsOuvertsFCFA / 1e6).toFixed(0)}
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono">
+                            {(ligne.engagementsFCFA / 1e6).toFixed(0)}
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono font-black text-[#15803D] dark:text-emerald-400">
+                            {ligne.tauxExecution}%
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Sessions Examens & Alertes Biométriques */}
+              <div className="space-y-4">
+                <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 overflow-hidden">
+                  <div className="bg-[#F0FDF4] dark:bg-slate-800 px-3.5 py-2 border-b border-[#E2E8F0] dark:border-slate-700 flex items-center justify-between">
+                    <span className="text-xs font-black text-[#064E3B] dark:text-emerald-200">
+                      Sessions Examens Nationaux (DEC/OS Live)
+                    </span>
+                    <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+                      {liveAggregation.examensSummary.totalCentres.toLocaleString('fr-FR')} centres
+                    </span>
+                  </div>
+                  <div className="table-responsive">
+                    <table className="camos-data-table w-full text-xs border-collapse tabular-nums">
+                      <thead>
+                        <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[10px] font-extrabold uppercase text-slate-600 dark:text-slate-300">
+                          <th className="py-2 px-3 text-left">Session</th>
+                          <th className="py-2 px-3 text-right">Inscrits</th>
+                          <th className="py-2 px-3 text-right">Centres</th>
+                          <th className="py-2 px-3 text-right">Admissibilité</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {liveAggregation.examensSummary.sessions.map((sess) => (
+                          <tr key={sess.code} className="hover:bg-[#F0FDF4]/60 dark:hover:bg-slate-800/40">
+                            <td className="py-2 px-3">
+                              <div className="font-bold text-slate-900 dark:text-white">{sess.code}</div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400">{sess.cycle}</div>
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono">
+                              {sess.candidatsInscrits.toLocaleString('fr-FR')}
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono">
+                              {sess.centresExamens.toLocaleString('fr-FR')}
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono font-black text-[#064E3B] dark:text-emerald-300">
+                              {sess.tauxAdmissibilitePct}%
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Alertes Nominatives Biométrie & Cantines/Logistique critiques */}
+                <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700 overflow-hidden">
+                  <div className="bg-[#F0FDF4] dark:bg-slate-800 px-3.5 py-2 border-b border-[#E2E8F0] dark:border-slate-700 flex items-center justify-between">
+                    <span className="text-xs font-black text-[#064E3B] dark:text-emerald-200">
+                      Vigilances Directes Terrain (Biométrie, Cantines &amp; Logistique)
+                    </span>
+                    <span className="text-[11px] font-mono font-bold text-[#B91C1C] dark:text-rose-400 tabular-nums">
+                      {liveAggregation.biometrieSummary.alertesNominatives.length} RH ·{' '}
+                      {liveAggregation.cantinesSummary.cantinesCritiques} cantines
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                    {liveAggregation.biometrieSummary.alertesNominatives.slice(0, 2).map((pers) => (
+                      <div key={pers.id} className="px-3.5 py-2 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-bold text-slate-900 dark:text-white truncate">
+                            [CPB-MEN] {pers.prenom} {pers.nom} · {pers.region}
+                          </div>
+                          <div className="text-[11px] text-rose-700 dark:text-rose-400 truncate">
+                            {pers.alerteControle || pers.statutBiometrique}
+                          </div>
+                        </div>
+                        <span className="font-mono font-bold text-slate-800 dark:text-slate-200 tabular-nums shrink-0">
+                          {pers.economiePotentielleFcfa
+                            ? `${(pers.economiePotentielleFcfa / 1e6).toFixed(1)} M`
+                            : pers.statutBiometrique}
+                        </span>
+                      </div>
+                    ))}
+                    {liveAggregation.cantinesSummary.cantines
+                      .filter(
+                        (c) =>
+                          c.statutFonctionnement === 'STOCK_CRITIQUE' ||
+                          c.statutFonctionnement === 'RUPTURE_IMMINENTE'
+                      )
+                      .slice(0, 2)
+                      .map((cant) => (
+                        <div key={cant.id} className="px-3.5 py-2 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 dark:text-white truncate">
+                              [Cantine] {cant.etablissementNom} · {cant.region}
+                            </div>
+                            <div className="text-[11px] text-amber-700 dark:text-amber-400">
+                              {cant.effectifRationnaires} rationnaires · Autonomie {cant.stockJoursRestants} j
+                            </div>
+                          </div>
+                          <span className="font-mono font-bold text-amber-800 dark:text-amber-300 shrink-0">
+                            {cant.statutFonctionnement}
+                          </span>
+                        </div>
+                      ))}
+                    {liveAggregation.logistiqueSummary.stocks
+                      .filter((s) => s.quantiteDisponible < s.seuilCritique)
+                      .slice(0, 2)
+                      .map((stk) => (
+                        <div key={stk.id} className="px-3.5 py-2 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 dark:text-white truncate">
+                              [Stock] {stk.designation}
+                            </div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                              {stk.entrepotPrincipal} · Seuil critique {stk.seuilCritique.toLocaleString('fr-FR')}
+                            </div>
+                          </div>
+                          <span className="font-mono font-bold text-rose-700 dark:text-rose-400 tabular-nums shrink-0">
+                            {stk.quantiteDisponible.toLocaleString('fr-FR')} dispo
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -1977,7 +2732,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
           onNotify={notify}
           onOpenDialogueWithActor={(actorStructure, systemId) => {
             setPrefillDialogueFilter({ actorStructure, systemId });
-            setActiveTab('camos_dialogue_acteurs');
+            selectTab('camos_dialogue_acteurs');
           }}
         />
       )}
@@ -2005,7 +2760,7 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
           onNotify={notify}
           onOpenDialogueWithActor={(actorStructure, linkedId) => {
             setPrefillDialogueFilter({ actorStructure, systemId: linkedId });
-            setActiveTab('camos_dialogue_acteurs');
+            selectTab('camos_dialogue_acteurs');
           }}
           initialLinkedEntityFilter={prefillActorPerfFilter}
         />
@@ -2018,6 +2773,19 @@ export const ModuleCamosPrimature: React.FC<ModuleCamosPrimatureProps> = ({
           protocols={protocols}
           onProtocolsChange={setProtocols}
           onNotify={notify}
+        />
+      )}
+
+      {/* SOUS-MODULE 11 : SUIVI-ÉVALUATION, APPRENTISSAGE & LEÇONS APPRISES (MINISTÈRES VS PARTENAIRES) */}
+      {activeTab === 'camos_meal_apprentissage' && (
+        <CamosMealSeparationPanel
+          currentUser={currentUser}
+          lessons={mealLessons}
+          ministries={ministries}
+          partners={partners}
+          onLessonsChange={setMealLessons}
+          onNotify={notify}
+          initialVolet={mealVoletPref}
         />
       )}
     </div>

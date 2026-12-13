@@ -168,7 +168,8 @@ html:not(.dark) #root {
   color: #0f172a;
 }
 
-/* Typographies nettes en mode clair (rehausse les gris trop pâles sans casser les textes blancs des boutons colorés) */
+/* Typographies nettes en mode clair (rehausse les gris trop pâles sur fonds clairs sans dégrader les conteneurs institutionnels sombres) */
+html:not(.dark) :not([data-camos-rail="true"]):not(.bg-\[\#064E3B\]):not(.bg-\[\#065F46\]):not(.bg-\[\#047857\]):not(.bg-slate-900):not(.bg-slate-950):not(.bg-slate-800) > .text-slate-900,
 html:not(.dark) .text-slate-900,
 html:not(.dark) .text-slate-800 {
   color: #0f172a;
@@ -188,6 +189,12 @@ html:not(.dark) .text-slate-500 {
 
 html:not(.dark) .text-slate-400 {
   color: #475569;
+}
+
+/* Maintenir un contraste élevé (>= 4.5:1) à l'intérieur des conteneurs institutionnels sombres en mode clair */
+html:not(.dark) :is([data-camos-rail="true"], .bg-\[\#064E3B\], .bg-\[\#065F46\], .bg-\[\#047857\], .bg-slate-900, .bg-slate-950, .bg-slate-800) .text-slate-300,
+html:not(.dark) :is([data-camos-rail="true"], .bg-\[\#064E3B\], .bg-\[\#065F46\], .bg-\[\#047857\], .bg-slate-900, .bg-slate-950, .bg-slate-800) .text-slate-400 {
+  color: #d1fae5;
 }
 
 html:not(.dark) input,
@@ -251,12 +258,12 @@ html.dark #root {
   color-scheme: dark;
 }
 
-/* Neutralisation des fonds blancs ou beiges/pastels directs en mode sombre */
-html.dark .bg-white,
-html.dark [class*="bg-[#F"],
-html.dark [class*="bg-[#f"],
-html.dark [class*="bg-[#E"],
-html.dark [class*="bg-[#e"] {
+/* Neutralisation des fonds blancs ou beiges/pastels directs en mode sombre (sans casser les boutons/badges explicitement typés) */
+html.dark .bg-white:not(button):not([class*="dark:bg-"]),
+html.dark [class*="bg-[#F"]:not(button):not([class*="dark:bg-"]),
+html.dark [class*="bg-[#f"]:not(button):not([class*="dark:bg-"]),
+html.dark [class*="bg-[#E"]:not(button):not([class*="dark:bg-"]),
+html.dark [class*="bg-[#e"]:not(button):not([class*="dark:bg-"]) {
   background-color: #1e293b !important;
   color: #f8fafc !important;
 }
@@ -638,4 +645,263 @@ header button,
   text-shadow: none !important;
 }
 
+/* ==========================================================================
+   6. THÈME GLOBAL INSTITUTIONNEL "CAMOS PRIMATURE — VERT SOUVERAIN" (WCAG 2.2 AA)
+   Variables : --camos-primary / --camos-navy (#064E3B) · --camos-accent / --camos-ochre (#15803D) · --camos-surface (#FFFFFF)
+   ========================================================================== */
+:root,
+html[data-sahel-theme="camos-primature"] {
+  --camos-bg: #F8FAFC;
+  --camos-surface: #FFFFFF;
+  --camos-border: #E2E8F0;
+  --camos-primary: #064E3B;
+  --camos-primary-hover: #065F46;
+  --camos-accent: #15803D;
+  --camos-accent-hover: #166534;
+  --camos-accent-soft: #ECFDF5;
+  --camos-navy: #064E3B;
+  --camos-navy-hover: #065F46;
+  --camos-ochre: #15803D;
+  --camos-ochre-hover: #166534;
+  --camos-ochre-aa: #15803D;
+  --camos-ochre-soft: #ECFDF5;
+  --camos-emerald: #15803D;
+  --camos-amber: #B45309;
+  --camos-crimson: #B91C1C;
+  --camos-shadow-card: 0 1px 3px rgba(6, 78, 59, 0.06);
+}
 
+html[data-sahel-theme="camos-primature"]:not(.dark) {
+  background-color: var(--camos-bg);
+  color: #0F172A;
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) body,
+html[data-sahel-theme="camos-primature"]:not(.dark) #root {
+  background-color: var(--camos-bg);
+  color: #0F172A;
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Tabular-nums global sur chiffres, KPIs, budgets FCFA et tableaux */
+.tabular-nums,
+table,
+table td,
+table th,
+[data-metric],
+.camos-kpi-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+}
+
+@layer base {
+  html[data-sahel-theme="camos-primature"] main table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "cv05" 1;
+  }
+
+  html[data-sahel-theme="camos-primature"] main table th,
+  html[data-sahel-theme="camos-primature"] main table td {
+    padding: 0.625rem 0.75rem;
+    vertical-align: middle;
+    line-height: 1.4;
+  }
+
+  html[data-sahel-theme="camos-primature"] main table thead th {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+/* Cartes, panneaux & tableaux en mode clair : fond blanc pur (--camos-surface #FFFFFF), bordure #E2E8F0, --camos-shadow-card
+   Exclut explicitement les boutons, liens, dégradés, fonds translucides (bg-black/*, bg-white/*) et surfaces colorées */
+html[data-sahel-theme="camos-primature"]:not(.dark) main .bg-white:not(button):not(a):not([role="button"]),
+html[data-sahel-theme="camos-primature"]:not(.dark) main .camos-card,
+html[data-sahel-theme="camos-primature"]:not(.dark) main :is(div, section, article)[class*="rounded-"].border:not([class*="bg-"]):not([class*="from-"]):not([class*="via-"]):not([class*="to-"]) {
+  background-color: var(--camos-surface);
+  border-color: var(--camos-border);
+  box-shadow: var(--camos-shadow-card);
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) main table {
+  background-color: var(--camos-surface);
+  border-color: var(--camos-border);
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) main table thead,
+html[data-sahel-theme="camos-primature"]:not(.dark) main table thead tr:not([class*="bg-[#064E3B]"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-slate-9"]) {
+  background-color: #F0FDF4;
+  color: #064E3B;
+  border-bottom: 1.5px solid #CBD5E1;
+}
+
+html.dark[data-sahel-theme="camos-primature"] main table thead,
+html.dark[data-sahel-theme="camos-primature"] main table thead tr:not([class*="bg-[#064E3B]"]):not([class*="bg-emerald-9"]) {
+  background-color: rgba(30, 41, 59, 0.92);
+  color: #A7F3D0;
+  border-bottom: 1.5px solid #334155;
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) main table th,
+html[data-sahel-theme="camos-primature"]:not(.dark) main table td {
+  border-color: var(--camos-border);
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) main table tbody tr:hover {
+  background-color: #F0FDF4;
+}
+
+html.dark[data-sahel-theme="camos-primature"] main table tbody tr:hover {
+  background-color: rgba(6, 78, 59, 0.22);
+}
+
+/* Ergonomie & Densité UI/UX soignée : réduction des espaces superflus dans les cartes, fiches et tableaux */
+html[data-sahel-theme="camos-primature"] main .space-y-6 {
+  row-gap: 0.875rem;
+}
+
+html[data-sahel-theme="camos-primature"] main .space-y-5 {
+  row-gap: 0.75rem;
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) .table-responsive {
+  background-color: var(--camos-surface);
+  border: 1px solid var(--camos-border);
+  box-shadow: var(--camos-shadow-card);
+  border-radius: 0.75rem;
+}
+
+html.dark[data-sahel-theme="camos-primature"] .table-responsive {
+  background-color: #0F172A;
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+}
+
+.camos-data-table th,
+.camos-data-table td {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+  vertical-align: middle;
+}
+
+.camos-data-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.camos-data-table tfoot td,
+.camos-data-table tfoot th {
+  border-top: 1.5px solid #CBD5E1;
+  font-weight: 700;
+}
+
+html.dark .camos-data-table tfoot td,
+html.dark .camos-data-table tfoot th {
+  border-top-color: #334155;
+}
+
+/* Formulaires & Fiches de saisie nets et confortables */
+html[data-sahel-theme="camos-primature"]:not(.dark) main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea),
+html[data-sahel-theme="camos-primature"]:not(.dark) [role="dialog"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-color: #CBD5E1;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus,
+html[data-sahel-theme="camos-primature"]:not(.dark) [role="dialog"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus {
+  border-color: var(--camos-accent);
+}
+
+/* Modales et boîtes de dialogue : fond blanc pur (--camos-surface #FFFFFF), bordure #E2E8F0, --camos-shadow-card */
+html[data-sahel-theme="camos-primature"]:not(.dark) [role="dialog"]:not(.inset-0),
+html[data-sahel-theme="camos-primature"]:not(.dark) [aria-modal="true"]:not(.inset-0),
+html[data-sahel-theme="camos-primature"]:not(.dark) [role="dialog"].inset-0 > div,
+html[data-sahel-theme="camos-primature"]:not(.dark) [aria-modal="true"].inset-0 > div,
+html[data-sahel-theme="camos-primature"]:not(.dark) .fixed.inset-0.z-50 > [class*="rounded-"],
+html[data-sahel-theme="camos-primature"]:not(.dark) .fixed.inset-0.z-50 > .bg-white,
+html[data-sahel-theme="camos-primature"]:not(.dark) .camos-modal {
+  background-color: var(--camos-surface) !important;
+  border: 1px solid var(--camos-border) !important;
+  box-shadow: var(--camos-shadow-card) !important;
+}
+
+/* En-têtes d'application & barre de commandes */
+html[data-sahel-theme="camos-primature"]:not(.dark) header {
+  background-color: var(--camos-surface);
+  border-color: var(--camos-border);
+}
+
+/* Éléments institutionnels en Vert Souverain (--camos-primary #064E3B) */
+html[data-sahel-theme="camos-primature"]:not(.dark) button.bg-slate-900,
+html[data-sahel-theme="camos-primature"]:not(.dark) button.bg-slate-950,
+html[data-sahel-theme="camos-primature"]:not(.dark) .btn-theme-primary,
+html[data-sahel-theme="camos-primature"]:not(.dark) .bg-theme-accent,
+html[data-sahel-theme="camos-primature"]:not(.dark) main .bg-slate-900:not([class*="bg-slate-900/"]) {
+  background-color: var(--camos-primary) !important;
+  color: var(--camos-surface) !important;
+  border-color: var(--camos-primary) !important;
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) button.bg-slate-900:hover,
+html[data-sahel-theme="camos-primature"]:not(.dark) button.bg-slate-950:hover,
+html[data-sahel-theme="camos-primature"]:not(.dark) .btn-theme-primary:hover,
+html[data-sahel-theme="camos-primature"]:not(.dark) .bg-theme-accent:hover {
+  background-color: var(--camos-primary-hover) !important;
+}
+
+/* États actifs & indicateurs de sélection en Vert Émeraude (--camos-accent #15803D) */
+html[data-sahel-theme="camos-primature"]:not(.dark) .windowmen-ribbon-tab.active,
+html[data-sahel-theme="camos-primature"]:not(.dark) [role="tab"][aria-selected="true"] {
+  color: var(--camos-accent) !important;
+  border-bottom-color: var(--camos-accent) !important;
+  background-color: var(--camos-accent-soft) !important;
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) [data-camos-rail="true"] button[aria-current="true"] {
+  background-color: var(--camos-accent) !important;
+  color: var(--camos-surface) !important;
+}
+
+html[data-sahel-theme="camos-primature"]:not(.dark) [data-camos-panel="true"] button[aria-current="page"] {
+  color: var(--camos-primary) !important;
+}
+
+/* WCAG 2.2 AA : Focus clavier net (--camos-accent #15803D) sur tous les contrôles interactifs */
+html[data-sahel-theme="camos-primature"] :is(button, a, input, select, textarea, [role="button"], [role="switch"], [tabindex]):focus-visible {
+  outline: 2px solid var(--camos-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Protection du Rail Niveau 1 (--camos-primary #064E3B) et du Panneau Niveau 2 (--camos-surface #FFFFFF) */
+[data-camos-rail="true"] {
+  background-color: var(--camos-primary, #064E3B) !important;
+  color: var(--camos-surface, #FFFFFF) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+[data-camos-rail="true"] :focus-visible {
+  outline: 2px solid var(--camos-surface) !important;
+  outline-offset: 2px;
+}
+
+html:not(.dark) [data-camos-panel="true"] {
+  background-color: var(--camos-surface) !important;
+  border-color: var(--camos-border) !important;
+  box-shadow: var(--camos-shadow-card);
+}
+
+html.dark aside[data-camos-shell="true"] {
+  background-color: #0F172A !important;
+}
+
+html.dark [data-camos-panel="true"] {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+}

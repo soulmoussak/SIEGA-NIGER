@@ -44,6 +44,10 @@ import { MinisterialPdfExportService } from '../../utils/ministerialPdfExport';
 import { MoteurPredictionRecrutementView } from '../prospective/MoteurPredictionRecrutementView';
 import { CrossModuleAnalyticsService } from '../../services/crossModuleAnalyticsService';
 import { D3StatisticalCorrelationPanel } from '../analytics/D3StatisticalCorrelationPanel';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface ModuleProspectiveStrategiqueProps {
   currentUser: SIGEAUser;
@@ -353,67 +357,61 @@ export const ModuleProspectiveStrategique: React.FC<ModuleProspectiveStrategique
         </div>
       )}
 
-      {/* En-tête du Module compatible Thème Clair / Sombre / OS */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 shadow-xs">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-700">
-              Prospective Stratégique 10 Ans (2026 - 2035)
-            </span>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700">
-              Démographie Sahélienne · PDES & ODD 4
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <TrendingUp className="w-6 h-6 text-blue-700 dark:text-blue-400" />
-            <span>Module de Prospective Stratégique Décennale</span>
-          </h1>
-          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm max-w-3xl mt-1">
-            Modélisation dynamique Recharts des flux démographiques du Niger (~3,84 %/an) : projection des effectifs scolarisés,
-            besoins régionaux de recrutement d'enseignants et trajectoire de résorption des classes paillotes jusqu'en 2035.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setIsScenarioModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-all cursor-pointer whitespace-nowrap"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Enregistrer Scénario & Cible</span>
-          </button>
-          <button
-            onClick={handleExportProspectivePdf}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition-all cursor-pointer whitespace-nowrap"
-          >
-            <FileDown className="w-4 h-4" />
-            <span>Export Rapport Décennal PDF</span>
-          </button>
-        </div>
-      </div>
+      {/* En-tête officiel CAMOS Vert Souverain */}
+      <InstitutionalHeaderBanner
+        icon={TrendingUp}
+        headingAs="h1"
+        kickerSegments={[
+          'Prospective Stratégique 10 Ans (2026 - 2035)',
+          'Démographie Sahélienne · PDES & ODD 4'
+        ]}
+        kickerHighlight="Modélisation Décennale"
+        title="Module de Prospective Stratégique Décennale"
+        description="Modélisation dynamique des flux démographiques du Niger (~3,84 %/an) : projection des effectifs scolarisés, besoins régionaux de recrutement d'enseignants et trajectoire de résorption des classes paillotes jusqu'en 2035."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setIsScenarioModalOpen(true)}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+            >
+              <PlusCircle className="w-3.5 h-3.5 text-[#15803D]" />
+              <span>Enregistrer Scénario &amp; Cible</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportProspectivePdf}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
+            >
+              <FileDown className="w-3.5 h-3.5 text-emerald-200" />
+              <span>Export Rapport Décennal PDF</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Bandeau de calibration temps réel inter-modules pour fiabiliser les projections */}
       {(() => {
         const obs = CrossModuleAnalyticsService.getGlobalObservatorySnapshot();
         const alerts = CrossModuleAnalyticsService.getCrossModuleCorrelations();
         return (
-          <div className="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+          <div className="p-3.5 rounded-xl border border-[#BBF7D0] dark:border-emerald-800 bg-[#F0FDF4] dark:bg-emerald-950/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
             <div className="space-y-0.5">
-              <div className="font-black text-emerald-950 dark:text-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <div className="font-black text-[#064E3B] dark:text-emerald-200 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#15803D] dark:text-emerald-400 shrink-0" />
                 <span>Calibration 2026 Vérifiée Inter-Modules (Fiabilité IFD : {obs.indiceFiabiliteDonneesGlobal}% · IQSE : {obs.indiceQualiteServiceGlobal}%)</span>
               </div>
-              <p className="text-emerald-900/90 dark:text-emerald-200/80">
-                Base active : {obs.totalElevesCouverts.toLocaleString('fr-FR')} élèves · {obs.totalEnseignantsActifs.toLocaleString('fr-FR')} enseignants · {obs.totalElevesPdiSuivis.toLocaleString('fr-FR')} PDI intégrés · {alerts.length} signaux d'anticipation actifs.
+              <p className="text-slate-700 dark:text-emerald-200/80 tabular-nums">
+                Base active : {obs.totalElevesCouverts.toLocaleString('fr-FR')} élèves · {obs.totalEnseignantsActifs.toLocaleString('fr-FR')} enseignants · {obs.totalElevesPdiSuivis.toLocaleString('fr-FR')} PDI intégrés · {alerts.length} signaux d&apos;anticipation actifs.
               </p>
             </div>
             {onNavigateToModule && (
               <button
                 type="button"
                 onClick={() => onNavigateToModule('DATA_ANALYTICS', 'ana_observatoire')}
-                className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shrink-0 cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
               >
-                Simuler Planification Détaillée (What-If) →
+                <span>Simuler Planification Détaillée (What-If) →</span>
               </button>
             )}
           </div>

@@ -33,6 +33,11 @@ import {
   SignalementEthiqueAgent,
   AutoEvaluationCultureEthique
 } from '../../../services/risquesEthiqueService';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface ModuleControleRisquesEthiqueProps {
   currentUser: SIGEAUser;
@@ -130,125 +135,119 @@ export const ModuleControleRisquesEthique: React.FC<ModuleControleRisquesEthique
       )}
 
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-3 py-1 rounded-full text-[10px] font-black tracking-wider uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                Direction du Contrôle des Risques & Déontologie
-              </span>
-              <span className="text-xs text-slate-300">Gouvernance & Intégrité Républicaine</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              <Scale className="w-8 h-8 text-indigo-400" />
-              Direction du Contrôle des Risques et Éthique (DCRE)
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-              Cartographie dynamique des vulnérabilités opérationnelles inter-services (DRH, DAF, DEP, DREN), canal d'alerte déontologique hautement sécurisé pour les agents, et baromètre d'auto-évaluation de la culture organisationnelle.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
+      <InstitutionalHeaderBanner
+        icon={Scale}
+        kickerSegments={[
+          'Direction du Contrôle des Risques & Déontologie',
+          'Gouvernance & Intégrité Républicaine'
+        ]}
+        title="Direction du Contrôle des Risques et Éthique (DCRE)"
+        description="Cartographie dynamique des vulnérabilités opérationnelles inter-services (DRH, DAF, DEP, DREN), canal d'alerte déontologique hautement sécurisé pour les agents, et baromètre d'auto-évaluation de la culture organisationnelle."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => setShowSignalementModal(true)}
-              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition shadow-md flex items-center gap-2 cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
             >
-              <Lock className="w-4 h-4" />
-              Signalement Déontologique Sécurisé
+              <Lock className="w-3.5 h-3.5" />
+              <span>Signalement Déontologique Sécurisé</span>
             </button>
             <button
+              type="button"
               onClick={() => showToast('Rapport de synthèse Éthique & Risques exporté pour le Ministre.')}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs transition border border-white/15 flex items-center gap-2 cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Download className="w-4 h-4" />
-              Rapport Risques (PDF)
+              <Download className="w-3.5 h-3.5" />
+              <span>Rapport Risques (PDF)</span>
             </button>
-          </div>
-        </div>
-
-        {/* 4 Indicateurs Clés */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10">
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-indigo-300 text-xs font-semibold">
-              <AlertTriangle className="w-4 h-4" />
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 tabular-nums">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="flex items-center gap-2 text-emerald-100 text-xs font-semibold">
+              <AlertTriangle className="w-4 h-4 text-emerald-300" />
               <span>Risques Cartographiés</span>
             </div>
             <div className="text-xl font-black text-white mt-1">{risques.length}</div>
-            <p className="text-[10px] text-slate-300">
+            <p className="text-[10px] text-emerald-200">
               {risques.filter(r => r.niveauRisque === 'CRITIQUE').length} critiques prioritaires
             </p>
           </div>
 
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-rose-300 text-xs font-semibold">
-              <Lock className="w-4 h-4" />
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="flex items-center gap-2 text-rose-200 text-xs font-semibold">
+              <Lock className="w-4 h-4 text-rose-300" />
               <span>Canal Déontologique</span>
             </div>
             <div className="text-xl font-black text-white mt-1">{signalements.length}</div>
-            <p className="text-[10px] text-slate-300">Dossiers protégés & scellés</p>
+            <p className="text-[10px] text-emerald-200">Dossiers protégés &amp; scellés</p>
           </div>
 
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold">
-              <Award className="w-4 h-4" />
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="flex items-center gap-2 text-emerald-100 text-xs font-semibold">
+              <Award className="w-4 h-4 text-emerald-300" />
               <span>Indice Intégrité Moyen</span>
             </div>
             <div className="text-xl font-black text-white mt-1">
               {Math.round(evaluations.reduce((sum, e) => sum + e.noteGlobaleTransparence, 0) / evaluations.length)}/100
             </div>
-            <p className="text-[10px] text-slate-300">Baromètre inter-directions</p>
+            <p className="text-[10px] text-emerald-200">Baromètre inter-directions</p>
           </div>
 
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold">
-              <CheckCircle2 className="w-4 h-4" />
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="flex items-center gap-2 text-amber-200 text-xs font-semibold">
+              <CheckCircle2 className="w-4 h-4 text-amber-300" />
               <span>Atténuation Opérationnelle</span>
             </div>
             <div className="text-xl font-black text-white mt-1">
               {risques.filter(r => r.statutMaitrise === 'MAITRISE' || r.statutMaitrise === 'EN_COURS_ATTENUATION').length} / {risques.length}
             </div>
-            <p className="text-[10px] text-slate-300">Mesures correctives actives</p>
+            <p className="text-[10px] text-emerald-200">Mesures correctives actives</p>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Onglets */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2">
-        <div className="flex flex-wrap items-center gap-2 ">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={() => setActiveTab('MATRICE_RISQUES')}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs transition cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs transition cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
               activeTab === 'MATRICE_RISQUES'
-                ? 'bg-slate-900 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+                : 'bg-white text-slate-700 hover:bg-slate-50 border-slate-200'
             }`}
           >
-            <ShieldAlert className="w-4 h-4" />
+            <ShieldAlert className="w-3.5 h-3.5" />
             <span>Matrice des Risques Inter-Services ({risques.length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('SIGNALEMENTS_ETHIQUE')}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs transition cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs transition cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
               activeTab === 'SIGNALEMENTS_ETHIQUE'
-                ? 'bg-slate-900 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+                : 'bg-white text-slate-700 hover:bg-slate-50 border-slate-200'
             }`}
           >
-            <Lock className="w-4 h-4" />
-            <span>Base Déontologique & Signalements ({signalements.length})</span>
+            <Lock className="w-3.5 h-3.5" />
+            <span>Base Déontologique &amp; Signalements ({signalements.length})</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('CULTURE_ORGANISATIONNELLE')}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs transition cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs transition cursor-pointer flex items-center gap-2 border whitespace-nowrap ${
               activeTab === 'CULTURE_ORGANISATIONNELLE'
-                ? 'bg-slate-900 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+                : 'bg-white text-slate-700 hover:bg-slate-50 border-slate-200'
             }`}
           >
-            <Award className="w-4 h-4" />
+            <Award className="w-3.5 h-3.5" />
             <span>Auto-Évaluation de la Culture ({evaluations.length} Directions)</span>
           </button>
         </div>
@@ -284,10 +283,10 @@ export const ModuleControleRisquesEthique: React.FC<ModuleControleRisquesEthique
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredRisques.map((r) => (
-              <div key={r.id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4 hover:border-indigo-300 transition">
+              <div key={r.id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4 hover:border-emerald-400 transition">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                    <span className="font-mono text-[10px] font-bold text-[#064E3B] bg-emerald-50 px-2 py-0.5 rounded-md">
                       {r.codeRisque}
                     </span>
                     <h4 className="text-sm font-black text-slate-900 mt-1">{r.intituleRisque}</h4>
@@ -316,7 +315,7 @@ export const ModuleControleRisquesEthique: React.FC<ModuleControleRisquesEthique
                   <span className="text-[10px] text-slate-500 font-bold block mb-1">Directions impliquées :</span>
                   <div className="flex flex-wrap gap-1">
                     {r.directionsImpactees.map(d => (
-                      <span key={d} className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 text-[10px] font-bold">
+                      <span key={d} className="px-2 py-0.5 rounded-md bg-emerald-50 text-[#064E3B] text-[10px] font-bold">
                         {d}
                       </span>
                     ))}
@@ -347,24 +346,23 @@ export const ModuleControleRisquesEthique: React.FC<ModuleControleRisquesEthique
       {/* ONGLET 2 : BASE DE DONNÉES DÉONTOLOGIQUE */}
       {activeTab === 'SIGNALEMENTS_ETHIQUE' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <Lock className="w-5 h-5 text-rose-600" />
-                Registre Scellé des Signalements Déontologiques (Loi 2007-26)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Protection absolue de l'identité des agents déclarants. Tout accès est consigné dans le journal inaltérable WORM.
-              </p>
-            </div>
-            <button
-              onClick={() => setShowSignalementModal(true)}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-xs"
-            >
-              <Plus className="w-4 h-4" />
-              Nouveau Signalement Confidentiel
-            </button>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Lock}
+            kickerSegments={['Canal Déontologique DCRE', 'Loi 2007-26', 'Journal WORM']}
+            title="Registre Scellé des Signalements Déontologiques"
+            description="Protection absolue de l'identité des agents déclarants. Tout accès est consigné dans le journal inaltérable WORM."
+            actions={
+              <button
+                type="button"
+                onClick={() => setShowSignalementModal(true)}
+                className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Nouveau Signalement Confidentiel</span>
+              </button>
+            }
+          />
 
           <div className="space-y-3">
             {signalements.map((s) => (
@@ -420,13 +418,13 @@ export const ModuleControleRisquesEthique: React.FC<ModuleControleRisquesEthique
               <div key={ev.codeDirection} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-mono font-bold text-[#064E3B] bg-emerald-50 px-2 py-0.5 rounded-md">
                       {ev.codeDirection}
                     </span>
                     <h4 className="text-sm font-black text-slate-900 mt-1">{ev.nomDirection}</h4>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-black text-indigo-900">{ev.noteGlobaleTransparence}</span>
+                    <span className="text-2xl font-black text-[#064E3B] tabular-nums">{ev.noteGlobaleTransparence}</span>
                     <span className="text-[10px] text-slate-400 block">/ 100</span>
                   </div>
                 </div>
@@ -438,7 +436,7 @@ export const ModuleControleRisquesEthique: React.FC<ModuleControleRisquesEthique
                       <strong className="text-slate-800">{ev.dimensions.transparenceGestion}%</strong>
                     </div>
                     <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-indigo-600 h-full rounded-full" style={{ width: `${ev.dimensions.transparenceGestion}%` }} />
+                      <div className="bg-[#064E3B] h-full rounded-full" style={{ width: `${ev.dimensions.transparenceGestion}%` }} />
                     </div>
                   </div>
 
@@ -603,13 +601,13 @@ export const ModuleControleRisquesEthique: React.FC<ModuleControleRisquesEthique
                 <button
                   type="button"
                   onClick={() => setShowSignalementModal(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold cursor-pointer"
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black cursor-pointer shadow-sm"
+                  className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
                 >
                   Sceller et Transmettre
                 </button>

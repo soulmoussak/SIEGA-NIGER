@@ -35,6 +35,11 @@ import { useSahelianTheme } from '../../context/ThemeContext';
 import { ModuleInterconnectionBar } from '../common/ModuleInterconnectionBar';
 import { ActiveModuleId } from '../layout/Sidebar';
 import { PRESET_USERS } from '../../data/masterData';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface AbsenceDeclaration {
   id: string;
@@ -392,34 +397,25 @@ export const ModuleGestionRemplacements: React.FC<ModuleGestionRemplacementsProp
       />
 
       {/* En-tête */}
-      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden border border-blue-700/40">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
-              <Navigation className="w-3.5 h-3.5" />
-              Direction des Ressources Humaines (DRH/MEN) • Guichet d'Urgence Continuité
-            </div>
-            <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              Gestion Intelligente des Remplacements & Suppléances
-            </h1>
-            <p className="text-blue-200/90 text-sm max-w-3xl">
-              Affectation automatisée en temps réel d'enseignants suppléants en cas d'absence imprévue.
-              Algorithme de ciblage par proximité géographique (géolocalisation GPS), habilitation disciplinaire et statut contractuel.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+      <InstitutionalHeaderBanner
+        icon={Navigation}
+        kickerSegments={['Direction des Ressources Humaines (DRH/MEN)', "Guichet d'Urgence Continuité"]}
+        title="Gestion Intelligente des Remplacements & Suppléances"
+        description="Affectation automatisée en temps réel d'enseignants suppléants en cas d'absence imprévue. Algorithme de ciblage par proximité géographique (géolocalisation GPS), habilitation disciplinaire et statut contractuel."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => {
                 showToast('📋 Téléchargement du Bulletin Quotidien des Suppléances et Continuité Pédagogique (Format PDF Officiel)');
               }}
-              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-sm"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Printer className="w-4 h-4" />
-              Éditer Rapport d'Urgence
+              <Printer className="w-3.5 h-3.5" />
+              <span>Éditer Rapport d&apos;Urgence</span>
             </button>
             <button
+              type="button"
               onClick={() => {
                 const nonCouvertes = absences.filter(a => a.statut === 'NON_COUVERT');
                 if (nonCouvertes.length === 0) {
@@ -428,81 +424,83 @@ export const ModuleGestionRemplacements: React.FC<ModuleGestionRemplacementsProp
                   nonCouvertes.forEach(a => handleAffectationAutomatique(a));
                 }
               }}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 text-xs font-black transition flex items-center gap-2 shadow-lg shadow-amber-900/30 cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
             >
-              <Zap className="w-4 h-4" />
-              Lancer Auto-Affectation Globale
+              <Zap className="w-3.5 h-3.5" />
+              <span>Lancer Auto-Affectation Globale</span>
             </button>
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/15">
+            <div className="text-[11px] text-emerald-200 font-semibold">Absences Signalées</div>
+            <div className="text-xl font-black text-white mt-0.5 tabular-nums">{absences.length}</div>
+            <div className="text-[10px] text-emerald-100/80 mt-0.5">Dont 1 longue durée (maternité)</div>
           </div>
-        </div>
-
-        {/* Chiffres clés */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-blue-700/50">
-          <div className="bg-black/25 backdrop-blur-sm p-3 rounded-xl border border-white/10">
-            <div className="text-xs text-blue-300 font-medium">Absences Signalées</div>
-            <div className="text-2xl font-black text-white mt-0.5">{absences.length}</div>
-            <div className="text-[11px] text-blue-200/70 mt-1">Dont 1 longue durée (maternité)</div>
-          </div>
-          <div className="bg-black/25 backdrop-blur-sm p-3 rounded-xl border border-white/10">
-            <div className="text-xs text-blue-300 font-medium">Postes Non Couverts</div>
-            <div className="text-2xl font-black text-rose-400 mt-0.5">
+          <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/15">
+            <div className="text-[11px] text-emerald-200 font-semibold">Postes Non Couverts</div>
+            <div className="text-xl font-black text-rose-300 mt-0.5 tabular-nums">
               {absences.filter(a => a.statut === 'NON_COUVERT').length}
             </div>
-            <div className="text-[11px] text-rose-200/70 mt-1">Alerte temps réel activée</div>
+            <div className="text-[10px] text-rose-200/80 mt-0.5">Alerte temps réel activée</div>
           </div>
-          <div className="bg-black/25 backdrop-blur-sm p-3 rounded-xl border border-white/10">
-            <div className="text-xs text-blue-300 font-medium">Suppléants Mobilisables</div>
-            <div className="text-2xl font-black text-emerald-400 mt-0.5">
+          <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/15">
+            <div className="text-[11px] text-emerald-200 font-semibold">Suppléants Mobilisables</div>
+            <div className="text-xl font-black text-emerald-300 mt-0.5 tabular-nums">
               {suppleants.filter(s => s.disponible).length} / {suppleants.length}
             </div>
-            <div className="text-[11px] text-emerald-200/70 mt-1">Rayon moyen : 38 km</div>
+            <div className="text-[10px] text-emerald-100/80 mt-0.5">Rayon moyen : 38 km</div>
           </div>
-          <div className="bg-black/25 backdrop-blur-sm p-3 rounded-xl border border-white/10">
-            <div className="text-xs text-blue-300 font-medium">Heures de Cours Sauvées</div>
-            <div className="text-2xl font-black text-amber-400 mt-0.5">69 h / sem</div>
-            <div className="text-[11px] text-amber-200/70 mt-1">Taux de remplacement : 75%</div>
+          <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/15">
+            <div className="text-[11px] text-emerald-200 font-semibold">Heures de Cours Sauvées</div>
+            <div className="text-xl font-black text-amber-300 mt-0.5 tabular-nums">69 h / sem</div>
+            <div className="text-[10px] text-amber-100/80 mt-0.5">Taux de remplacement : 75%</div>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Onglets */}
-      <div className="flex flex-wrap border-b border-slate-200 bg-white rounded-xl p-1 shadow-sm gap-1 ">
+      <div className="flex flex-wrap border border-slate-200 bg-white rounded-xl p-1.5 shadow-2xs gap-1">
         <button
+          type="button"
           onClick={() => setActiveTab('ABSENCES_SIGNALÉES')}
-          className={`flex items-center gap-2 px-5 py-3 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activeTab === 'ABSENCES_SIGNALÉES'
-              ? 'bg-blue-900 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 hover:bg-emerald-50 hover:text-[#064E3B]'
           }`}
         >
           <AlertTriangle className="w-4 h-4" />
           <span>Absences Signalées</span>
-          <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] bg-rose-500 text-white">
+          <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-rose-600 text-white tabular-nums">
             {absences.filter(a => a.statut === 'NON_COUVERT').length} urgentes
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('POOL_REMPLACANTS')}
-          className={`flex items-center gap-2 px-5 py-3 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activeTab === 'POOL_REMPLACANTS'
-              ? 'bg-blue-900 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 hover:bg-emerald-50 hover:text-[#064E3B]'
           }`}
         >
           <UserCheck className="w-4 h-4" />
           <span>Pool des Suppléants & TZR</span>
-          <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] bg-white/20">
+          <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-900 tabular-nums">
             {suppleants.length}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('SIMULATEUR_AFFECTATION')}
-          className={`flex items-center gap-2 px-5 py-3 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activeTab === 'SIMULATEUR_AFFECTATION'
-              ? 'bg-blue-900 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 hover:bg-emerald-50 hover:text-[#064E3B]'
           }`}
         >
           <Navigation className="w-4 h-4" />
@@ -510,11 +508,12 @@ export const ModuleGestionRemplacements: React.FC<ModuleGestionRemplacementsProp
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('STATISTIQUES')}
-          className={`flex items-center gap-2 px-5 py-3 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
             activeTab === 'STATISTIQUES'
-              ? 'bg-blue-900 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 hover:bg-emerald-50 hover:text-[#064E3B]'
           }`}
         >
           <Clock className="w-4 h-4" />
@@ -628,18 +627,20 @@ export const ModuleGestionRemplacements: React.FC<ModuleGestionRemplacementsProp
 
                     {abs.statut === 'NON_COUVERT' ? (
                       <button
+                        type="button"
                         onClick={() => handleAffectationAutomatique(abs)}
-                        className="px-4 py-2.5 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer"
+                        className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                       >
-                        <Zap className="w-4 h-4 text-amber-300" />
+                        <Zap className="w-3.5 h-3.5 text-amber-300" />
                         <span>Affecter Suppléant</span>
                       </button>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => {
                           showToast(`📄 Ordre de mission officiel de ${abs.remplacantNom} téléchargé avec cachet ministériel.`);
                         }}
-                        className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                        className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Ordre de Mission</span>
@@ -765,10 +766,11 @@ export const ModuleGestionRemplacements: React.FC<ModuleGestionRemplacementsProp
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => {
                       showToast(`📞 Contact direct établi avec ${sup.prenom} ${sup.nom}. Fiche de disponibilité envoyée sur WhatsApp.`);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition cursor-pointer"
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                   >
                     Contacter
                   </button>
@@ -782,17 +784,13 @@ export const ModuleGestionRemplacements: React.FC<ModuleGestionRemplacementsProp
       {/* CONTENU ONGLET 3: MATRICE GÉOGRAPHIQUE */}
       {activeTab === 'SIMULATEUR_AFFECTATION' && (
         <div className="space-y-6">
-          <div className="bg-emerald-800 dark:bg-slate-800 text-white rounded-2xl p-6 relative overflow-hidden border border-emerald-900 dark:border-slate-700">
-            <div className="space-y-2 relative z-10">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/15 border border-white/25 text-white inline-block">
-                Cartographie & Distance Routière
-              </span>
-              <h2 className="text-xl font-bold text-white">Matrice d'Affectation selon le Rayon Kilométrique</h2>
-              <p className="text-emerald-100 dark:text-slate-300 text-xs max-w-2xl">
-                La règle de priorité privilégie systématiquement l'enseignant le plus proche du site pour limiter le temps de trajet, réduire les coûts d'indemnités de déplacement et garantir une présence dans la classe sous 24 heures.
-              </p>
-            </div>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="banner"
+            icon={Navigation}
+            kickerSegments={['Cartographie & Distance Routière', 'Priorité Rayon GPS']}
+            title="Matrice d'Affectation selon le Rayon Kilométrique"
+            description="La règle de priorité privilégie systématiquement l'enseignant le plus proche du site pour limiter le temps de trajet, réduire les coûts d'indemnités de déplacement et garantir une présence dans la classe sous 24 heures."
+          />
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <h3 className="text-sm font-bold text-slate-900">

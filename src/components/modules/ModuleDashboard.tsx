@@ -91,6 +91,11 @@ import { CommuneResilienceKpiSection } from '../dashboard/CommuneResilienceKpiSe
 import { VeilleIntelligenceService } from '../../services/veilleIntelligenceService';
 import { D3StatisticalCorrelationPanel } from '../analytics/D3StatisticalCorrelationPanel';
 import { D3MonthlyEnrollmentEvolutionChart } from '../dashboard/D3MonthlyEnrollmentEvolutionChart';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface ModuleDashboardProps {
   currentUser: SIGEAUser;
@@ -1275,140 +1280,130 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
         onOpenDelegationModal={onOpenDelegationModal || (() => setIsDelegationModalOpen(true))}
       />
 
-      {/* 1. EN-TÊTE EXÉCUTIF GOVTECH POUR LE MINISTRE, LA PRIMATURE, LES PTF ET LES ACTEURS */}
-      <div className="bg-slate-900 dark:bg-slate-950 text-white p-5 sm:p-6 rounded-2xl border border-slate-800 shadow-sm space-y-5">
-        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-              <span>République du Niger · Année Scolaire 2026–2027</span>
-              <span className="text-slate-600">·</span>
-              <span className="text-amber-300">8 DREN · 67 DDEP · 266 Communes · 22 890 UEI</span>
-            </div>
-
-            <h2
-              className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight"
-              style={{ textWrap: 'balance' }}
-            >
-              Tableau de Bord Exécutif de l&apos;Éducation Nationale
-            </h2>
-
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {executiveLens === 'MINISTRE' &&
-                'Pilotage régalien consolidé : scolarisation TBS/TNS, parité F/G, déficit d\'encadrement UNESCO, résorption des paillotes et performance inter-directions.'}
-              {executiveLens === 'CAMOS_PTF' &&
-                'Suivi conjoint Primature (CAMOS) & Partenaires Techniques et Financiers (FCSE) : décaissements mutualisés, seuil d\'absorption 75%, ILD et additionnalité État.'}
-              {executiveLens === 'TERRITOIRES' &&
-                'Supervision déconcentrée des 8 DREN/URSE et 266 Communes (ANFICT) : péréquation, continuité pédagogique en zone de crise et réceptions 63m².'}
-              {executiveLens === 'ECOLES' &&
-                'Suivi de proximité des établissements, écoles de villages et CGDES/COGES : présence journalière, cantines, dotations WASH/solaire et kits ESU.'}
-            </p>
-
-            {/* Sélecteur d'angle exécutif + Accès 1 clic Cockpit 3D CAMOS */}
-            <div className="pt-1 flex flex-wrap items-center gap-1.5">
-              {[
-                { id: 'MINISTRE' as const, label: 'Cabinet Ministre & SG' },
-                { id: 'CAMOS_PTF' as const, label: 'Primature CAMOS & PTF' },
-                { id: 'TERRITOIRES' as const, label: '8 DREN & Communes' },
-                { id: 'ECOLES' as const, label: 'Écoles & CGDES' }
-              ].map((lens) => (
-                <button
-                  key={lens.id}
-                  type="button"
-                  onClick={() => setExecutiveLens(lens.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    executiveLens === lens.id
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
-                  }`}
-                >
-                  {lens.label}
-                </button>
-              ))}
-
+      {/* 1. EN-TÊTE EXÉCUTIF GOVTECH (THÈME OFFICIEL VERT SOUVERAIN CAMOS PRIMATURE) */}
+      <InstitutionalHeaderBanner
+        icon={Crown}
+        headingAs="h2"
+        kickerSegments={[
+          'République du Niger',
+          'Année Scolaire 2026–2027'
+        ]}
+        kickerHighlight="8 DREN · 67 DDEP · 266 Communes · 22 890 UEI"
+        title="Tableau de Bord Exécutif de l'Éducation Nationale"
+        description={
+          executiveLens === 'MINISTRE'
+            ? "Pilotage régalien consolidé : scolarisation TBS/TNS, parité F/G, déficit d'encadrement UNESCO, résorption des paillotes et performance inter-directions."
+            : executiveLens === 'CAMOS_PTF'
+              ? "Suivi conjoint Primature (CAMOS) & Partenaires Techniques et Financiers (FCSE) : décaissements mutualisés, seuil d'absorption 75%, ILD et additionnalité État."
+              : executiveLens === 'TERRITOIRES'
+                ? "Supervision déconcentrée des 8 DREN/URSE et 266 Communes (ANFICT) : péréquation, continuité pédagogique en zone de crise et réceptions 63m²."
+                : "Suivi de proximité des établissements, écoles de villages et CGDES/COGES : présence journalière, cantines, dotations WASH/solaire et kits ESU."
+        }
+        actions={
+          <>
+            {[
+              { id: 'MINISTRE' as const, label: 'Cabinet Ministre & SG' },
+              { id: 'CAMOS_PTF' as const, label: 'Primature CAMOS & PTF' },
+              { id: 'TERRITOIRES' as const, label: '8 DREN & Communes' },
+              { id: 'ECOLES' as const, label: 'Écoles & CGDES' }
+            ].map((lens) => (
               <button
+                key={lens.id}
                 type="button"
-                onClick={() => onNavigateToModule('CAMOS_PRIMATURE', 'camos_cockpit_3d')}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                onClick={() => setExecutiveLens(lens.id)}
+                className={
+                  executiveLens === lens.id
+                    ? INSTITUTIONAL_BUTTON_STYLES.heroHighlight
+                    : INSTITUTIONAL_BUTTON_STYLES.heroSecondary
+                }
               >
-                <Landmark className="w-3.5 h-3.5" />
-                <span>Cockpit 3D CAMOS</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                {lens.label}
               </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => onNavigateToModule('CAMOS_PRIMATURE', 'camos_cockpit_3d')}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
+            >
+              <Landmark className="w-3.5 h-3.5" />
+              <span>Cockpit 3D CAMOS</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          </>
+        }
+      >
+        {/* 4 Indicateurs de Synthèse Haute Lisibilité (tabular-nums) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 border border-emerald-200/25 p-2.5 rounded-xl min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              {executiveLens === 'CAMOS_PTF' ? 'Décaissement FCSE' : 'Taux Scolarisation'}
+            </div>
+            <div className="text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
+              {executiveLens === 'CAMOS_PTF' ? '79.3%' : '78.4%'}
+            </div>
+            <div className="text-[11px] text-emerald-200 font-semibold leading-snug">
+              {executiveLens === 'CAMOS_PTF' ? '124.1 / 156.4 Mds FCFA' : '+4.3 pts vs 2023'}
             </div>
           </div>
 
-          {/* 4 Indicateurs de Synthèse Haute Lisibilité (sans backdrop-blur) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2.5 shrink-0 xl:w-[370px]">
-            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
-              <div className="text-[11px] font-medium text-slate-400">
-                {executiveLens === 'CAMOS_PTF' ? 'Décaissement FCSE' : 'Taux Scolarisation'}
-              </div>
-              <div className="text-xl font-black text-amber-300 tabular-nums mt-0.5">
-                {executiveLens === 'CAMOS_PTF' ? '79.3%' : '78.4%'}
-              </div>
-              <div className="text-[11px] text-emerald-400 font-semibold">
-                {executiveLens === 'CAMOS_PTF' ? '124.1 / 156.4 Mds FCFA' : '+4.3 pts vs 2023'}
-              </div>
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 border border-emerald-200/25 p-2.5 rounded-xl min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              {executiveLens === 'CAMOS_PTF' ? 'Absorption DREN' : 'Indice Parité F/G'}
             </div>
-
-            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
-              <div className="text-[11px] font-medium text-slate-400">
-                {executiveLens === 'CAMOS_PTF' ? 'Absorption DREN' : 'Indice Parité F/G'}
-              </div>
-              <div className="text-xl font-black text-white tabular-nums mt-0.5">
-                {executiveLens === 'CAMOS_PTF' ? '81.9%' : '0.92'}
-              </div>
-              <div className="text-[11px] text-slate-300">
-                {executiveLens === 'CAMOS_PTF' ? 'Seuil PTF 75% dépassé' : 'Cible PSEF : 1.00'}
-              </div>
+            <div className="text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
+              {executiveLens === 'CAMOS_PTF' ? '81.9%' : '0.92'}
             </div>
-
-            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
-              <div className="text-[11px] font-medium text-slate-400">
-                {executiveLens === 'ECOLES' ? 'Présence Terrain' : 'Ratio Élèves / Maître'}
-              </div>
-              <div className="text-xl font-black text-white tabular-nums mt-0.5">
-                {executiveLens === 'ECOLES' ? `${presenceToday}%` : '56 : 1'}
-              </div>
-              <div className="text-[11px] text-amber-300 font-medium">
-                {executiveLens === 'ECOLES' ? '22 890 UEI actives' : 'Norme UNESCO 40:1'}
-              </div>
+            <div className="text-[11px] text-emerald-200 font-semibold leading-snug">
+              {executiveLens === 'CAMOS_PTF' ? 'Seuil PTF 75% dépassé' : 'Cible PSEF : 1.00'}
             </div>
+          </div>
 
-            <div className="bg-slate-800/80 border border-slate-700 p-3 rounded-xl">
-              <div className="text-[11px] font-medium text-slate-400">Continuité ESU / Crise</div>
-              <div className="text-xl font-black text-emerald-300 tabular-nums mt-0.5">
-                {resilienceSummary.tauxMoyenContinuitePct}%
-              </div>
-              <div className="text-[11px] text-slate-300 tabular-nums">
-                {resilienceSummary.totalCommunesSuivies} communes ESU
-              </div>
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 border border-emerald-200/25 p-2.5 rounded-xl min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">
+              {executiveLens === 'ECOLES' ? 'Présence Terrain' : 'Ratio Élèves / Maître'}
+            </div>
+            <div className="text-lg font-black text-white tabular-nums mt-0.5 leading-tight">
+              {executiveLens === 'ECOLES' ? `${presenceToday}%` : '56 : 1'}
+            </div>
+            <div className="text-[11px] text-amber-200 font-semibold leading-snug">
+              {executiveLens === 'ECOLES' ? '22 890 UEI actives' : 'Norme UNESCO 40:1'}
+            </div>
+          </div>
+
+          <div className="bg-[#022C22]/60 dark:bg-slate-900/80 border border-emerald-200/25 p-2.5 rounded-xl min-w-0">
+            <div className="text-[11px] font-semibold text-emerald-100 leading-snug">Continuité ESU / Crise</div>
+            <div className="text-lg font-black text-emerald-200 tabular-nums mt-0.5 leading-tight">
+              {resilienceSummary.tauxMoyenContinuitePct}%
+            </div>
+            <div className="text-[11px] text-emerald-100 tabular-nums leading-snug">
+              {resilienceSummary.totalCommunesSuivies} communes ESU
             </div>
           </div>
         </div>
 
         {/* Barre inférieure sobre de synchronisation */}
-        <div className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300">
+        <div className="pt-2.5 mt-2.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-50">
           <div className="flex items-center gap-2 min-w-0">
-            <Activity className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="font-semibold text-slate-400 shrink-0">Dernière remontée :</span>
-            <span className="truncate text-slate-100">{lastTelemetryMessage}</span>
+            <Activity className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+            <span className="font-semibold text-emerald-200 shrink-0">Dernière remontée :</span>
+            <span className="truncate text-white">{lastTelemetryMessage}</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0 text-[11px]">
-            <span className="text-slate-400">
-              Synchro : <strong className="text-slate-100 font-mono">{lastRefreshed}</strong>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 text-[11px]">
+            <span className="text-emerald-200">
+              Synchro : <strong className="text-white font-mono">{lastRefreshed}</strong>
             </span>
             <button
               type="button"
               onClick={() => setIsLiveStreaming(!isLiveStreaming)}
-              className="px-2.5 py-1 rounded-lg font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
               {isLiveStreaming ? 'Actualisation Auto : Active' : 'Actualisation en Pause'}
             </button>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* BANNIÈRE VUE ADAPTATIVE : EXPLICATION DES PRIORITÉS MINISTÉRIELLES */}
       {isAdaptiveView && (
@@ -1726,7 +1721,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               onClick={() => setSummaryCategory('ALL')}
               className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                 summaryCategory === 'ALL'
-                  ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
+                  ? 'bg-[#064E3B] dark:bg-[#15803D] text-white shadow-2xs'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700'
               }`}
             >
@@ -1824,39 +1819,43 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
 
             {/* Bouton Partage de Vue par URL */}
             <button
+              type="button"
               onClick={() => setIsShareModalOpen(true)}
-              className="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors shrink-0 whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
               title="Partager cette vue de dashboard par URL avec permissions de lecture ou édition"
             >
-              <Share2 className="w-3.5 h-3.5 text-indigo-700" />
+              <Share2 className="w-3.5 h-3.5" />
               <span>Partager Vue URL</span>
             </button>
 
             {/* Sauvegarde mise en page par rôle */}
             <button
+              type="button"
               onClick={() => handleSaveLayoutForRole()}
-              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors shrink-0 whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
               title="Enregistrer cette disposition pour votre profil professionnel"
             >
-              <Check className="w-3.5 h-3.5 text-emerald-700" />
+              <Check className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Sauvegarder rôle</span>
             </button>
 
             <button
+              type="button"
               onClick={handleResetDefaultLayout}
-              className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
               title="Réinitialiser la disposition par défaut"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+              <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
               <span className="hidden lg:inline">Défaut</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setIsCustomizeGridModalOpen(true)}
-              className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
               title="Personnaliser les cartes affichées, la densité de grille et le mode détaillé"
             >
-              <Settings2 className="w-3.5 h-3.5 text-slate-600" />
+              <Settings2 className="w-3.5 h-3.5 text-slate-700" />
               <span>Grille</span>
             </button>
           </div>
@@ -2152,25 +2151,21 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
 
           {/* Boutons d'export du Dashboard */}
           <button
+            type="button"
             onClick={handleExportDashboardPdf}
             disabled={isExporting}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white shadow-2xs hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-75"
-            style={{ backgroundColor: '#0D8738' }}
+            className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
             title="Générer le rapport PDF certifié conforme aux normes du Ministère de l'Éducation Nationale (Décret N° 2021-349/PRN)"
           >
             <FileDown className="w-3.5 h-3.5 text-emerald-200" />
             <span>PDF Certifié MEN</span>
-            <span className="inline-flex items-center h-2 w-3.5 rounded-xs overflow-hidden border border-white/40 ml-0.5">
-              <span className="w-1/3 h-full bg-[#E05A10]" />
-              <span className="w-1/3 h-full bg-white" />
-              <span className="w-1/3 h-full bg-[#0D8738]" />
-            </span>
           </button>
 
           <button
+            type="button"
             onClick={handleExportDashboardExcel}
             disabled={isExporting}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow-2xs transition-colors"
+            className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
             title="Exporter l'ensemble des données du tableau de bord dans un classeur Excel multi-onglets"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -2178,9 +2173,10 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={handleManualRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors"
+            className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
             title="Rafraîchir les données"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-emerald-600' : ''}`} />
@@ -2193,46 +2189,28 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       {/* SECTION 4.1 : TAUX DE SCOLARISATION (ENROLLMENT) */}
       {(activeTab === 'ALL' || activeTab === 'ENROLLMENT') && (
         <div 
-          className="bg-white rounded-2xl border p-6 space-y-5 shadow-xs"
+          className="bg-white dark:bg-slate-900 rounded-2xl border p-5 space-y-4 shadow-xs"
           style={{ borderColor: theme.colors.borderColorHex }}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span 
-                  className="text-xs font-mono font-bold uppercase px-2 py-0.5 rounded border"
-                  style={{
-                    backgroundColor: theme.colors.accentLight,
-                    color: theme.colors.accentPrimary,
-                    borderColor: theme.colors.accentPrimary
-                  }}
-                >
-                  Indicateur 1 : Scolarisation Régionale
-                </span>
-                <span className="text-xs text-slate-500 font-semibold">
-                  Cycle sélectionné : <span className="font-bold text-slate-900">{selectedCycle}</span>
-                </span>
+          <InstitutionalTrackingHeader
+            icon={BarChart3}
+            kickerSegments={['Indicateur 1 · Scolarisation Régionale', `Cycle : ${selectedCycle}`]}
+            title="Taux de Scolarisation par Région : Comparatif Filles vs Garçons (%)"
+            description="Évaluation de la couverture scolaire et de la réduction des disparités de genre dans les 8 régions du Niger."
+            actions={
+              <div className="flex items-center gap-3 bg-black/20 border border-white/15 rounded-xl px-3 py-1.5">
+                <div className="text-right">
+                  <div className="text-[10px] text-emerald-200 font-medium">Moy. Filles</div>
+                  <div className="text-sm font-black text-amber-300 tabular-nums">75.1%</div>
+                </div>
+                <div className="h-6 w-px bg-white/20" />
+                <div className="text-right">
+                  <div className="text-[10px] text-emerald-200 font-medium">Moy. Garçons</div>
+                  <div className="text-sm font-black text-white tabular-nums">81.7%</div>
+                </div>
               </div>
-              <h3 className="text-lg font-black text-slate-900">
-                Taux de Scolarisation par Région : Comparatif Filles vs Garçons (%)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Évaluation de la couverture scolaire et de la réduction des disparités de genre dans les 8 régions du Niger.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <div className="text-[11px] text-slate-500 font-medium">Moyenne Nationale Filles</div>
-                <div className="text-sm font-black text-amber-700 tabular-nums">75.1%</div>
-              </div>
-              <div className="h-8 w-px bg-slate-200"></div>
-              <div className="text-right">
-                <div className="text-[11px] text-slate-500 font-medium">Moyenne Nationale Garçons</div>
-                <div className="text-sm font-black text-emerald-800 tabular-nums">81.7%</div>
-              </div>
-            </div>
-          </div>
+            }
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Graphique principal : BarChart Filles vs Garçons par Région */}
@@ -2374,31 +2352,20 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
           className="bg-white rounded-2xl border p-6 space-y-5 shadow-xs"
           style={{ borderColor: theme.colors.borderColorHex }}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold uppercase text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                  Indicateur 2 : Ratios Pédagogiques & Encadrement
-                </span>
-                <span className="text-xs text-red-600 font-bold bg-red-50 px-2 py-0.5 rounded border border-red-200">
-                  Norme Cible UNESCO : 40 Élèves / Maître
-                </span>
+          <InstitutionalTrackingHeader
+            icon={Users}
+            kickerSegments={['Indicateur 2 · Ratios Pédagogiques & Encadrement', 'Norme UNESCO : 40 Élèves / Maître']}
+            title="Ratios Élèves / Enseignant (STR) & Disparités Urbain-Rural"
+            description="Comparaison régionale de la charge d'enseignement et évaluation des tensions d'affectation du personnel enseignant."
+            actions={
+              <div className="bg-black/20 border border-white/15 px-3 py-1.5 rounded-xl text-right">
+                <div className="text-[10px] uppercase font-bold text-emerald-200">Déficit National Enseignants</div>
+                <div className="text-sm font-black text-amber-300 tabular-nums">
+                  {nationalTeacherDeficit.toLocaleString()} postes
+                </div>
               </div>
-              <h3 className="text-lg font-black text-slate-900">
-                Ratios Élèves / Enseignant (STR) & Disparités Urbain-Rural
-              </h3>
-              <p className="text-xs text-slate-500">
-                Comparaison régionale de la charge d'enseignement et évaluation des tensions d'affectation du personnel enseignant.
-              </p>
-            </div>
-
-            <div className="bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl text-right">
-              <div className="text-[10px] uppercase font-bold text-amber-900">Déficit National Enseignants</div>
-              <div className="text-base font-black text-amber-700 tabular-nums">
-                {nationalTeacherDeficit.toLocaleString()} postes
-              </div>
-            </div>
-          </div>
+            }
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
             {/* Graphique principal : BarChart des Ratios avec ligne de référence UNESCO */}
@@ -2547,9 +2514,9 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               </div>
 
               <button
+                type="button"
                 onClick={() => onNavigateToModule('STAFF_ETABLISSEMENT')}
-                className="w-full py-2 text-white rounded-lg text-xs font-bold transition-all shadow-2xs hover:brightness-105 flex items-center justify-center gap-2"
-                style={{ backgroundColor: theme.colors.accentPrimary }}
+                className={`w-full justify-center ${INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}`}
               >
                 <span>Consulter les Affectations RH (Module Staff)</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2565,31 +2532,18 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
           className="bg-white rounded-2xl border p-6 space-y-5 shadow-xs"
           style={{ borderColor: theme.colors.borderColorHex }}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold uppercase text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                  Indicateur 3 : Infrastructures & Environnement Scolaire
-                </span>
-                <span className="text-xs text-slate-500 font-semibold">
-                  Recensement national : <strong className="text-slate-800">{totalInfrastructures.totalSalles.toLocaleString()} classes</strong>
-                </span>
-              </div>
-              <h3 className="text-lg font-black text-slate-900">
-                Couverture des Bâtis, Équipements Clés et Normes WASH du Niger
-              </h3>
-              <p className="text-xs text-slate-500">
-                Programme « Zéro classe paillote », alimentation en eau potable, électrification solaire et latrines séparées.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold rounded-lg flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                18 200 Paillotes à éradiquer
+          <InstitutionalTrackingHeader
+            icon={Building2}
+            kickerSegments={['Indicateur 3 · Infrastructures & Environnement Scolaire', `${totalInfrastructures.totalSalles.toLocaleString()} classes recensées`]}
+            title="Couverture des Bâtis, Équipements Clés et Normes WASH du Niger"
+            description="Programme « Zéro classe paillote », alimentation en eau potable, électrification solaire et latrines séparées."
+            actions={
+              <span className="px-3 py-1.5 bg-[#D97706] text-white border border-amber-300/40 text-xs font-bold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>18 200 Paillotes à éradiquer</span>
               </span>
-            </div>
-          </div>
+            }
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Graphique 1 : Donut Chart Typologie des classes */}
@@ -2766,41 +2720,31 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       {/* SECTION 4.4 : DRILL-DOWN RÉGIONAL INTERACTIF */}
       {(activeTab === 'ALL' || activeTab === 'REGIONAL_DETAIL') && (
         <div 
-          className="bg-white rounded-2xl border p-6 space-y-5 shadow-xs"
+          className="bg-white dark:bg-slate-900 rounded-2xl border p-5 space-y-4 shadow-xs"
           style={{ borderColor: theme.colors.borderColorHex }}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            <div className="space-y-1">
+          <InstitutionalTrackingHeader
+            icon={MapPin}
+            kickerSegments={['Fiche de Bord Déconcentrée', 'Inspection Direction Régionale (DREN)']}
+            title={`Détail Territorial : DREN ${selectedRegion.nom}`}
+            description={`Supervision approfondie de la région ${selectedRegion.nom} : effectifs, corps enseignant, performance examens et résorption des paillotes.`}
+            actions={
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold uppercase text-purple-800 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                  Fiche de Bord Déconcentrée
-                </span>
-                <span className="text-xs text-slate-500 font-semibold">
-                  Inspection approfondie par Direction Régionale (DREN)
-                </span>
+                <span className="text-xs text-emerald-100 font-semibold whitespace-nowrap">DREN :</span>
+                <select
+                  value={selectedRegionCode}
+                  onChange={(e) => setSelectedRegionCode(e.target.value)}
+                  className="px-3 py-1.5 bg-white text-[#064E3B] border border-white rounded-lg text-xs font-extrabold focus:ring-2 focus:ring-emerald-300 focus:outline-hidden cursor-pointer"
+                >
+                  {regionsData.map(r => (
+                    <option key={r.code} value={r.code}>
+                      {r.nom} ({r.etablissements} étab.)
+                    </option>
+                  ))}
+                </select>
               </div>
-              <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-emerald-700" />
-                Détail Territorial : DREN {selectedRegion.nom}
-              </h3>
-            </div>
-
-            {/* Sélecteur de Région */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-medium">Changer de DREN :</span>
-              <select
-                value={selectedRegionCode}
-                onChange={(e) => setSelectedRegionCode(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden cursor-pointer"
-              >
-                {regionsData.map(r => (
-                  <option key={r.code} value={r.code}>
-                    {r.nom} ({r.etablissements} établissements)
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+            }
+          />
 
           {/* Grille détaillée de la région sélectionnée */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2861,9 +2805,9 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={() => onNavigateToModule('AFFECTATION_ELEVES')}
-              className="px-4 py-2 text-white rounded-lg text-xs font-bold transition-all shadow-2xs hover:brightness-105 whitespace-nowrap"
-              style={{ backgroundColor: theme.colors.accentPrimary }}
+              className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
             >
               Voir les listes officielles de classes
             </button>
@@ -2878,41 +2822,22 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
             className="bg-white rounded-2xl border p-6 space-y-6 shadow-xs"
             style={{ borderColor: theme.colors.borderColorHex }}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span 
-                    className="text-xs font-mono font-bold uppercase px-2 py-0.5 rounded border"
-                    style={{
-                      backgroundColor: theme.colors.accentLight,
-                      color: theme.colors.accentPrimary,
-                      borderColor: theme.colors.accentPrimary
-                    }}
-                  >
-                    Indicateur Spécial : Inspections Didactiques & Dynamique Temporelle
-                  </span>
-                  <span className="text-xs text-slate-500 font-semibold">
-                    Couverture Nationale : <span className="font-bold text-slate-900">8 DRENs / 42 DDENs</span>
-                  </span>
-                </div>
-                <h3 className="text-lg font-black text-slate-900">
-                  Cartographie des Inspections Pédagogiques & Trajectoire Pluriannuelle des Effectifs
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Suivi en temps réel des missions de terrain des inspecteurs ICEP et projection historique de la parité filles/garçons.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
+            <InstitutionalTrackingHeader
+              icon={ClipboardCheck}
+              kickerSegments={['Indicateur Spécial · Inspections Didactiques & Dynamique Temporelle', '8 DRENs / 42 DDENs']}
+              title="Cartographie des Inspections Pédagogiques & Trajectoire Pluriannuelle des Effectifs"
+              description="Suivi en temps réel des missions de terrain des inspecteurs ICEP et projection historique de la parité filles/garçons."
+              actions={
                 <button
+                  type="button"
                   onClick={() => onNavigateToModule('INSPECTION')}
-                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
+                  className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
                 >
                   <ClipboardCheck className="w-3.5 h-3.5" />
                   <span>Module Inspections</span>
                 </button>
-              </div>
-            </div>
+              }
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Graphique 1 : Distribution Régionale des Inspections Pédagogiques Actives */}
@@ -3064,31 +2989,24 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
           className="lg:col-span-2 bg-white p-6 rounded-2xl border shadow-xs space-y-4"
           style={{ borderColor: theme.colors.borderColorHex }}
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-700" />
-                Matrice Territoriale Consolidée (8 DRENs)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Cliquez sur une région pour filtrer les indicateurs en direct
-              </p>
-            </div>
-            <div className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
-              8 DRENs Connectées
-            </div>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={MapPin}
+            kickerSegments={['Suivi Territorial Déconcentré', '8 DRENs Connectées']}
+            title="Matrice Territoriale Consolidée (8 DRENs)"
+            description="Cliquez sur une région pour filtrer les indicateurs en direct"
+          />
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-600 uppercase font-semibold text-[10px]">
                 <tr>
                   <th className="py-2.5 px-3">Région (DREN)</th>
-                  <th className="py-2.5 px-3">Établissements</th>
-                  <th className="py-2.5 px-3">Élèves</th>
-                  <th className="py-2.5 px-3">Ratio É/E</th>
-                  <th className="py-2.5 px-3">TBS Filles</th>
-                  <th className="py-2.5 px-3">Paillotes</th>
+                  <th className="py-2.5 px-3 text-right">Établissements</th>
+                  <th className="py-2.5 px-3 text-right">Élèves</th>
+                  <th className="py-2.5 px-3 text-right">Ratio É/E</th>
+                  <th className="py-2.5 px-3 text-right">TBS Filles</th>
+                  <th className="py-2.5 px-3 text-right">Paillotes</th>
                   <th className="py-2.5 px-3 text-right">Crises</th>
                 </tr>
               </thead>
@@ -3101,22 +3019,24 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                       onClick={() => setSelectedRegionCode(reg.code)}
                       className={`cursor-pointer transition-colors ${
                         isSelected 
-                          ? 'bg-amber-50/80 font-bold' 
+                          ? 'bg-emerald-50/80 font-bold' 
                           : 'hover:bg-slate-50/80'
                       }`}
                     >
-                      <td className="py-2.5 px-3 text-slate-900 flex items-center gap-2">
-                        <span 
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: isSelected ? theme.colors.accentPrimary : '#94A3B8' }}
-                        ></span>
-                        <span className={isSelected ? 'font-black' : ''} style={{ color: isSelected ? theme.colors.accentPrimary : undefined }}>
-                          {reg.nom}
-                        </span>
+                      <td className="py-2.5 px-3 text-slate-900">
+                        <div className="flex items-center gap-2">
+                          <span 
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: isSelected ? theme.colors.accentPrimary : '#94A3B8' }}
+                          ></span>
+                          <span className={isSelected ? 'font-black' : ''} style={{ color: isSelected ? theme.colors.accentPrimary : undefined }}>
+                            {reg.nom}
+                          </span>
+                        </div>
                       </td>
-                      <td className="py-2.5 px-3 tabular-nums">{reg.etablissements.toLocaleString()}</td>
-                      <td className="py-2.5 px-3 tabular-nums text-slate-800">{reg.eleves.toLocaleString()}</td>
-                      <td className="py-2.5 px-3 tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums">{reg.etablissements.toLocaleString()}</td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-800">{reg.eleves.toLocaleString()}</td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums">
                         <span className={`px-1.5 py-0.5 rounded font-mono font-bold ${
                           reg.ratioElevesEnseignant.global <= 52 
                             ? 'bg-emerald-100 text-emerald-800' 
@@ -3127,10 +3047,10 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                           {reg.ratioElevesEnseignant.global} : 1
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 tabular-nums font-bold text-amber-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-bold text-amber-700">
                         {reg.tauxScolarisation.GLOBAL.filles}%
                       </td>
-                      <td className="py-2.5 px-3 tabular-nums text-slate-600">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600">
                         {reg.infrastructures.paillotes.toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right">
@@ -3155,14 +3075,13 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
           className="bg-white p-6 rounded-2xl border shadow-xs space-y-4"
           style={{ borderColor: theme.colors.borderColorHex }}
         >
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-base font-bold text-slate-900">
-              Règles Fondamentales Actives
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Conformité stricte aux exigences contractuelles V5.0
-            </p>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={ShieldCheck}
+            kickerSegments={['Gouvernance & Conformité', 'V5.0']}
+            title="Règles Fondamentales Actives"
+            description="Conformité stricte aux exigences contractuelles V5.0"
+          />
 
           <div className="space-y-2.5">
             {/* Règle Souveraine : Paternité de la Donnée & Délégations d'Équipe */}
@@ -3220,7 +3139,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               <div>
                 <div className="text-xs font-black text-blue-950 flex items-center gap-1.5">
                   <span>Mon Workspace de Commandement</span>
-                  <span className="text-[10px] font-mono bg-blue-200 text-blue-900 px-1.5 py-0.2 rounded font-bold">32M+ Données</span>
+                  <span className="text-[10px] font-mono bg-blue-200 text-blue-900 px-1.5 py-0.5 leading-none rounded font-bold">32M+ Données</span>
                 </div>
                 <div className="text-[11px] text-blue-700">Supérieurs directs, subordonnés & couverture jusqu'au hameau</div>
               </div>
@@ -3311,7 +3230,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
       {isCustomizeGridModalOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-emerald-800 dark:bg-slate-800 text-white p-5 flex items-center justify-between border-b border-emerald-900 dark:border-slate-700">
+            <div className="bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#047857] text-white p-5 flex items-center justify-between border-b border-emerald-900">
               <div className="flex items-center gap-2.5">
                 <Settings2 className="w-5 h-5 text-amber-300" />
                 <div>
@@ -3322,7 +3241,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setIsCustomizeGridModalOpen(false)}
-                className="text-emerald-100 hover:text-white p-1.5 rounded-lg hover:bg-emerald-700/70 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="text-emerald-100 hover:text-white p-1.5 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -3338,7 +3257,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setVisibleCardIds(summaryCards.map(c => c.id))}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold cursor-pointer transition-colors"
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                   >
                     Toutes les cartes ({summaryCards.length})
                   </button>
@@ -3352,7 +3271,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setVisibleCardIds(summaryCards.filter(c => c.category === 'STUDENTS').map(c => c.id))}
-                    className="px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold cursor-pointer transition-colors"
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                   >
                     Focus Élèves (4)
                   </button>
@@ -3399,7 +3318,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                       onClick={() => setGridDensity('cols-4')}
                       className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                         gridDensity === 'cols-4' 
-                          ? 'bg-slate-900 text-white shadow-2xs' 
+                          ? 'bg-[#064E3B] text-white shadow-2xs' 
                           : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -3410,7 +3329,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                       onClick={() => setGridDensity('cols-3')}
                       className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                         gridDensity === 'cols-3' 
-                          ? 'bg-slate-900 text-white shadow-2xs' 
+                          ? 'bg-[#064E3B] text-white shadow-2xs' 
                           : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -3421,7 +3340,7 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
                       onClick={() => setGridDensity('cols-2')}
                       className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                         gridDensity === 'cols-2' 
-                          ? 'bg-slate-900 text-white shadow-2xs' 
+                          ? 'bg-[#064E3B] text-white shadow-2xs' 
                           : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -3495,14 +3414,14 @@ export const ModuleDashboard: React.FC<ModuleDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setVisibleCardIds(summaryCards.map(c => c.id))}
-                className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
               >
                 Réinitialiser Tout
               </button>
               <button
                 type="button"
                 onClick={() => setIsCustomizeGridModalOpen(false)}
-                className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold cursor-pointer shadow-xs transition-colors"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
               >
                 Appliquer les Modifications
               </button>

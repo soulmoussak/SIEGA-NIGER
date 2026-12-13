@@ -372,11 +372,11 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
   return (
     <section
       aria-label="Collecte Universelle des Activités, Acteurs et Indicateurs du Module"
-      className="mt-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs overflow-hidden"
+      className="mt-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs overflow-hidden"
     >
       {/* Toast */}
       {toastMessage && (
-        <div className="px-4 py-2.5 bg-emerald-700 text-white text-xs font-bold flex items-center justify-between gap-2">
+        <div className="px-4 py-2 bg-emerald-700 text-white text-xs font-bold flex items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             {toastMessage}
@@ -388,8 +388,8 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
       )}
 
       {/* Bandeau Synthétique Toujours Visible sur Tous les Modules & Services */}
-      <div className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
-        <div className="space-y-1 min-w-0">
+      <div className="px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
+        <div className="space-y-0.5 min-w-0">
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
             <span className="text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
               Capture Unifiée Service · {blueprint.categoryLabel}
@@ -399,11 +399,11 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
               Service actif : {activeServiceObj?.label}
             </span>
           </div>
-          <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
             <ClipboardList className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>Registre des Activités, Acteurs, Bénéficiaires & Indicateurs du Service</span>
           </h3>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
             <span>
               <strong className="text-slate-900 dark:text-white">{summary.totalRecordsModule}</strong> fiche(s) module
               {activeSubModule ? ` (${summary.totalRecordsService} sur ce service)` : ''}
@@ -435,23 +435,23 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               setFormState(buildEmptyForm());
               setIsCaptureModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#064E3B] hover:bg-[#065F46] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap transition-colors"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-3.5 h-3.5" />
             <span>Nouvelle Saisie Activité / Acteurs / Indicateurs</span>
           </button>
 
           <button
             type="button"
             onClick={() => ModuleActivityActorService.exportModuleCapturePdf(activeModule, currentUser, activeSubModule)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#ECFDF5] dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
             title="Exporter les activités, acteurs et indicateurs de ce module en PDF certifié"
           >
             <FileDown className="w-3.5 h-3.5 text-rose-600" />
@@ -461,7 +461,7 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
           <button
             type="button"
             onClick={() => ModuleActivityActorService.exportModuleCaptureExcel(activeModule, activeSubModule)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#ECFDF5] dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
             title="Exporter vers Excel (.xlsx)"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
@@ -471,20 +471,20 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
           <button
             type="button"
             onClick={() => setIsExpanded(prev => !prev)}
-            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            className="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
           >
             <span>{isExpanded ? 'Masquer le Registre' : `Voir Registre (${records.length})`}</span>
-            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
       {/* Corps Dépliable : Barre de filtres + Cartes détaillées */}
       {isExpanded && (
-        <div className="p-4 space-y-4">
+        <div className="p-3.5 space-y-3">
           {/* KPI Détaillés */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
               <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Activités du Module</div>
               <div className="text-xl font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
                 {summary.totalRecordsModule}
@@ -493,25 +493,25 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
                 {summary.totalRecordsService} rattachée(s) au service actif
               </div>
             </div>
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
+            <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
               <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Acteurs & Équipes</div>
-              <div className="text-xl font-black text-indigo-700 dark:text-indigo-400 mt-0.5 tabular-nums">
+              <div className="text-lg font-black text-[#064E3B] dark:text-emerald-400 mt-0.5 tabular-nums">
                 {summary.uniqueActorsCount}
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 Dont {summary.totalEnseignants.toLocaleString('fr-FR')} personnels encadrés
               </div>
             </div>
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
+            <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
               <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Budget Engagé / Alloué</div>
-              <div className="text-xl font-black text-amber-700 dark:text-amber-400 mt-0.5 tabular-nums">
+              <div className="text-lg font-black text-amber-700 dark:text-amber-400 mt-0.5 tabular-nums">
                 {(summary.totalBudgetEngage / 1000000).toFixed(1)}M / {(summary.totalBudgetAlloue / 1000000).toFixed(1)}M
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">FCFA mobilisés sur les services</div>
             </div>
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
+            <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
               <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Indicateurs Multi-Niveaux</div>
-              <div className="text-xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
+              <div className="text-lg font-black text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
                 {summary.avgIndicatorAchievementPct}%
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -553,8 +553,8 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
                   onClick={() => setFilterHorizon(h)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer whitespace-nowrap ${
                     filterHorizon === h
-                      ? 'bg-slate-900 dark:bg-emerald-700 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      ? 'bg-[#064E3B] text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-[#ECFDF5] dark:hover:bg-slate-700'
                   }`}
                 >
                   {h === 'ALL'
@@ -573,7 +573,7 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
 
           {/* Liste des fiches */}
           {visibleRecords.length === 0 ? (
-            <div className="p-6 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 space-y-2">
+            <div className="p-4 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 space-y-2">
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 Aucune fiche d’activité et d’acteurs n’est encore enregistrée pour « {blueprint.categoryLabel} » selon vos filtres actuels.
               </p>
@@ -583,20 +583,20 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
                   setFormState(buildEmptyForm());
                   setIsCaptureModalOpen(true);
                 }}
-                className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-[#064E3B] hover:bg-[#065F46] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Créer la première fiche pour ce service</span>
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {visibleRecords.map(rec => {
                 const isEditing = editingRecordId === rec.id;
                 return (
                   <div
                     key={rec.id}
-                    className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-800/40 space-y-3"
+                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-800/40 space-y-2.5"
                   >
                     {/* Ligne de titre & métadonnées sans pills surchargées */}
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-2">
@@ -875,13 +875,13 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
           role="dialog"
           aria-label="Saisie complète activité, acteurs et indicateurs"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5 text-xs">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-4 sm:p-5 space-y-3.5 text-xs">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-2.5">
               <div>
                 <div className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
                   Module {activeModule} · {blueprint.categoryLabel}
                 </div>
-                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5">
+                <h3 className="text-base font-black text-slate-900 dark:text-white mt-0.5">
                   Nouvelle Fiche de Capture — Activité, Acteurs & Indicateurs du Service
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -897,9 +897,9 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
               </button>
             </div>
 
-            <form onSubmit={handleSubmitNewCapture} className="space-y-5">
+            <form onSubmit={handleSubmitNewCapture} className="space-y-3.5">
               {/* SECTION 1 : ACTIVITÉ, SERVICE & ANCRAGE TERRITORIAL */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+              <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-2.5">
                 <div className="font-black text-slate-900 dark:text-white flex items-center gap-2 text-xs uppercase tracking-wider">
                   <ClipboardList className="w-4 h-4 text-emerald-600" />
                   1. Identification de l’Activité, Service & Ancrage Territorial
@@ -1074,9 +1074,9 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
               </div>
 
               {/* SECTION 2 : ACTEURS, CO-INTERVENANTS & BÉNÉFICIAIRES */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+              <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-2.5">
                 <div className="font-black text-slate-900 dark:text-white flex items-center gap-2 text-xs uppercase tracking-wider">
-                  <Users className="w-4 h-4 text-indigo-600" />
+                  <Users className="w-4 h-4 text-[#064E3B] dark:text-emerald-400" />
                   2. Acteurs Mobilisés, Collaborateurs & Bénéficiaires
                 </div>
 
@@ -1247,16 +1247,16 @@ export const UniversalModuleCapturePanel: React.FC<UniversalModuleCapturePanelPr
               </div>
 
               {/* SECTION 3 : FINANCEMENT, LIVRABLE & INDICATEURS MULTI-NIVEAUX */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+              <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-black text-slate-900 dark:text-white flex items-center gap-2 text-xs uppercase tracking-wider">
-                    <BarChart3 className="w-4 h-4 text-amber-600" />
+                    <BarChart3 className="w-4 h-4 text-[#15803D] dark:text-emerald-400" />
                     3. Nouveaux Champs Financement, Livrables & Indicateurs Mesurés
                   </div>
                   <button
                     type="button"
                     onClick={handleAddIndicatorRow}
-                    className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Ajouter un indicateur</span>

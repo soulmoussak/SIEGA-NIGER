@@ -6,7 +6,7 @@
  * - Les sous-menus et prérogatives de création/délégation
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Network, 
   ArrowRight, 
@@ -18,6 +18,7 @@ import {
   Sparkles, 
   Layers,
   ChevronRight,
+  ChevronDown,
   Award,
   HelpCircle,
   FileCheck
@@ -51,6 +52,29 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
   onOpenDelegationModal
 }) => {
   const { theme } = useSahelianTheme();
+  const [showChainFlow, setShowChainFlow] = useState(false);
+
+  const CAMOS_SUBMODULE_LABELS: Record<string, string> = {
+    camos_cockpit_3d: 'Observatoire 3D',
+    camos_acteurs_defis: 'Perf. & Défis Acteurs',
+    camos_gouvernance_echanges: 'Gouvernance & Protocoles',
+    camos_interop_eportail: 'Interop. & e-Portail',
+    camos_dialogue_acteurs: 'Dialogue Acteurs',
+    camos_ministeres_psef: '6 Ministères & EPA',
+    camos_fcse_bailleurs: 'FCSE, 8 PTF & Audits',
+    camos_anfict_cgdes: 'ANFICT, Normes & Villages',
+    camos_marches_approbations: 'SIGMAP & Visas eGov',
+    camos_kpi_360: 'Matrice KPIs 360°',
+    camos_meal_apprentissage: 'Suivi-Éval. & Leçons (MEAL)'
+  };
+
+  const formattedSubLabel = activeSubMenuLabel
+    ? CAMOS_SUBMODULE_LABELS[activeSubMenuLabel] ||
+      activeSubMenuLabel
+        .replace(/^camos_/, '')
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, (l) => l.toUpperCase())
+    : undefined;
 
   // Cartographie des enchaînements logiques et modules connexes selon le CCT V5.0
   const MODULE_WORKFLOW_CHAINS: Partial<Record<ActiveModuleId, {
@@ -334,12 +358,12 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 space-y-1.5 mb-2 transition-colors w-full max-w-full min-w-0 overflow-hidden">
+    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 space-y-1.5 mb-1.5 transition-colors w-full max-w-full min-w-0 overflow-hidden">
       {/* Ligne 1 : Contexte de l'Acteur connecté & Prérogatives */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-700 min-w-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-1.5 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <div 
-            className="w-7 h-7 rounded-lg text-white flex items-center justify-center font-black text-[11px] shrink-0"
+            className="w-6 h-6 rounded-lg text-white flex items-center justify-center font-black text-[10.5px] shrink-0"
             style={{ backgroundColor: theme.colors.accentPrimary }}
           >
             N{currentUser.niveau}
@@ -351,21 +375,21 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
                 {currentUser.prenom} {currentUser.nom}
               </span>
               <span 
-                className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded text-white"
+                className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded text-white leading-none"
                 style={{ backgroundColor: theme.colors.accentPrimary }}
               >
                 {currentUser.role}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-300 font-medium truncate">
+              <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium truncate">
                 · {currentUser.structureNom} ({currentUser.region})
               </span>
               <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">·</span>
               <span className="font-bold text-slate-800 dark:text-slate-100 text-xs">{currentChain.titreLigne}</span>
-              {activeSubMenuLabel && (
+              {formattedSubLabel && (
                 <>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="font-mono text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.2 rounded font-bold text-[11px]">
-                    {activeSubMenuLabel}
+                  <span className="text-[#064E3B] dark:text-emerald-300 bg-[#ECFDF5] dark:bg-emerald-950/60 px-1.5 py-0.5 rounded font-bold text-[11px] leading-none">
+                    {formattedSubLabel}
                   </span>
                 </>
               )}
@@ -373,15 +397,25 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
           </div>
         </div>
 
-        {/* Boutons d'Action Rapide : Matrice Acteurs, Délégations & Qualité */}
+        {/* Boutons d'Action Rapide : Chaîne Métier, Matrice Acteurs, Délégations */}
         <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowChainFlow((prev) => !prev)}
+            className="px-2 py-1 bg-[#F8FAFC] dark:bg-slate-700 hover:bg-[#ECFDF5] dark:hover:bg-slate-600 text-[#064E3B] dark:text-slate-100 border border-[#E2E8F0] dark:border-slate-600 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            title="Afficher ou masquer la frise d'enchaînement inter-modules"
+          >
+            <span>Chaîne Métier ({currentChain.precedents.length + currentChain.suivants.length})</span>
+            <ChevronDown className={`w-3 h-3 transition-transform ${showChainFlow ? 'rotate-180' : ''}`} />
+          </button>
+
           {onOpenInterconnectionModal && (
             <button
               type="button"
               onClick={onOpenInterconnectionModal}
-              className="px-2.5 py-1 bg-[#0F6CBD] hover:bg-[#115EA3] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1 bg-[#064E3B] hover:bg-[#065F46] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Network className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+              <Network className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
               Matrice Inter-Acteurs
             </button>
           )}
@@ -390,7 +424,7 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
             <button
               type="button"
               onClick={onOpenDelegationModal}
-              className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1 bg-[#15803D] hover:bg-[#166534] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Key className="w-3.5 h-3.5 shrink-0" />
               Délégations d&apos;Équipe
@@ -399,59 +433,60 @@ export const ModuleInterconnectionBar: React.FC<ModuleInterconnectionBarProps> =
         </div>
       </div>
 
-      {/* Ligne 2 : Frise de circulation des données & Liens vers modules connexes */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-xs min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
-            Enchaînement Métier :
-          </span>
+      {/* Ligne 2 : Frise de circulation des données & Liens vers modules connexes (dépliable) */}
+      {showChainFlow && (
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs min-w-0 pt-1.5 border-t border-slate-100 dark:border-slate-700">
+          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
+              Enchaînement Métier :
+            </span>
 
-          {/* Modules précédents */}
-          {currentChain.precedents.map((prec) => (
-            <div key={prec.moduleId} className="flex items-center gap-1.5 max-w-full">
-              <button
-                type="button"
-                onClick={() => onNavigateToModule?.(prec.moduleId)}
-                className="px-2 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-lg text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer max-w-full"
-                title={`${prec.relation} (${prec.roleActors})`}
-              >
-                <span className="truncate">{prec.label}</span>
-                <span className="text-[9px] text-slate-500 dark:text-slate-300 font-mono shrink-0">({prec.roleActors})</span>
-              </button>
-              <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
+            {/* Modules précédents */}
+            {currentChain.precedents.map((prec) => (
+              <div key={prec.moduleId} className="flex items-center gap-1.5 max-w-full">
+                <button
+                  type="button"
+                  onClick={() => onNavigateToModule?.(prec.moduleId)}
+                  className="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-lg text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer max-w-full"
+                  title={`${prec.relation} (${prec.roleActors})`}
+                >
+                  <span className="truncate">{prec.label}</span>
+                  <span className="text-[9px] text-slate-500 dark:text-slate-300 font-mono shrink-0">({prec.roleActors})</span>
+                </button>
+                <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
+              </div>
+            ))}
+
+            {/* Module courant actif */}
+            <div className="px-2 py-0.5 bg-[#ECFDF5] dark:bg-emerald-950/70 border border-[#16A34A]/40 dark:border-emerald-700 text-[#064E3B] dark:text-emerald-200 font-bold rounded-lg text-[11px] shrink-0">
+              Module Actif
             </div>
-          ))}
 
-          {/* Module courant actif */}
-          <div className="px-2 py-1 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 font-bold rounded-lg text-[11px] flex items-center gap-1.5 shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 shrink-0" />
-            <span>Module Actif</span>
+            {/* Modules suivants */}
+            {currentChain.suivants.map((suiv) => (
+              <div key={suiv.moduleId} className="flex items-center gap-1.5 max-w-full">
+                <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
+                <button
+                  type="button"
+                  onClick={() => onNavigateToModule?.(suiv.moduleId)}
+                  className="px-2 py-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer max-w-full"
+                  title={`${suiv.relation} (${suiv.roleActors})`}
+                >
+                  <span className="truncate">{suiv.label}</span>
+                  <span className="text-[9px] text-emerald-700 dark:text-emerald-300 font-mono shrink-0">({suiv.roleActors})</span>
+                </button>
+              </div>
+            ))}
           </div>
 
-          {/* Modules suivants */}
-          {currentChain.suivants.map((suiv) => (
-            <div key={suiv.moduleId} className="flex items-center gap-1.5 max-w-full">
-              <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
-              <button
-                type="button"
-                onClick={() => onNavigateToModule?.(suiv.moduleId)}
-                className="px-2 py-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer max-w-full"
-                title={`${suiv.relation} (${suiv.roleActors})`}
-              >
-                <span className="truncate">{suiv.label}</span>
-                <span className="text-[9px] text-emerald-700 dark:text-emerald-300 font-mono shrink-0">({suiv.roleActors})</span>
-              </button>
-            </div>
-          ))}
+          {/* Acteurs habilités */}
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+            <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="font-semibold">Acteurs clés :</span>
+            <span className="text-slate-800 dark:text-slate-200 truncate max-w-[260px]">{currentChain.acteursImpliques.slice(0, 3).join(', ')}</span>
+          </div>
         </div>
-
-        {/* Acteurs habilités */}
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-          <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <span className="font-semibold">Acteurs clés :</span>
-          <span className="text-slate-800 dark:text-slate-200 truncate max-w-[260px]">{currentChain.acteursImpliques.slice(0, 3).join(', ')}</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

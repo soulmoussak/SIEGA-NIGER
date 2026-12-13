@@ -23,6 +23,11 @@ import {
   FileText,
   X
 } from 'lucide-react';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 import { SIGEAUser } from '../../../types/sigea';
 import {
   MobiliteMutationsService,
@@ -95,111 +100,102 @@ export const ModuleMobiliteMutations: React.FC<ModuleMobiliteMutationsProps> = (
       )}
 
       {/* Bannière Direction de la Mobilité et des Mutations */}
-      <div className="p-6 rounded-2xl bg-linear-to-r from-slate-900 via-teal-950 to-slate-900 text-white border border-teal-800/60 shadow-md">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-teal-500 text-slate-950 shadow-xs">
-                Direction de la Mobilité et des Mutations (DMM)
-              </span>
-              <span className="text-xs text-teal-300">· Mouvement National des Enseignants</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2.5">
-              <Compass className="w-7 h-7 text-teal-400" />
-              Direction de la Mobilité & Mutations des Personnels
-            </h1>
-            <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Gestion transparente et équitable des mouvements du personnel enseignant. Formulaires de candidatures dématérialisés, algorithme d'affectation automatique fondé sur le barème national des points de carrière et cartographie des postes vacants par académie.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 self-start lg:self-center shrink-0">
+      <InstitutionalHeaderBanner
+        icon={Compass}
+        kickerSegments={[
+          'Direction de la Mobilité et des Mutations (DMM)',
+          'Mouvement National des Enseignants'
+        ]}
+        title="Direction de la Mobilité & Mutations des Personnels"
+        description="Gestion transparente et équitable des mouvements du personnel enseignant. Formulaires de candidatures dématérialisés, algorithme d'affectation automatique fondé sur le barème national des points de carrière et cartographie des postes vacants par académie."
+        actions={
+          <>
             <button
               onClick={() => setShowNouvelleDemandeModal(true)}
-              className="px-4 py-2.5 bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
               <Plus className="w-4 h-4" />
-              Déposer une Demande de Mutation
+              <span>Déposer une Demande de Mutation</span>
             </button>
             <button
               onClick={handleExecuterAlgo}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold text-xs flex items-center gap-2 border border-white/20 transition cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
               <Sparkles className="w-4 h-4 text-amber-300" />
-              Lancer l'Algorithme d'Affectation
+              <span>Lancer l'Algorithme d'Affectation</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Chiffres clés Mobilité */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10 text-xs">
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[10px] uppercase font-bold text-slate-400">Demandes Reçues</span>
-            <p className="text-2xl font-black text-white mt-0.5">{demandes.length}</p>
-            <span className="text-[10px] text-teal-300">Mouvement 2026</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs tabular-nums">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-emerald-100">Demandes Reçues</span>
+            <p className="text-xl font-black text-white mt-0.5">{demandes.length}</p>
+            <span className="text-[10px] text-emerald-200">Mouvement 2026</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-[10px] uppercase font-bold text-emerald-300">Propositions Algorithme</span>
-            <p className="text-2xl font-black text-emerald-400 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-emerald-100">Propositions Algorithme</span>
+            <p className="text-xl font-black text-emerald-300 mt-0.5">
               {demandes.filter(d => d.statutDemande === 'TRAITEE_ALGORITHME' || d.statutDemande === 'VALIDEE_CAP').length}
             </p>
-            <span className="text-[10px] text-emerald-300 font-semibold">Vœux 1 & 2 satisfaits</span>
+            <span className="text-[10px] text-emerald-200 font-semibold">Vœux 1 & 2 satisfaits</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <span className="text-[10px] uppercase font-bold text-amber-300">Barème Max Constaté</span>
-            <p className="text-2xl font-black text-amber-300 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-amber-200">Barème Max Constaté</span>
+            <p className="text-xl font-black text-amber-300 mt-0.5">
               {Math.max(...demandes.map(d => d.pointsBaremeCalcules.totalPoints))} pts
             </p>
-            <span className="text-[10px] text-amber-200">Zone difficile bonifiée</span>
+            <span className="text-[10px] text-amber-100">Zone difficile bonifiée</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
-            <span className="text-[10px] uppercase font-bold text-blue-300">Postes Vacants Ouverts</span>
-            <p className="text-2xl font-black text-blue-300 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-emerald-100">Postes Vacants Ouverts</span>
+            <p className="text-xl font-black text-white mt-0.5">
               {besoins.reduce((acc, b) => acc + b.nombrePostesVacants, 0)}
             </p>
-            <span className="text-[10px] text-blue-200">Répartis sur 8 académies</span>
+            <span className="text-[10px] text-emerald-200">Répartis sur 8 académies</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Navigation des sous-modules */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-1.5 gap-y-1 rounded-xl shadow-xs ">
+      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-3 py-1 rounded-xl shadow-xs">
         <button
           onClick={() => setActiveTab('DEMANDES')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'DEMANDES'
-              ? 'border-teal-600 text-teal-700 bg-teal-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <FileText className="w-4 h-4 text-teal-600" />
+          <FileText className="w-4 h-4" />
           <span>1. Demandes de Mutation ({demandes.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('ALGORITHME')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'ALGORITHME'
-              ? 'border-teal-600 text-teal-700 bg-teal-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Calculator className="w-4 h-4 text-amber-600" />
+          <Calculator className="w-4 h-4" />
           <span>2. Algorithme des Points de Carrière & Simulation</span>
         </button>
 
         <button
           onClick={() => setActiveTab('CARTOGRAPHIE_BESOINS')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'CARTOGRAPHIE_BESOINS'
-              ? 'border-teal-600 text-teal-700 bg-teal-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <MapPin className="w-4 h-4 text-emerald-600" />
+          <MapPin className="w-4 h-4" />
           <span>3. Cartographie Interactive des Besoins par Académie</span>
         </button>
       </div>
@@ -207,26 +203,23 @@ export const ModuleMobiliteMutations: React.FC<ModuleMobiliteMutationsProps> = (
       {/* ONGLET 1 : DEMANDES DE MUTATION */}
       {activeTab === 'DEMANDES' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-teal-600" />
-                  Dossiers de Candidature au Mouvement National
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Liste des demandes avec calcul transparent du barème officiel et vérification administrative.
-                </p>
-              </div>
-
-              <button
-                onClick={() => setShowNouvelleDemandeModal(true)}
-                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-xs flex items-center gap-2 transition cursor-pointer self-start sm:self-auto"
-              >
-                <Plus className="w-4 h-4" />
-                Nouvelle Demande
-              </button>
-            </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={FileText}
+              kickerSegments={['DMM', 'Mouvement National']}
+              title="Dossiers de Candidature au Mouvement National"
+              description="Liste des demandes avec calcul transparent du barème officiel et vérification administrative."
+              actions={
+                <button
+                  onClick={() => setShowNouvelleDemandeModal(true)}
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Nouvelle Demande</span>
+                </button>
+              }
+            />
 
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full text-left text-xs">
@@ -304,16 +297,14 @@ export const ModuleMobiliteMutations: React.FC<ModuleMobiliteMutationsProps> = (
       {/* ONGLET 2 : ALGORITHME DES POINTS DE CARRIÈRE */}
       {activeTab === 'ALGORITHME' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5">
-            <div>
-              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-amber-600" />
-                Formule Officielle de Calcul des Points de Carrière (Barème National)
-              </h3>
-              <p className="text-xs text-slate-500 mt-1">
-                Conforme aux directives du Ministère : valorisation de l'ancienneté, des séjours en zones difficiles ou de conflit, et de la situation familiale.
-              </p>
-            </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Calculator}
+              kickerSegments={['DMM', 'Barème National']}
+              title="Formule Officielle de Calcul des Points de Carrière (Barème National)"
+              description="Conforme aux directives du Ministère : valorisation de l'ancienneté, des séjours en zones difficiles ou de conflit, et de la situation familiale."
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
@@ -344,7 +335,7 @@ export const ModuleMobiliteMutations: React.FC<ModuleMobiliteMutationsProps> = (
               </div>
               <button
                 onClick={handleExecuterAlgo}
-                className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shrink-0 cursor-pointer shadow-xs"
+                className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
               >
                 Lancer la Répartition Automatique
               </button>
@@ -356,16 +347,14 @@ export const ModuleMobiliteMutations: React.FC<ModuleMobiliteMutationsProps> = (
       {/* ONGLET 3 : CARTOGRAPHIE DES BESOINS PAR ACADÉMIE */}
       {activeTab === 'CARTOGRAPHIE_BESOINS' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <div>
-              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-emerald-600" />
-                Cartographie des Postes Vacants & Besoins en Personnel par Académie
-              </h3>
-              <p className="text-xs text-slate-500 mt-1">
-                Recensement des postes déclarés vacants par les inspections territoriales pour guider les choix des candidats.
-              </p>
-            </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={MapPin}
+              kickerSegments={['8 Académies', 'Postes Vacants']}
+              title="Cartographie des Postes Vacants & Besoins en Personnel par Académie"
+              description="Recensement des postes déclarés vacants par les inspections territoriales pour guider les choix des candidats."
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {besoins.map(reg => (

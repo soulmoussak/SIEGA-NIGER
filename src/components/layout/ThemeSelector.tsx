@@ -157,8 +157,8 @@ export const ThemeSelector: React.FC = () => {
                 Thèmes & Environnements ({availableThemes.length})
               </span>
             </div>
-            <span className="text-[10px] text-blue-800 dark:text-blue-300 font-semibold bg-blue-50 dark:bg-blue-950 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-800">
-              WindowMEN & MEN
+            <span className="text-[10px] text-[#064E3B] dark:text-emerald-300 font-semibold bg-[#ECFDF5] dark:bg-slate-700 px-1.5 py-0.5 rounded border border-[#16A34A]/40">
+              CAMOS &amp; MEN
             </span>
           </div>
 
@@ -166,6 +166,7 @@ export const ThemeSelector: React.FC = () => {
             {availableThemes.map(t => {
               const isSelected = t.id === currentThemeId;
               const isWindow = t.id === 'window-men';
+              const isCamos = t.id === 'camos-primature';
               return (
                 <button
                   key={t.id}
@@ -175,7 +176,7 @@ export const ThemeSelector: React.FC = () => {
                   }}
                   className={`w-full text-left p-2.5 rounded-lg transition-all flex items-start justify-between gap-2 cursor-pointer ${
                     isSelected ? 'ring-2' : 'hover:bg-slate-50 dark:hover:bg-slate-800'
-                  } ${isWindow ? 'border border-[#0F6CBD]/30' : ''}`}
+                  } ${isCamos ? 'border border-[#064E3B]/30' : isWindow ? 'border border-[#0F6CBD]/30' : ''}`}
                   style={{
                     backgroundColor: isSelected ? (isDarkMode ? 'rgba(51, 65, 85, 0.85)' : t.colors.accentLight) : undefined,
                     borderColor: isSelected ? t.colors.accentPrimary : undefined
@@ -185,6 +186,11 @@ export const ThemeSelector: React.FC = () => {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-sm">{t.emoji}</span>
                       <span className="text-xs font-bold text-slate-900 dark:text-white">{t.name}</span>
+                      {isCamos && (
+                        <span className="text-[8.5px] font-mono font-bold bg-[#064E3B] text-white px-1.5 py-0.2 rounded">
+                          PRIMATURE
+                        </span>
+                      )}
                       {isWindow && (
                         <span className="text-[8.5px] font-mono font-bold bg-[#0F6CBD] text-white px-1 rounded">
                           OFFICE 365

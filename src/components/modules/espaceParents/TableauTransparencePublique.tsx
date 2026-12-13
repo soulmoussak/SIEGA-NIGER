@@ -24,6 +24,10 @@ import {
   Download
 } from 'lucide-react';
 import { useSahelianTheme } from '../../../context/ThemeContext';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader
+} from '../../common/InstitutionalHeaderBanner';
 
 interface RegionalPerformance {
   region: string;
@@ -226,97 +230,71 @@ export const TableauTransparencePublique: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* En-tête Transparence Républicaine */}
-      <div 
-        className="rounded-2xl border p-5 shadow-xs bg-linear-to-r from-emerald-900 via-teal-900 to-slate-900 text-white relative overflow-hidden"
+      <InstitutionalHeaderBanner
+        icon={ShieldCheck}
+        kickerSegments={[
+          'Transparence & Open Data République du Niger',
+          'Article 14 Constitution & Loi 98-12'
+        ]}
+        title="Portail Citoyen de Transparence Éducative"
+        description="Consultez en libre accès les indicateurs officiels consolidés sur les performances académiques des 8 régions et le suivi rigoureux des investissements publics réalisés dans nos établissements."
+        headingAs="h2"
+        actions={
+          <select
+            value={selectedRegion}
+            onChange={(e) => setSelectedRegion(e.target.value)}
+            className="bg-white text-[#064E3B] border border-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer shadow-xs"
+          >
+            <option value="TOUTES">Toutes les Régions (National)</option>
+            <option value="Niamey">Région de Niamey</option>
+            <option value="Maradi">Région de Maradi</option>
+            <option value="Zinder">Région de Zinder</option>
+            <option value="Tahoua">Région de Tahoua</option>
+            <option value="Tillabéri">Région de Tillabéri</option>
+            <option value="Dosso">Région de Dosso</option>
+            <option value="Diffa">Région de Diffa</option>
+            <option value="Agadez">Région d’Agadez</option>
+          </select>
+        }
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-7 h-7 text-emerald-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  Transparence & Open Data République du Niger
-                </span>
-                <span className="text-slate-300 text-xs">·</span>
-                <span className="text-xs text-slate-300">Article 14 de la Constitution & Loi 98-12</span>
-              </div>
-              <h2 className="text-2xl font-black mt-1 tracking-tight">
-                Portail Citoyen de Transparence Éducative
-              </h2>
-              <p className="text-xs text-slate-300 max-w-2xl mt-1 leading-relaxed">
-                Consultez en libre accès les indicateurs officiels consolidés sur les performances académiques des 8 régions et le suivi rigoureux des investissements publics réalisés dans nos établissements.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <select
-              value={selectedRegion}
-              onChange={(e) => setSelectedRegion(e.target.value)}
-              className="bg-white/10 border border-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl backdrop-blur-md cursor-pointer"
-            >
-              <option value="TOUTES" className="text-slate-900">Toutes les Régions (National)</option>
-              <option value="Niamey" className="text-slate-900">Région de Niamey</option>
-              <option value="Maradi" className="text-slate-900">Région de Maradi</option>
-              <option value="Zinder" className="text-slate-900">Région de Zinder</option>
-              <option value="Tahoua" className="text-slate-900">Région de Tahoua</option>
-              <option value="Tillabéri" className="text-slate-900">Région de Tillabéri</option>
-              <option value="Dosso" className="text-slate-900">Région de Dosso</option>
-              <option value="Diffa" className="text-slate-900">Région de Diffa</option>
-              <option value="Agadez" className="text-slate-900">Région d’Agadez</option>
-            </select>
-          </div>
-        </div>
-
         {/* Indicateurs Synthétiques Nationaux */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10">
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Taux Réussite CEP Moyen</span>
-            <span className="text-2xl font-black text-emerald-400 mt-1 block">73.4%</span>
-            <span className="text-[10px] text-slate-400">+3.1% vs session précédente</span>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Taux Réussite CEP Moyen</span>
+            <span className="text-xl font-black text-white mt-0.5 block tabular-nums">73.4%</span>
+            <span className="text-[10px] text-emerald-200">+3.1% vs session précédente</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Investissements Engagés</span>
-            <span className="text-xl font-black text-amber-300 mt-1 block">1.68 Milliard</span>
-            <span className="text-[10px] text-slate-400">FCFA alloués en 2026</span>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Investissements Engagés</span>
+            <span className="text-xl font-black text-amber-200 mt-0.5 block tabular-nums">1.68 Milliard</span>
+            <span className="text-[10px] text-emerald-200">FCFA alloués en 2026</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Classes en Dur Bâties</span>
-            <span className="text-2xl font-black text-cyan-300 mt-1 block">140 Classes</span>
-            <span className="text-[10px] text-slate-400">Remplacement paillotes actif</span>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Classes en Dur Bâties</span>
+            <span className="text-xl font-black text-white mt-0.5 block tabular-nums">140 Classes</span>
+            <span className="text-[10px] text-emerald-200">Remplacement paillotes actif</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Parité Filles / Garçons</span>
-            <span className="text-2xl font-black text-purple-300 mt-1 block">0.93</span>
-            <span className="text-[10px] text-slate-400">Objectif 1.00 d’ici 2028</span>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Parité Filles / Garçons</span>
+            <span className="text-xl font-black text-white mt-0.5 block tabular-nums">0.93</span>
+            <span className="text-[10px] text-emerald-200">Objectif 1.00 d’ici 2028</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* SECTION 1 : PERFORMANCES SCOLAIRES RÉGIONALES ANONYMISÉES */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-emerald-600" />
-              <span>Indicateurs de Réussite Académique par Région</span>
-            </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Taux de réussite aux examens officiels d’État (CEP, BEPC, Baccalauréat) - Session 2025-2026
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 font-semibold">
-              {filteredRegions.length} région(s) affichée(s)
-            </span>
-          </div>
-        </div>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={GraduationCap}
+          kickerSegments={['Données Ouvertes MEN / DFPC', 'Session 2025–2026']}
+          kickerHighlight={`${filteredRegions.length} région(s)`}
+          title="Indicateurs de Réussite Académique par Région"
+          description="Taux de réussite aux examens officiels d’État (CEP, BEPC, Baccalauréat) et part des bâtiments en dur par DREN."
+        />
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -380,23 +358,18 @@ export const TableauTransparencePublique: React.FC = () => {
       </div>
 
       {/* SECTION 2 : INVESTISSEMENTS PUBLICS EN INFRASTRUCTURES */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-amber-600" />
-              <span>Suivi des Investissements Publics & Chantiers Scolaires</span>
-            </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Chaque franc CFA engagé est traçable, du remplacement des paillotes à l’électrification solaire
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Building2}
+          kickerSegments={['Tableau de Suivi', 'Investissements Publics 2026']}
+          title="Suivi des Investissements Publics & Chantiers Scolaires"
+          description="Chaque franc CFA engagé est traçable, du remplacement des paillotes à l’électrification solaire."
+          actions={
             <select
               value={filterTypeTravaux}
               onChange={(e) => setFilterTypeTravaux(e.target.value)}
-              className="p-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer"
+              className="px-3 py-1.5 border border-slate-300 bg-white rounded-lg text-xs font-bold text-slate-900 cursor-pointer"
             >
               <option value="TOUS">Tous types de travaux</option>
               <option value="REMPLACEMENT_PAILLOTES">Remplacement Paillotes</option>
@@ -404,8 +377,8 @@ export const TableauTransparencePublique: React.FC = () => {
               <option value="ELECTRIFICATION_SOLAIRE">Électrification Solaire</option>
               <option value="BLOCS_LATRINES">Blocs Latrines & Hygiène</option>
             </select>
-          </div>
-        </div>
+          }
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           {filteredInvestments.map((inv) => (

@@ -54,6 +54,11 @@ import {
   ActionCorrectionSuggestion
 } from '../../../services/coherenceAnalysisService';
 import { MinisterialPdfSecurityService } from '../../../services/ministerialPdfSecurityService';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface AnalyseCoherenceDashboardProps {
   currentUser: SIGEAUser;
@@ -307,121 +312,107 @@ export const AnalyseCoherenceDashboard: React.FC<AnalyseCoherenceDashboardProps>
       )}
 
       {/* En-tête officiel du Tableau de Bord d'Analyse de Cohérence */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-hidden relative">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-red-800 font-mono">
-                RÉCONCILIATION TRIANGULAIRE INTER-MODULAIRE
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                FINANCES ↔ INFRASTRUCTURES ↔ STAFF
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800">
-                AUDIT CONTINU WORM SHA-256
-              </span>
-            </div>
-
-            <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
-              <Scale className="w-7 h-7 text-emerald-700" />
-              Tableau de Bord « Analyse de Cohérence Inter-Modulaire »
-            </h1>
-            <p className="text-xs text-slate-600 mt-1.5 max-w-4xl leading-relaxed">
-              Moteur d'audit automatique qui croise en temps réel les données budgétaires & matérielles (<strong>Finances</strong>), 
-              l'état physique des locaux & chantiers (<strong>Infrastructures</strong>) et les effectifs d'enseignants affectés (<strong>Staff Établissement</strong>). 
-              Détecte les classes sans maître, les sur-décaissements de chantiers, les anomalies de paie et suggère des actions de correction applicables immédiatement.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+      <InstitutionalHeaderBanner
+        icon={Scale}
+        kickerSegments={[
+          'Inspection Générale · Audit Inter-Applicatif',
+          'Finances ↔ Infrastructures ↔ Staff',
+          'Audit Continu WORM SHA-256'
+        ]}
+        title="Tableau de Bord « Analyse de Cohérence Inter-Modulaire »"
+        description={
+          <>
+            Moteur d&apos;audit automatique croisant en temps réel les données budgétaires &amp; matérielles (<strong>Finances</strong>),
+            l&apos;état physique des locaux &amp; chantiers (<strong>Infrastructures</strong>) et les effectifs enseignants affectés (<strong>Staff Établissement</strong>).
+          </>
+        }
+        actions={
+          <>
             <button
+              type="button"
               onClick={handleTriggerScan}
               disabled={isScanning}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <RefreshCw className={`w-4 h-4 ${isScanning ? 'animate-spin' : ''}`} />
-              <span>{isScanning ? 'Scan en cours...' : 'Lancer le Scan Automatique'}</span>
+              <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
+              <span>{isScanning ? 'Scan en cours...' : 'Lancer Scan Automatique'}</span>
             </button>
 
             <button
+              type="button"
               onClick={handleExportCSV}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs flex items-center gap-2 cursor-pointer transition-all"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Download className="w-4 h-4 text-slate-600" />
+              <Download className="w-3.5 h-3.5" />
               <span>Exporter CSV</span>
             </button>
 
             <button
+              type="button"
               onClick={handleExportPDF}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-black shadow-sm flex items-center gap-2 cursor-pointer transition-all"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroPrimary}
             >
-              <Printer className="w-4 h-4" />
-              <span>Générer PV d'Audit (PDF)</span>
+              <Printer className="w-3.5 h-3.5" />
+              <span>Générer PV d&apos;Audit (PDF)</span>
             </button>
-          </div>
-        </div>
-
-        {/* Chiffres clés bandeau */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-6 pt-6 border-t border-slate-100">
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[11px] font-semibold text-emerald-800 block">Score Global de Cohérence</span>
-            <div className="text-2xl font-black text-emerald-900 mt-0.5">
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5 tabular-nums">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Score Global de Cohérence</span>
+            <div className="text-xl font-black text-white mt-0.5">
               {scanReport.scoreGlobalCoherencePct}%
             </div>
-            <span className="text-[10px] text-emerald-700">Sur {scanReport.totalPointsControle} règles triangulaires</span>
+            <span className="text-[10px] text-emerald-200">Sur {scanReport.totalPointsControle} règles triangulaires</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
-            <span className="text-[11px] font-semibold text-rose-800 block">Écarts Critiques Bloquants</span>
-            <div className="text-2xl font-black text-rose-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-rose-200 block">Écarts Critiques Bloquants</span>
+            <div className="text-xl font-black text-white mt-0.5">
               {scanReport.totalAnomaliesCritiques}
             </div>
-            <span className="text-[10px] text-rose-700">Risque financier ou pédagogique</span>
+            <span className="text-[10px] text-rose-200">Risque financier ou pédagogique</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-            <span className="text-[11px] font-semibold text-amber-800 block">Écarts Majeurs</span>
-            <div className="text-2xl font-black text-amber-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-amber-200 block">Écarts Majeurs</span>
+            <div className="text-xl font-black text-white mt-0.5">
               {scanReport.totalAnomaliesMajeures}
             </div>
-            <span className="text-[10px] text-amber-700">Divergences matérielles ou staff</span>
+            <span className="text-[10px] text-amber-200">Divergences matérielles ou staff</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
-            <span className="text-[11px] font-semibold text-blue-800 block">Total Écarts Actifs</span>
-            <div className="text-2xl font-black text-blue-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Total Écarts Actifs</span>
+            <div className="text-xl font-black text-white mt-0.5">
               {scanReport.totalAnomaliesDetectees}
             </div>
-            <span className="text-[10px] text-blue-700">En attente de régularisation</span>
+            <span className="text-[10px] text-emerald-200">En attente de régularisation</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 col-span-2 md:col-span-1">
-            <span className="text-[11px] font-semibold text-purple-800 block">Anomalies Régularisées</span>
-            <div className="text-2xl font-black text-purple-900 mt-0.5">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15 col-span-2 md:col-span-1">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Anomalies Régularisées</span>
+            <div className="text-xl font-black text-white mt-0.5">
               {scanReport.totalAnomaliesResolues}
             </div>
-            <span className="text-[10px] text-purple-700">Scellées au WORM SHA-256</span>
+            <span className="text-[10px] text-emerald-200">Scellées au WORM SHA-256</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* MATRICE VISUELLE TRIANGULAIRE & GRAPHIQUES RECHARTS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* CARTE TRIANGULAIRE INTERACTIVE */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <Activity className="w-4 h-4 text-emerald-700" />
-                Matrice Triangulaire de Réconciliation
-              </h2>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
-                3 Pôles Croisés
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 mb-4">
-              Vérification continue des flux de données entre les 3 piliers opérationnels du système éducatif.
-            </p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Activity}
+              kickerSegments={['Contrôle Triangulaire', '3 Pôles Croisés']}
+              title="Matrice Triangulaire de Réconciliation"
+              description="Vérification continue des flux de données entre les 3 piliers opérationnels."
+            />
 
             <div className="space-y-3 text-xs">
               <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200">
@@ -478,16 +469,14 @@ export const AnalyseCoherenceDashboard: React.FC<AnalyseCoherenceDashboardProps>
         </div>
 
         {/* GRAPHIQUE 1 : ÉCARTS PAR PAIRE DE MODULES */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-indigo-700" />
-              Répartition des Écarts par Croisement
-            </h2>
-          </div>
-          <p className="text-[11px] text-slate-500 mb-2">
-            Nombre d'incohérences identifiées par axe de confrontation.
-          </p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Layers}
+            kickerSegments={['Audit Analytique', 'Axes de Confrontation']}
+            title="Répartition des Écarts par Croisement"
+            description="Nombre d'incohérences identifiées par axe de confrontation."
+          />
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -505,16 +494,14 @@ export const AnalyseCoherenceDashboard: React.FC<AnalyseCoherenceDashboardProps>
         </div>
 
         {/* GRAPHIQUE 2 : ÉCARTS PAR RÉGION DU NIGER */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-emerald-700" />
-              Cartographie des Écarts par Région
-            </h2>
-          </div>
-          <p className="text-[11px] text-slate-500 mb-2">
-            Volume d'anomalies non résolues par direction régionale (DREN).
-          </p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Building2}
+            kickerSegments={['Couverture Territoriale', '8 DREN']}
+            title="Cartographie des Écarts par Région"
+            description="Volume d'anomalies non résolues par direction régionale (DREN)."
+          />
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -611,15 +598,13 @@ export const AnalyseCoherenceDashboard: React.FC<AnalyseCoherenceDashboardProps>
 
       {/* LISTE DÉTAILLÉE DES ANOMALIES AVEC SUGGESTIONS D'ACTIONS DE CORRECTION */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-            <BadgeAlert className="w-5 h-5 text-emerald-700" />
-            Écarts Identifiés & Suggestions de Correction Intelligentes ({filteredAnomalies.length})
-          </h2>
-          <span className="text-xs text-slate-500 font-medium">
-            Cliquez sur « Appliquer la Correction » pour réconcilier immédiatement les bases.
-          </span>
-        </div>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={BadgeAlert}
+          kickerSegments={['Suivi des Anomalies', `${filteredAnomalies.length} écart(s)`]}
+          title={`Écarts Identifiés & Suggestions de Correction (${filteredAnomalies.length})`}
+          description="Cliquez sur « Appliquer Correction » pour réconcilier immédiatement les bases et sceller au registre WORM."
+        />
 
         {filteredAnomalies.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
@@ -794,12 +779,13 @@ export const AnalyseCoherenceDashboard: React.FC<AnalyseCoherenceDashboardProps>
                               Module impacté : {act.moduleCible === 'FINANCES_MATERIEL' ? 'Finances' : act.moduleCible === 'INFRASTRUCTURES' ? 'Infrastructures' : 'Staff'}
                             </span>
                             <button
+                              type="button"
                               onClick={() => {
                                 setSelectedAnomalyForAction(ano);
                                 setSelectedActionToApply(act);
                                 setActionCommentaire(`Régularisation de l'écart ${ano.id} : application de ${act.libelle}.`);
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs"
+                              className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                             >
                               <span>Appliquer Correction</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -886,7 +872,7 @@ export const AnalyseCoherenceDashboard: React.FC<AnalyseCoherenceDashboardProps>
                   setSelectedAnomalyForAction(null);
                   setSelectedActionToApply(null);
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
               >
                 Annuler
               </button>
@@ -895,14 +881,14 @@ export const AnalyseCoherenceDashboard: React.FC<AnalyseCoherenceDashboardProps>
                 type="button"
                 onClick={handleConfirmActionCorrection}
                 disabled={isApplyingAction}
-                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 shadow-md flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
               >
                 {isApplyingAction ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 ) : (
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 )}
-                <span>Confirmer & Sceller au WORM</span>
+                <span>Confirmer &amp; Sceller au WORM</span>
               </button>
             </div>
           </div>

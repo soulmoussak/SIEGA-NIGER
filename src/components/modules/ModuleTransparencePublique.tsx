@@ -45,6 +45,11 @@ import { TableDataExportService } from '../../services/tableExportService';
 import { GlobalTableExportButton } from '../common/GlobalTableExportButton';
 import { ModuleInterconnectionBar } from '../common/ModuleInterconnectionBar';
 import { ActiveModuleId } from '../layout/Sidebar';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface ModuleTransparencePubliqueProps {
   currentUser: SIGEAUser;
@@ -496,104 +501,101 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
       )}
 
       {/* En-tête Républicain du Module */}
-      <div 
-        className="rounded-2xl p-6 text-white shadow-xl relative overflow-hidden"
-        style={{
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0d8738 100%)'
-        }}
-      >
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
-              <Globe className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
-              SOUVERAINETÉ & ENGAGEMENT PATRIOTIQUE DE LA DIASPORA
-            </div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight">
-              Transparence Budgétaire & Guichet Diaspora
-            </h1>
-            <p className="text-slate-300 text-sm max-w-3xl leading-relaxed">
-              Consultez en libre accès les dotations scolaires de l’État pour chaque région et permettez aux Nigériens de l’extérieur de parrainer directement des écoles avec traçabilité inaltérable WORM, photos géolocalisées et reçus fiscaux officiels.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+      <InstitutionalHeaderBanner
+        icon={Globe}
+        kickerSegments={[
+          'Souveraineté & Engagement Patriotique',
+          'Guichet Diaspora Niger'
+        ]}
+        kickerHighlight="Traçabilité WORM SHA-256"
+        title="Transparence Budgétaire & Guichet Diaspora"
+        description="Consultez en libre accès les dotations scolaires de l’État pour chaque région et permettez aux Nigériens de l’extérieur de parrainer directement des écoles avec traçabilité inaltérable WORM et reçus fiscaux officiels."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => setActiveTab('PARRAINAGE_SIMULATEUR')}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg transition-transform active:scale-95"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
             >
-              <Heart className="w-4 h-4 fill-slate-950" />
+              <Heart className="w-4 h-4" />
               <span>Parrainer une École</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('OPEN_DATA_REPERTOIRE')}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition-all"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Download className="w-4 h-4 text-emerald-400" />
+              <Download className="w-4 h-4" />
               <span>Télécharger Open Data</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* 4 Chiffres Clés en Bandeau */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/10">
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Dotation Éducative Totale 2026</div>
-            <div className="text-xl md:text-2xl font-black text-white mt-1">113.3 Mds FCFA</div>
-            <div className="text-[11px] text-emerald-400 font-semibold mt-0.5">Loi de Finances (LOLF)</div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Dotation Éducative 2026</div>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">113.3 Mds FCFA</div>
+            <div className="text-[10px] text-emerald-200 font-semibold">Loi de Finances (LOLF)</div>
           </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Établissements Bénéficiaires</div>
-            <div className="text-xl md:text-2xl font-black text-amber-400 mt-1">7 660 Écoles</div>
-            <div className="text-[11px] text-slate-300 font-medium mt-0.5">8 DRENs interconnectées</div>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Établissements Bénéficiaires</div>
+            <div className="text-lg font-black text-amber-200 mt-0.5 tabular-nums">7 660 Écoles</div>
+            <div className="text-[10px] text-emerald-200 font-medium">8 DREN interconnectées</div>
           </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Fonds Diaspora Collectés</div>
-            <div className="text-xl md:text-2xl font-black text-emerald-400 mt-1">45.3 M FCFA</div>
-            <div className="text-[11px] text-emerald-300 font-medium mt-0.5">141 Donateurs vérifiés</div>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Fonds Diaspora Collectés</div>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">45.3 M FCFA</div>
+            <div className="text-[10px] text-emerald-200 font-medium">141 Donateurs vérifiés</div>
           </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Audits & Intégrité WORM</div>
-            <div className="text-xl md:text-2xl font-black text-cyan-400 mt-1">100.0%</div>
-            <div className="text-[11px] text-cyan-300 font-medium mt-0.5">SHA-256 sans intermédiaire</div>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <div className="text-[11px] text-emerald-100 font-medium">Audits & Intégrité WORM</div>
+            <div className="text-lg font-black text-white mt-0.5 tabular-nums">100.0%</div>
+            <div className="text-[10px] text-emerald-200 font-medium">SHA-256 sans intermédiaire</div>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Onglets de Navigation */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 ">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
         <button
+          type="button"
           onClick={() => setActiveTab('GUICHET_DIASPORA')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shrink-0 ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold border transition-all shrink-0 cursor-pointer ${
             activeTab === 'GUICHET_DIASPORA'
-              ? 'bg-amber-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
           }`}
         >
           <Heart className="w-4 h-4" />
           <span>Guichet Diaspora & Parrainage</span>
-          <span className="px-1.5 py-0.5 rounded-full text-xs bg-amber-400 text-slate-900 font-black">
+          <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums ${
+            activeTab === 'GUICHET_DIASPORA' ? 'bg-white text-[#064E3B]' : 'bg-emerald-100 text-[#064E3B]'
+          }`}>
             {diasporaNeeds.length}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('PARRAINAGE_SIMULATEUR')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shrink-0 ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold border transition-all shrink-0 cursor-pointer ${
             activeTab === 'PARRAINAGE_SIMULATEUR'
-              ? 'bg-amber-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-300" />
+          <Sparkles className="w-4 h-4" />
           <span>Simulateur & Reçu Fiscal</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('BUDGET_OPEN')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shrink-0 ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold border transition-all shrink-0 cursor-pointer ${
             activeTab === 'BUDGET_OPEN'
-              ? 'bg-amber-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
           }`}
         >
           <DollarSign className="w-4 h-4" />
@@ -601,11 +603,12 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('OPEN_DATA_REPERTOIRE')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shrink-0 ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold border transition-all shrink-0 cursor-pointer ${
             activeTab === 'OPEN_DATA_REPERTOIRE'
-              ? 'bg-amber-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
           }`}
         >
           <Download className="w-4 h-4" />
@@ -725,13 +728,14 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => {
                         setSelectedTargetProject(need.id);
                         setActiveTab('PARRAINAGE_SIMULATEUR');
                       }}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-amber-600 dark:bg-slate-800 dark:hover:bg-amber-600 text-white font-bold text-xs transition-colors shadow-xs"
+                      className={`w-full justify-center ${INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}`}
                     >
-                      <Heart className="w-3.5 h-3.5 text-rose-400" />
+                      <Heart className="w-3.5 h-3.5" />
                       <span>{isFinanced ? 'Soutenir une extension' : 'Co-financer ce projet'}</span>
                     </button>
                   </div>
@@ -742,29 +746,22 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
 
           {/* Registre des Dons Récents de la Diaspora avec Horodatage WORM */}
           <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                  Journal Inaltérable des Contributions Diaspora (WORM)
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Chaque versement est signé cryptographiquement SHA-256 et viré sur le compte séquestre de l’école au Trésor Public.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={ShieldCheck}
+              kickerSegments={['Registre de Suivi WORM', 'Compte Séquestre Trésor']}
+              kickerHighlight="100% Sans Frais"
+              title="Journal Inaltérable des Contributions Diaspora (WORM)"
+              description="Chaque versement est signé cryptographiquement SHA-256 et affecté directement sur le compte séquestre de l’école au Trésor Public."
+              actions={
                 <GlobalTableExportButton
                   variant="compact"
                   filename={`SIGEA_CONTRIBUTIONS_DIASPORA_${new Date().toISOString().split('T')[0]}`}
                   title="Registre Inaltérable des Contributions Diaspora - Éduc-Niger"
                   subtitle="Extraction Officielle WORM pour Rapports Administratifs & Fiscaux"
                 />
-                <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300">
-                  100% Sans Frais
-                </span>
-              </div>
-            </div>
+              }
+            />
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -807,9 +804,10 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
                       </td>
                       <td className="py-3 px-3 text-right">
                         <button
+                          type="button"
                           onClick={() => handleDownloadTaxReceipt(don)}
                           disabled={isExporting}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] border border-emerald-300 transition-colors"
+                          className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                         >
                           <FileText className="w-3.5 h-3.5" />
                           <span>Reçu PDF</span>
@@ -938,11 +936,12 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
             {/* Bouton de confirmation */}
             <div className="pt-2">
               <button
+                type="button"
                 onClick={handleConfirmSimulatorDonation}
                 disabled={isExporting}
-                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-xl flex items-center justify-center gap-2 transition-transform active:scale-98"
+                className={`w-full justify-center py-3 ${INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}`}
               >
-                <FileText className="w-4 h-4 text-emerald-200" />
+                <FileText className="w-4 h-4" />
                 <span>Confirmer le Parrainage & Télécharger le Reçu PDF</span>
               </button>
             </div>
@@ -1002,20 +1001,14 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
         <div className="space-y-6">
           {/* Graphique de Répartition Budgétaire */}
           <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-              <div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Dotations Budgétaires de l'État par Région (Milliards FCFA)
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Loi de Finances LOLF 2026 - Taux moyen d'exécution nationale : 79.2%
-                </p>
-              </div>
-
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                Total : 113.3 Mds FCFA
-              </span>
-            </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={DollarSign}
+              kickerSegments={['Loi de Finances LOLF 2026', 'Exécution Nationale 79.2%']}
+              kickerHighlight="113.3 Mds FCFA"
+              title="Dotations Budgétaires de l'État par Région (Milliards FCFA)"
+              description="Répartition des crédits votés entre salaires, cantines scolaires, infrastructures Zéro Paillote et kits pédagogiques."
+            />
 
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -1035,23 +1028,22 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
 
           {/* Tableau Détaillé par DREN */}
           <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  Décomposition des Crédits par Ligne de Dépense (8 DRENs)
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Loi de Finances LOLF 2026 · Crédits de paiement consolidés
-                </p>
-              </div>
-
-              <GlobalTableExportButton
-                variant="compact"
-                filename={`SIGEA_DOTATIONS_BUDGETAIRES_LOLF_${new Date().toISOString().split('T')[0]}`}
-                title="Décomposition des Dotations Budgétaires Éducatives par Région (LOLF 2026)"
-                subtitle="Ministère de l'Éducation Nationale · Rapport Financier Territorial"
-              />
-            </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Building2}
+              kickerSegments={['Tableau de Suivi', 'Crédits LOLF 2026']}
+              kickerHighlight="8 DREN"
+              title="Décomposition des Crédits par Ligne de Dépense (8 DREN)"
+              description="Crédits de paiement consolidés par poste budgétaire et taux d'exécution territorial."
+              actions={
+                <GlobalTableExportButton
+                  variant="compact"
+                  filename={`SIGEA_DOTATIONS_BUDGETAIRES_LOLF_${new Date().toISOString().split('T')[0]}`}
+                  title="Décomposition des Dotations Budgétaires Éducatives par Région (LOLF 2026)"
+                  subtitle="Ministère de l'Éducation Nationale · Rapport Financier Territorial"
+                />
+              }
+            />
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -1104,15 +1096,13 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
       {/* CONTENU ONGLET 4 : OPEN DATA & REPERTOIRE API */}
       {activeTab === 'OPEN_DATA_REPERTOIRE' && (
         <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-6 shadow-xs">
-          <div>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Download className="w-5 h-5 text-emerald-600" />
-              Répertoire National des Données Ouvertes de l'Éducation
-            </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Conformément à la directive UEMOA sur la transparence des finances publiques et aux standards d'Open Data de la République du Niger.
-            </p>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Download}
+            kickerSegments={['Standards Open Data Niger', 'Directive UEMOA']}
+            title="Répertoire National des Données Ouvertes de l'Éducation"
+            description="Jeux de données structurés en JSON/CSV conformes à la transparence des finances publiques et au suivi WORM."
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 space-y-3">
@@ -1128,6 +1118,7 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
                 Ensemble des dotations budgétaires validées par l'Assemblée Nationale ventilées par inspection, département et commune.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   const blob = new Blob([JSON.stringify(budgetAllocations, null, 2)], { type: 'application/json' });
                   const url = URL.createObjectURL(blob);
@@ -1137,7 +1128,7 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
                   a.click();
                   URL.revokeObjectURL(url);
                 }}
-                className="inline-flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Télécharger le Fichier JSON</span>
@@ -1157,6 +1148,7 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
                 Liste exhaustive des besoins d'infrastructures prioritaires et historique des co-financements de la diaspora certifiés.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   const blob = new Blob([JSON.stringify(diasporaNeeds, null, 2)], { type: 'application/json' });
                   const url = URL.createObjectURL(blob);
@@ -1166,7 +1158,7 @@ export const ModuleTransparencePublique: React.FC<ModuleTransparencePubliqueProp
                   a.click();
                   URL.revokeObjectURL(url);
                 }}
-                className="inline-flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Télécharger le Fichier JSON</span>

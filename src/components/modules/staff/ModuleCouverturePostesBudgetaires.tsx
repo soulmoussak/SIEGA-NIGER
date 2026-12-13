@@ -30,6 +30,11 @@ import {
   CartesianGrid,
   Cell
 } from 'recharts';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 import { SIGEAUser } from '../../../types/sigea';
 
 interface ModuleCouverturePostesBudgetairesProps {
@@ -229,52 +234,42 @@ export const ModuleCouverturePostesBudgetaires: React.FC<ModuleCouverturePostesB
   return (
     <div className="space-y-6">
       {/* En-tête officiel de la couverture des postes */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 text-white border border-blue-800/40 shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                Direction des Ressources Humaines & Carte Scolaire
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-emerald-300 bg-emerald-500/20 border border-emerald-400/30">
-                Postes Budgétaires LOLF 2026-2030
-              </span>
-            </div>
-            <h2 className="text-xl font-black text-white flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-blue-400" />
-              Taux de Couverture des Postes Budgétaires par Région & Projections 5 Ans
-            </h2>
-            <p className="text-xs text-blue-200/80 max-w-3xl leading-relaxed">
-              Tableau de bord de pilotage prévisionnel comparant les postes d'enseignants effectivement pourvus aux postes budgétés dans les 8 régions du Niger, avec trajectoire de comblement des déficits sur 5 ans (2026 - 2030).
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-blue-500/30">
+      <InstitutionalHeaderBanner
+        headingAs="h2"
+        icon={BarChart3}
+        kickerSegments={[
+          'Direction des Ressources Humaines & Carte Scolaire',
+          'Postes Budgétaires LOLF 2026-2030'
+        ]}
+        title="Taux de Couverture des Postes Budgétaires par Région & Projections 5 Ans"
+        description="Tableau de bord de pilotage prévisionnel comparant les postes d'enseignants effectivement pourvus aux postes budgétés dans les 8 régions du Niger, avec trajectoire de comblement des déficits sur 5 ans (2026 - 2030)."
+        actions={
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               onClick={() => setSelectedViewMode('TEMPS_REEL_2026')}
-              className={`px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={
                 selectedViewMode === 'TEMPS_REEL_2026'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-blue-300 hover:text-white'
-              }`}
+                  ? INSTITUTIONAL_BUTTON_STYLES.heroHighlight
+                  : INSTITUTIONAL_BUTTON_STYLES.heroSecondary
+              }
             >
               <BarChart3 className="w-3.5 h-3.5" />
               <span>Temps Réel (Exercice 2026)</span>
             </button>
             <button
               onClick={() => setSelectedViewMode('COMPARAISON_5ANS')}
-              className={`px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={
                 selectedViewMode === 'COMPARAISON_5ANS'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-blue-300 hover:text-white'
-              }`}
+                  ? INSTITUTIONAL_BUTTON_STYLES.heroHighlight
+                  : INSTITUTIONAL_BUTTON_STYLES.heroSecondary
+              }
             >
               <TrendingUp className="w-3.5 h-3.5" />
               <span>Comparaison 5 Ans (2026 - 2030)</span>
             </button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Cartes KPI Nationaux */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -331,28 +326,25 @@ export const ModuleCouverturePostesBudgetaires: React.FC<ModuleCouverturePostesB
       {selectedViewMode === 'TEMPS_REEL_2026' && (
         <div className="space-y-6">
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-blue-700" />
-                  Taux de Couverture Actuel des Postes par Région (Exercice 2026)
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Taux &gt; 85% (Vert), 72% à 84% (Orange), &lt; 72% (Rouge - Zone prioritaire de mutation).
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-600">Rechercher Région :</span>
-                <input
-                  type="text"
-                  placeholder="Ex: Diffa, Tillabéri..."
-                  value={searchRegion}
-                  onChange={(e) => setSearchRegion(e.target.value)}
-                  className="p-1.5 text-xs border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-blue-500 w-36"
-                />
-              </div>
-            </div>
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={BarChart3}
+              kickerSegments={['DGRH', 'Exercice 2026']}
+              title="Taux de Couverture Actuel des Postes par Région (Exercice 2026)"
+              description="Seuils : > 85% (Vert), 72% à 84% (Orange), < 72% (Rouge - Zone prioritaire de mutation)."
+              actions={
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-700">Rechercher Région :</span>
+                  <input
+                    type="text"
+                    placeholder="Ex: Diffa, Tillabéri..."
+                    value={searchRegion}
+                    onChange={(e) => setSearchRegion(e.target.value)}
+                    className="p-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#064E3B] w-36"
+                  />
+                </div>
+              }
+            />
 
             <div className="h-72 w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
@@ -380,21 +372,18 @@ export const ModuleCouverturePostesBudgetaires: React.FC<ModuleCouverturePostesB
       {/* --- GRAPHIQUE 2 : COMPARAISON 5 ANS (2026 - 2030) --- */}
       {selectedViewMode === 'COMPARAISON_5ANS' && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-blue-700" />
-                Trajectoire Prévisionnelle de Couverture des Postes sur 5 Ans (2026 à 2030)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Modélisation de l'objectif sectoriel 100% de couverture de tous les postes d'ici 2030 (Programme LOSEN).
-              </p>
-            </div>
-
-            <div className="text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
-              Objectif 2030 : <span className="font-black">100% de couverture</span>
-            </div>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={TrendingUp}
+            kickerSegments={['Programme LOSEN', 'Projection 2026-2030']}
+            title="Trajectoire Prévisionnelle de Couverture des Postes sur 5 Ans (2026 à 2030)"
+            description="Modélisation de l'objectif sectoriel 100% de couverture de tous les postes d'ici 2030."
+            actions={
+              <span className="text-xs font-bold text-[#064E3B] bg-white px-3 py-1.5 rounded-lg border border-emerald-200">
+                Objectif 2030 : <strong className="font-black">100% de couverture</strong>
+              </span>
+            }
+          />
 
           <div className="h-80 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
@@ -424,10 +413,13 @@ export const ModuleCouverturePostesBudgetaires: React.FC<ModuleCouverturePostesB
 
       {/* Tableau détaillé comparatif des 8 Régions */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
-        <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center justify-between">
-          <span>Détail Territorial & Trajectoire Quinquennale par Région</span>
-          <span className="text-[11px] text-slate-500 font-normal">Source : DGRH & Inspections Déconcentrées</span>
-        </h3>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={MapPin}
+          kickerSegments={['DGRH & Inspections Déconcentrées', '8 Régions']}
+          title="Détail Territorial & Trajectoire Quinquennale par Région"
+          description="Suivi comparatif des postes budgétés, pourvus, déficits résiduels et recrutements prioritaires."
+        />
 
         <div className="overflow-x-auto border border-slate-200 rounded-xl">
           <table className="w-full text-left text-xs">

@@ -25,6 +25,10 @@ import {
   BookOpen
 } from 'lucide-react';
 import { SIGEAUser } from '../../types/sigea';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 import { useSahelianTheme } from '../../context/ThemeContext';
 import {
   ParentProfil,
@@ -299,50 +303,39 @@ export const ModuleEspaceParents: React.FC<ModuleEspaceParentsProps> = ({
       )}
 
       {/* En-tête du Guichet Familles & Communauté */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border bg-gradient-to-r from-cyan-950/40 via-slate-900 to-blue-950/30 border-cyan-500/30 shadow-lg">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              Guichet Familles & Communauté
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              Paiement Mobile Money Sécurisé
-            </span>
+      <InstitutionalHeaderBanner
+        icon={Users}
+        kickerSegments={[
+          'Guichet Familles & Communauté',
+          'Paiement Mobile Money Sécurisé'
+        ]}
+        title="Guichet Numérique « Espace Parents & Communauté »"
+        description="Consultation des bulletins de notes et assiduité en temps réel, règlement dématérialisé des cotisations COGES via Airtel Money / Moov Money / Al Izza et carnet de liaison direct avec l'équipe pédagogique."
+        actions={
+          <div className="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-emerald-200 shadow-xs">
+            <Smartphone className="w-4 h-4 text-[#064E3B] shrink-0" />
+            <div>
+              <div className="text-[10px] text-slate-500 uppercase font-bold">Profil Parent Actif :</div>
+              <select
+                value={selectedParentId}
+                onChange={(e) => setSelectedParentId(e.target.value)}
+                className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer"
+              >
+                {PARENTS_DEMO.map((p) => (
+                  <option key={p.id} value={p.id} className="bg-white text-slate-900">
+                    {p.nomComplet} ({p.commune})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-white flex items-center gap-3">
-            <Users className="w-7 h-7 text-cyan-400" />
-            Guichet Numérique « Espace Parents & Communauté »
-          </h1>
-          <p className="text-slate-300 text-sm max-w-3xl mt-1">
-            Consultation des bulletins de notes et assiduité en temps réel, règlement dématérialisé des cotisations COGES
-            via Airtel Money / Moov Money / Al Izza et carnet de liaison direct avec l'équipe pédagogique.
-          </p>
-        </div>
-
-        {/* Sélecteur de simulation de profil Parent */}
-        <div className="flex items-center gap-3 bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 shadow-2xs">
-          <Smartphone className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-          <div>
-            <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-bold">Profil Parent Actif :</div>
-            <select
-              value={selectedParentId}
-              onChange={(e) => setSelectedParentId(e.target.value)}
-              className="bg-transparent text-xs font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
-            >
-              {PARENTS_DEMO.map((p) => (
-                <option key={p.id} value={p.id} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                  {p.nomComplet} ({p.commune})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Cartouche des enfants rattachés au parent */}
-      <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-2xs">
-        <span className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 tracking-wider flex items-center gap-1.5">
-          <GraduationCap className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+      <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-white border-slate-200 shadow-xs">
+        <span className="text-xs font-bold uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
+          <GraduationCap className="w-4 h-4 text-[#064E3B]" />
           Enfants Scolarisés Rattachés :
         </span>
 
@@ -351,14 +344,20 @@ export const ModuleEspaceParents: React.FC<ModuleEspaceParentsProps> = ({
             <button
               key={enf.id}
               onClick={() => setSelectedEnfantId(enf.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+              className={
                 selectedEnfantId === enf.id
-                  ? 'bg-cyan-600 text-white shadow-md ring-1 ring-cyan-400'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
+                  ? INSTITUTIONAL_BUTTON_STYLES.surfacePrimary
+                  : INSTITUTIONAL_BUTTON_STYLES.surfaceOutline
+              }
             >
               <span>{enf.prenom} {enf.nom}</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-slate-900/60 text-cyan-200">
+              <span
+                className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${
+                  selectedEnfantId === enf.id
+                    ? 'bg-white/20 text-white'
+                    : 'bg-emerald-50 text-[#064E3B]'
+                }`}
+              >
                 {enf.classeNom}
               </span>
             </button>
@@ -367,13 +366,13 @@ export const ModuleEspaceParents: React.FC<ModuleEspaceParentsProps> = ({
       </div>
 
       {/* Barre d'onglets interne */}
-      <div className="flex flex-wrap border-b border-slate-700/80 gap-2 pb-1">
+      <div className="flex flex-wrap border-b border-slate-200 bg-white rounded-xl px-3 py-1 gap-1 shadow-xs">
         <button
           onClick={() => setActiveTab('ENFANTS_BULLETINS')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2.5 border-b-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'ENFANTS_BULLETINS'
-              ? 'bg-slate-800 text-cyan-400 border-b-2 border-cyan-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Award className="w-4 h-4" />
@@ -382,10 +381,10 @@ export const ModuleEspaceParents: React.FC<ModuleEspaceParentsProps> = ({
 
         <button
           onClick={() => setActiveTab('ASSIDUITE_ABSENCES')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2.5 border-b-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'ASSIDUITE_ABSENCES'
-              ? 'bg-slate-800 text-cyan-400 border-b-2 border-cyan-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Clock className="w-4 h-4" />
@@ -394,37 +393,37 @@ export const ModuleEspaceParents: React.FC<ModuleEspaceParentsProps> = ({
 
         <button
           onClick={() => setActiveTab('PAIEMENT_COGES')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2.5 border-b-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'PAIEMENT_COGES'
-              ? 'bg-slate-800 text-cyan-400 border-b-2 border-cyan-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Smartphone className="w-4 h-4 text-emerald-400" />
+          <Smartphone className="w-4 h-4" />
           3. Cotisations COGES & Mobile Money
         </button>
 
         <button
           onClick={() => setActiveTab('CARNET_CORRESPONDANCE')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2.5 border-b-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'CARNET_CORRESPONDANCE'
-              ? 'bg-slate-800 text-cyan-400 border-b-2 border-cyan-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <MessageSquare className="w-4 h-4 text-purple-400" />
+          <MessageSquare className="w-4 h-4" />
           4. Carnet de Correspondance & Messages ({messages.length})
         </button>
 
         <button
           onClick={() => setActiveTab('TRANSPARENCE_PUBLIQUE')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2.5 border-b-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'TRANSPARENCE_PUBLIQUE'
-              ? 'bg-slate-800 text-cyan-400 border-b-2 border-cyan-400 shadow-md'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <ShieldCheck className="w-4 h-4" />
           5. Transparence Régionale & Infrastructures
         </button>
       </div>

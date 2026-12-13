@@ -27,6 +27,11 @@ import {
 import { SIGEAUser, AgentPersonnel } from '../../../types/sigea';
 import { PERSONNEL_REF, STRUCTURES_REF, PRESET_USERS } from '../../../data/masterData';
 import { AuditLogger } from '../../../services/auditLogger';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface AuditRHAffectationsViewProps {
   currentUser: SIGEAUser;
@@ -260,56 +265,43 @@ export const AuditRHAffectationsView: React.FC<AuditRHAffectationsViewProps> = (
       )}
 
       {/* En-tête officiel du script d'audit RH */}
-      <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 rounded-2xl p-6 text-white border border-emerald-800/40 shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                Audit Spécifique Module RH · Titre I.8 & Titre II
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                Contrôle Habilitations Solde & Santé
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-slate-300">
-                Horodatage WORM SHA-256
-              </span>
-            </div>
-            <h2 className="text-xl font-black text-white flex items-center gap-2.5">
-              <ShieldCheck className="w-6 h-6 text-emerald-400" />
-              Interface d'Audit d'Intégrité RH, Affectations & Habilitations Confidentielles
-            </h2>
-            <p className="text-xs text-emerald-200/80 max-w-3xl leading-relaxed">
-              Script automatisé de contrôle systématique des données d'affectation des enseignants (détection de doubles affectations, postes orphelins, présence de directeurs) et du respect strict des habilitations d'accès aux dossiers confidentiels (fiches de solde, primes, coordonnées bancaires, secret médical).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+      <InstitutionalHeaderBanner
+        headingAs="h2"
+        icon={ShieldCheck}
+        kickerSegments={[
+          'Audit Spécifique Module RH · Titre I.8 & Titre II',
+          'Contrôle Habilitations Solde & Santé'
+        ]}
+        kickerHighlight="Horodatage WORM SHA-256"
+        title="Interface d'Audit d'Intégrité RH, Affectations & Habilitations Confidentielles"
+        description="Script automatisé de contrôle systématique des données d'affectation des enseignants (détection de doubles affectations, postes orphelins, présence de directeurs) et du respect strict des habilitations d'accès aux dossiers confidentiels (fiches de solde, primes, coordonnées bancaires, secret médical)."
+        actions={
+          <>
             <button
               onClick={handleExecuterScriptAudit}
               disabled={isRunningAudit}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition shadow-md cursor-pointer flex items-center gap-2 border border-emerald-400/40"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
               title="Lancer l'analyse complète d'intégrité des affectations et des habilitations"
             >
               <RefreshCw className={`w-4 h-4 ${isRunningAudit ? 'animate-spin' : ''}`} />
-              <span>{isRunningAudit ? 'Analyse en cours...' : 'Exécuter l\'Audit Intégrité RH'}</span>
+              <span>{isRunningAudit ? 'Analyse en cours...' : "Exécuter l'Audit Intégrité RH"}</span>
             </button>
             <button
               onClick={handleExporterRapportRH}
-              className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 border border-slate-700"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
               title="Exporter le rapport d'audit RH au format JSON"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Exporter Rapport</span>
             </button>
-          </div>
-        </div>
-
-        {/* Dernier audit & Métadonnées */}
-        <div className="pt-3 border-t border-emerald-800/40 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-emerald-200/70">
+          </>
+        }
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-emerald-100/90 gap-1">
           <span>Dernière exécution : <strong className="text-white font-mono">{lastAuditDate}</strong></span>
           <span>Périmètre : <strong className="text-white">18 420 enseignants · 8 DREN · 36 ICEP</strong></span>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Cartes KPI d'intégrité RH */}
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -381,6 +373,13 @@ export const AuditRHAffectationsView: React.FC<AuditRHAffectationsViewProps> = (
 
       {/* Liste des anomalies et outils de remédiation */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={AlertTriangle}
+          kickerSegments={['DGRH', 'Contrôle WORM SHA-256']}
+          title="Tableau de Suivi des Anomalies RH & Habilitations"
+          description="Recensement en temps réel des anomalies d'affectation, alertes d'accès aux données sensibles et actions de remédiation."
+        />
         {/* Barre de recherche et filtres */}
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1">
@@ -493,7 +492,7 @@ export const AuditRHAffectationsView: React.FC<AuditRHAffectationsViewProps> = (
                               {anom.categorie === 'INTEGRITE_AFFECTATION' ? (
                                 <button
                                   onClick={() => handleRemedierAnomalie(anom.id, 'REGULARISER')}
-                                  className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-[10px] font-bold transition cursor-pointer"
+                                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                                   title="Appliquer l'arrêté ministériel de régularisation"
                                 >
                                   Régulariser
@@ -501,7 +500,7 @@ export const AuditRHAffectationsView: React.FC<AuditRHAffectationsViewProps> = (
                               ) : (
                                 <button
                                   onClick={() => handleRemedierAnomalie(anom.id, 'REVOQUER')}
-                                  className="px-2.5 py-1 bg-rose-700 hover:bg-rose-800 text-white rounded text-[10px] font-bold transition cursor-pointer"
+                                  className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
                                   title="Révoquer l'accès et bloquer la session"
                                 >
                                   Révoquer

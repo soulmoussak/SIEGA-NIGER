@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type SahelianThemeId = 'tenere-ocre' | 'fleuve-oasis' | 'air-tiguidit' | 'savane-harmattan' | 'window-men';
+export type SahelianThemeId =
+  | 'camos-primature'
+  | 'tenere-ocre'
+  | 'fleuve-oasis'
+  | 'air-tiguidit'
+  | 'savane-harmattan'
+  | 'window-men';
 
 export interface SahelianThemeConfig {
   id: SahelianThemeId;
@@ -48,6 +54,45 @@ export interface SahelianThemeConfig {
 }
 
 export const SAHELIAN_THEMES: Record<SahelianThemeId, SahelianThemeConfig> = {
+  'camos-primature': {
+    id: 'camos-primature',
+    name: 'CAMOS Primature · Vert Souverain Niger',
+    shortName: 'CAMOS Primature',
+    tagline: 'Palette officielle Primature : Vert Souverain #064E3B, Émeraude #15803D, surfaces blanches #FFFFFF (WCAG 2.2 AA)',
+    emoji: '🏛️',
+    colors: {
+      bgApp: 'bg-[#F8FAFC]',
+      bgCard: 'bg-white',
+      bgCardAlt: 'bg-[#F8FAFC]',
+      bgSidebar: 'bg-white',
+      bgSidebarItemHover: 'hover:bg-[#F0FDF4]',
+      bgSidebarActive: 'bg-[#ECFDF5] text-[#064E3B] font-bold',
+      bgHeader: 'bg-white',
+      bgBanner: 'bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#047857]',
+      border: 'border-[#E2E8F0]',
+      borderColorHex: '#E2E8F0',
+      borderLight: 'border-[#F1F5F9]',
+      borderAccent: 'border-[#16A34A]',
+      textPrimary: 'text-[#064E3B]',
+      textSecondary: 'text-slate-700',
+      textMuted: 'text-slate-500',
+      textPrimaryHex: '#064E3B',
+      textSecondaryHex: '#334155',
+      textMutedHex: '#64748B',
+      accentPrimary: '#064E3B',
+      accentHover: '#065F46',
+      accentSecondary: '#15803D',
+      accentLight: '#ECFDF5',
+      accentText: '#15803D',
+      badgeBg: 'bg-[#ECFDF5]',
+      badgeText: 'text-[#15803D]',
+      bgSurface: '#FFFFFF',
+      bgSurfaceHover: '#F8FAFC',
+      bgTag: '#ECFDF5',
+      bgSidebarHex: '#FFFFFF'
+    }
+  },
+
   'tenere-ocre': {
     id: 'tenere-ocre',
     name: 'Ténéré Doré & Ocre Sahélien',
@@ -245,6 +290,7 @@ export const SAHELIAN_THEMES: Record<SahelianThemeId, SahelianThemeConfig> = {
 };
 
 const DARK_ACCENT_TEXT_MAP: Record<SahelianThemeId, string> = {
+  'camos-primature': '#34D399',
   'tenere-ocre': '#FBBF24',
   'fleuve-oasis': '#34D399',
   'air-tiguidit': '#FB923C',
@@ -281,14 +327,22 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentThemeId, setCurrentThemeId] = useState<SahelianThemeId>(() => {
     try {
-      const saved = localStorage.getItem('SIGEA_SAHELIAN_THEME');
-      if (saved && SAHELIAN_THEMES[saved as SahelianThemeId]) {
-        return saved as SahelianThemeId;
+      if (typeof localStorage !== 'undefined') {
+        const camosRollout = localStorage.getItem('SIGEA_CAMOS_PRIMATURE_THEME_INIT');
+        if (!camosRollout) {
+          localStorage.setItem('SIGEA_CAMOS_PRIMATURE_THEME_INIT', '1');
+          localStorage.setItem('SIGEA_SAHELIAN_THEME', 'camos-primature');
+          return 'camos-primature';
+        }
+        const saved = localStorage.getItem('SIGEA_SAHELIAN_THEME');
+        if (saved && SAHELIAN_THEMES[saved as SahelianThemeId]) {
+          return saved as SahelianThemeId;
+        }
       }
     } catch {
       // fallback
     }
-    return 'tenere-ocre';
+    return 'camos-primature';
   });
 
   const [colorMode, setColorModeState] = useState<ColorMode>(() => {
@@ -520,7 +574,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     root.style.setProperty('--theme-text-primary', theme.colors.textPrimaryHex);
     root.style.setProperty('--theme-text-secondary', theme.colors.textSecondaryHex);
     root.style.setProperty('--theme-text-muted', theme.colors.textMutedHex);
-  }, [currentThemeId, theme]);
+    root.style.setProperty('--camos-navy', '#064E3B');
+    root.style.setProperty('--camos-navy-hover', '#065F46');
+    root.style.setProperty('--camos-ochre', '#15803D');
+    root.style.setProperty('--camos-ochre-aa', '#166534');
+    root.style.setProperty('--camos-primary', '#064E3B');
+    root.style.setProperty('--camos-primary-hover', '#065F46');
+    root.style.setProperty('--camos-accent', '#15803D');
+    root.style.setProperty('--camos-accent-soft', isDarkMode ? '#064E3B' : '#ECFDF5');
+    root.style.setProperty('--camos-surface', isDarkMode ? '#1E293B' : '#FFFFFF');
+    root.style.setProperty('--camos-emerald', '#15803D');
+    root.style.setProperty('--camos-amber', '#B45309');
+    root.style.setProperty('--camos-crimson', '#B91C1C');
+    root.style.setProperty('--camos-bg', isDarkMode ? '#0F172A' : '#F8FAFC');
+    root.style.setProperty('--camos-border', isDarkMode ? '#334155' : '#E2E8F0');
+    root.style.setProperty('--camos-shadow-card', '0 1px 3px rgba(6, 78, 59, 0.06)');
+  }, [currentThemeId, theme, isDarkMode]);
 
   return (
     <ThemeContext.Provider

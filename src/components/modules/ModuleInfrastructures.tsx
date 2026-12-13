@@ -33,6 +33,11 @@ import {
 } from 'lucide-react';
 import { SIGEAUser } from '../../types/sigea';
 import { AuditLogger } from '../../services/auditLogger';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 import { MinisterialExportButton } from '../common/MinisterialExportButton';
 import { CarteEtablissementsSanteNiger } from './infrastructures/CarteEtablissementsSanteNiger';
 import { InfrastructureMapping } from './infrastructures/InfrastructureMapping';
@@ -571,100 +576,100 @@ export const ModuleInfrastructures: React.FC<ModuleInfrastructuresProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Titre II.6 DIES & Titre V.11 */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold uppercase text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                Direction DIES · Titre V.11
-              </span>
-              <span className="text-xs font-semibold text-slate-500">
-                Infrastructures & Programme Zéro Paillote & Gestion des Espaces
-              </span>
-            </div>
-            <h2 className="text-xl font-black text-slate-900">
-              Cartographie SIG & Suivi des Infrastructures Scolaires
-            </h2>
-            <p className="text-xs text-slate-600 max-w-3xl">
-              Fiches signalétiques des établissements, programme national de résorption des classes paillotes, suivi des chantiers de construction, PV de réception technique et générateur automatique d'emploi du temps par établissement.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+      <InstitutionalHeaderBanner
+        headingAs="h2"
+        icon={Building}
+        kickerSegments={[
+          'Direction DIES · Titre V.11',
+          'Infrastructures & Programme Zéro Paillote'
+        ]}
+        kickerHighlight="Gestion des Espaces"
+        title="Cartographie SIG & Suivi des Infrastructures Scolaires"
+        description="Fiches signalétiques des établissements, programme national de résorption des classes paillotes, suivi des chantiers de construction, PV de réception technique et générateur automatique d'emploi du temps par établissement."
+        actions={
+          <>
             <button
               onClick={() => setShowBesoinModal(true)}
-              className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
               <PlusCircle className="w-4 h-4" />
-              Déclarer un Besoin (FORM_DIES_01)
+              <span>Déclarer un Besoin (FORM_DIES_01)</span>
             </button>
             <button
               onClick={() => setShowReceptionModal(true)}
-              className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
               <FileCheck2 className="w-4 h-4" />
-              PV de Réception Technique
+              <span>PV de Réception Technique</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {successToast && (
-          <div className="mt-4 p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-xs animate-fadeIn">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="mb-3 p-3 bg-white/15 border border-emerald-200/40 text-white rounded-xl text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
             <span>{successToast}</span>
           </div>
         )}
 
         {/* Global Batiments KPIs */}
-        <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs tabular-nums">
           {infrastructuresSummary.map((item, idx) => (
-            <div key={idx} className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <span className="text-slate-500 font-medium block">{item.type}</span>
-              <div className="text-lg font-black text-slate-900 mt-1 tabular-nums">
+            <div key={idx} className="p-2.5 bg-white/10 rounded-xl border border-white/15">
+              <span className="text-emerald-100 font-medium block text-[11px]">{item.type}</span>
+              <div className="text-lg font-black text-white mt-0.5 tabular-nums">
                 {item.count.toLocaleString()}
               </div>
-              <span className="text-[11px] font-bold text-emerald-700">Couverture: {item.ratio}</span>
+              <span className="text-[11px] font-bold text-emerald-200">Couverture : {item.ratio}</span>
             </div>
           ))}
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1 ">
+      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white rounded-xl px-3 py-1 shadow-xs">
         <button
           onClick={() => setActiveTab('PAILLOTES')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'PAILLOTES' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'PAILLOTES'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Flame className="w-3.5 h-3.5 text-rose-600" />
+          <Flame className="w-3.5 h-3.5" />
           Programme National Zéro Paillote
         </button>
 
         <button
           onClick={() => setActiveTab('CHANTIERS')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'CHANTIERS' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'CHANTIERS'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <HardHat className="w-3.5 h-3.5 text-amber-600" />
+          <HardHat className="w-3.5 h-3.5" />
           Suivi des Chantiers DIES
         </button>
 
         <button
           onClick={() => setActiveTab('RECEPTION')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'RECEPTION' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'RECEPTION'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <FileCheck2 className="w-3.5 h-3.5 text-blue-600" />
+          <FileCheck2 className="w-3.5 h-3.5" />
           PV de Réception Technique
         </button>
 
         <button
           onClick={() => setActiveTab('SIGNALETIQUE')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'SIGNALETIQUE' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'SIGNALETIQUE'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Building className="w-3.5 h-3.5" />
@@ -673,37 +678,43 @@ export const ModuleInfrastructures: React.FC<ModuleInfrastructuresProps> = ({
 
         <button
           onClick={() => setActiveTab('EMPLOI_DU_TEMPS')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'EMPLOI_DU_TEMPS' ? 'bg-white border-t border-x border-slate-200 text-purple-900 shadow-xs font-black' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'EMPLOI_DU_TEMPS'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Calendar className="w-3.5 h-3.5 text-purple-600" />
+          <Calendar className="w-3.5 h-3.5" />
           Générateur Automatique Emploi du Temps
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-100 text-purple-800 font-bold">
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-100 text-[#064E3B] font-bold">
             Algorithme IA & Salles
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('CARTE_SANTE')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'CARTE_SANTE' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs font-black' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'CARTE_SANTE'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Compass className="w-3.5 h-3.5 text-emerald-600" />
+          <Compass className="w-3.5 h-3.5" />
           Carte Scolaire & Santé Proximité
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold">
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-100 text-[#064E3B] font-bold">
             GPS Niger
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('CARTOGRAPHIE_D3')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'CARTOGRAPHIE_D3' ? 'bg-white border-t border-x border-slate-200 text-amber-800 shadow-xs font-black' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'CARTOGRAPHIE_D3'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <MapPin className="w-3.5 h-3.5 text-amber-600" />
+          <MapPin className="w-3.5 h-3.5" />
           Cartographie Interactive D3.js
           <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-100 text-amber-800 font-bold">
             Clusters & Chantiers
@@ -714,20 +725,13 @@ export const ModuleInfrastructures: React.FC<ModuleInfrastructuresProps> = ({
       {/* TAB 1: PROGRAMME ZERO PAILLOTE */}
       {activeTab === 'PAILLOTES' && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Flame className="w-4 h-4 text-rose-600" />
-                Tableau de Bord du Programme National de Résorption des Paillotes (2026-2027)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Remplacement systématique des classes en paille par des structures bioclimatiques en dur avec blocs sanitaires.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                Taux de résorption national : 48.6%
-              </span>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Flame}
+            kickerSegments={['PIP-MEN', 'Taux de résorption national : 48.6%']}
+            title="Tableau de Bord du Programme National de Résorption des Paillotes (2026-2027)"
+            description="Remplacement systématique des classes en paille par des structures bioclimatiques en dur avec blocs sanitaires."
+            actions={
               <MinisterialExportButton
                 title="Programme National Zéro Paillote - État d'Avancement Régional"
                 subtitle="Remplacement des classes en matériaux précaires par structures définitives en dur · 2026-2027"
@@ -758,8 +762,8 @@ export const ModuleInfrastructures: React.FC<ModuleInfrastructuresProps> = ({
                   "Document officiel scellé par l'autorité ministérielle compétente."
                 ]}
               />
-            </div>
-          </div>
+            }
+          />
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -804,24 +808,21 @@ export const ModuleInfrastructures: React.FC<ModuleInfrastructuresProps> = ({
       {/* TAB 2: SUIVI DES CHANTIERS DIES */}
       {activeTab === 'CHANTIERS' && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <HardHat className="w-4 h-4 text-amber-600" />
-                Suivi Technique et Financier des Chantiers de Construction Scolaire
-              </h3>
-              <p className="text-xs text-slate-500">
-                Chantiers financés sur Budget Général (Programme 021) et Partenaires PTF (Banque Mondiale, AFD, KFW).
-              </p>
-            </div>
-            <button
-              onClick={() => setShowBesoinModal(true)}
-              className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              Nouveau Chantier
-            </button>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            kickerSegments={['Programme 021', 'DIES & PTF (BM, AFD, KFW)']}
+            title="Suivi Technique et Financier des Chantiers de Construction Scolaire"
+            description="Chantiers financés sur Budget Général (Programme 021) et Partenaires PTF (Banque Mondiale, AFD, KFW)."
+            actions={
+              <button
+                onClick={() => setShowBesoinModal(true)}
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+              >
+                <PlusCircle className="w-3.5 h-3.5" />
+                Nouveau Chantier
+              </button>
+            }
+          />
 
           <div className="space-y-3">
             {chantiersList.map(chantier => (

@@ -44,7 +44,7 @@ export const TopSubmenuBar: React.FC<TopSubmenuBarProps> = ({
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
   const [actionToast, setActionToast] = useState<string | null>(null);
 
-  const sections = getNavSections(TRANSLATIONS['fr'], 3);
+  const sections = useMemo(() => getNavSections(TRANSLATIONS['fr'], 3), []);
   const activeItem: NavItem = useMemo(() => {
     for (const s of sections) {
       const found = s.items.find(it => it.id === activeModule);
@@ -118,9 +118,9 @@ export const TopSubmenuBar: React.FC<TopSubmenuBarProps> = ({
           borderColor: isDarkMode ? '#334155' : theme.colors.borderColorHex
         }}
       >
-        <div className="px-3 py-1.5 flex flex-col gap-1.5 w-full max-w-full min-w-0">
+        <div className="px-2.5 py-1 flex flex-col gap-1 w-full max-w-full min-w-0">
           {/* Ligne supérieure : Titre & description du module + actions transversales */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80 dark:border-slate-700/80">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 pb-1 border-b border-slate-200/80 dark:border-slate-700/80">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <div 
                 className="w-6 h-6 rounded-lg text-white flex items-center justify-center shrink-0"
@@ -215,50 +215,52 @@ export const TopSubmenuBar: React.FC<TopSubmenuBarProps> = ({
             </div>
           </div>
 
-          {/* Liste ordonnée & lisible des sous-modules */}
-          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            {subMenus.map((sub, idx) => {
-              const isSubActive = activeSubModule 
-                ? activeSubModule === sub.id
-                : idx === 0;
+          {/* Liste ordonnée & lisible des sous-modules (masquée pour CAMOS_PRIMATURE qui affiche sa barre enrichie directement sous l'en-tête Primature) */}
+          {activeModule !== 'CAMOS_PRIMATURE' && (
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              {subMenus.map((sub, idx) => {
+                const isSubActive = activeSubModule 
+                  ? activeSubModule === sub.id
+                  : idx === 0;
 
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  data-sub-active={isSubActive ? 'true' : 'false'}
-                  onClick={() => onSelectSubModule(sub.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer border select-none whitespace-nowrap ${
-                    isSubActive
-                      ? 'shadow-xs font-bold'
-                      : 'hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100'
-                  }`}
-                  style={{
-                    backgroundColor: isSubActive ? theme.colors.accentPrimary : (isDarkMode ? '#334155' : '#f8fafc'),
-                    borderColor: isSubActive ? theme.colors.accentPrimary : (isDarkMode ? '#475569' : theme.colors.borderColorHex),
-                    color: isSubActive ? '#ffffff' : (isDarkMode ? '#f8fafc' : theme.colors.textPrimaryHex)
-                  }}
-                  title={`Accéder au sous-menu : ${sub.label}`}
-                >
-                  <span className={`font-mono text-[10.5px] tabular-nums ${isSubActive ? 'text-white/80' : 'opacity-60'}`}>
-                    {idx + 1}.
-                  </span>
-                  <span className="whitespace-nowrap">{sub.label}</span>
-                  {sub.badge && (
-                    <span 
-                      className="text-[10px] font-mono px-1.5 py-0.2 rounded font-bold tabular-nums"
-                      style={{
-                        backgroundColor: isSubActive ? 'rgba(255,255,255,0.22)' : theme.colors.accentLight,
-                        color: isSubActive ? '#ffffff' : theme.colors.accentText
-                      }}
-                    >
-                      {sub.badge}
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    data-sub-active={isSubActive ? 'true' : 'false'}
+                    onClick={() => onSelectSubModule(sub.id)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer border select-none whitespace-nowrap ${
+                      isSubActive
+                        ? 'shadow-xs font-bold'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100'
+                    }`}
+                    style={{
+                      backgroundColor: isSubActive ? theme.colors.accentPrimary : (isDarkMode ? '#334155' : '#f8fafc'),
+                      borderColor: isSubActive ? theme.colors.accentPrimary : (isDarkMode ? '#475569' : theme.colors.borderColorHex),
+                      color: isSubActive ? '#ffffff' : (isDarkMode ? '#f8fafc' : theme.colors.textPrimaryHex)
+                    }}
+                    title={`Accéder au sous-menu : ${sub.label}`}
+                  >
+                    <span className={`font-mono text-[10.5px] tabular-nums ${isSubActive ? 'text-white/80' : 'opacity-60'}`}>
+                      {idx + 1}.
                     </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                    <span className="whitespace-nowrap">{sub.label}</span>
+                    {sub.badge && (
+                      <span 
+                        className="text-[10px] font-mono px-1.5 py-0.5 rounded font-bold tabular-nums leading-none"
+                        style={{
+                          backgroundColor: isSubActive ? 'rgba(255,255,255,0.22)' : theme.colors.accentLight,
+                          color: isSubActive ? '#ffffff' : theme.colors.accentText
+                        }}
+                      >
+                        {sub.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </nav>
 

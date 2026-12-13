@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ActiveModuleId } from './Sidebar';
 import { useSahelianTheme } from '../../context/ThemeContext';
+import { getPoleForModule } from '../../data/camosProfiles';
 
 import type { ContextualToolboxTab } from '../toolbox/ContextualModuleToolboxModal';
 
@@ -62,6 +63,20 @@ const MODULE_FRIENDLY_NAMES: Record<string, string> = {
   ADMIN_PLATEFORME: 'Administration Plateforme'
 };
 
+const SUBMODULE_FRIENDLY_NAMES: Record<string, string> = {
+  camos_cockpit_3d: 'Observatoire 3D',
+  camos_acteurs_defis: 'Perf. & Défis Acteurs',
+  camos_gouvernance_echanges: 'Gouvernance & Protocoles',
+  camos_interop_eportail: 'Interop. & e-Portail',
+  camos_dialogue_acteurs: 'Dialogue Acteurs',
+  camos_ministeres_psef: '6 Ministères & EPA',
+  camos_fcse_bailleurs: 'FCSE, 8 PTF & Audits',
+  camos_anfict_cgdes: 'ANFICT, Normes & Villages',
+  camos_marches_approbations: 'SIGMAP & Visas eGov',
+  camos_kpi_360: 'Matrice KPIs 360°',
+  camos_meal_apprentissage: 'Suivi-Éval. & Leçons (MEAL)'
+};
+
 export const DynamicBreadcrumb: React.FC<DynamicBreadcrumbProps> = ({
   activeModule,
   activeSubModule,
@@ -74,6 +89,7 @@ export const DynamicBreadcrumb: React.FC<DynamicBreadcrumbProps> = ({
   const [isHistoryDropdownOpen, setIsHistoryDropdownOpen] = useState(false);
 
   const currentModuleName = MODULE_FRIENDLY_NAMES[activeModule] || activeModule.replace(/_/g, ' ');
+  const activePole = getPoleForModule(activeModule);
   const previousItem = history.length > 1 ? history[history.length - 2] : null;
 
   return (
@@ -117,9 +133,18 @@ export const DynamicBreadcrumb: React.FC<DynamicBreadcrumbProps> = ({
           </li>
         )}
 
+        {/* Pôle Actif */}
+        <li className="hidden md:flex items-center">
+          <span className="font-semibold text-[#064E3B] dark:text-slate-200 px-1.5 py-0.5 rounded bg-[#F8FAFC] dark:bg-slate-700/60 border border-[#E2E8F0] dark:border-slate-600 truncate max-w-[200px]">
+            Pôle {activePole.order} · {activePole.shortLabel}
+          </span>
+        </li>
+
+        <ChevronRight className="hidden md:inline-block w-3.5 h-3.5 text-slate-400 shrink-0" />
+
         {/* Module Actif */}
         <li className="flex items-center">
-          <span className="font-bold text-slate-900 dark:text-white bg-slate-100/80 dark:bg-slate-700/80 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-slate-600/60 truncate max-w-[240px] sm:max-w-[340px]">
+          <span className="font-bold text-[#064E3B] dark:text-white bg-[#ECFDF5] dark:bg-slate-700/80 px-2 py-0.5 rounded-md border border-[#16A34A]/40 dark:border-slate-600/60 truncate max-w-[240px] sm:max-w-[340px]">
             {currentModuleName}
           </span>
         </li>
@@ -135,9 +160,9 @@ export const DynamicBreadcrumb: React.FC<DynamicBreadcrumbProps> = ({
                   borderColor: theme.colors.borderColorHex,
                   color: theme.colors.accentText
                 }}
-                className="font-medium px-2 py-0.5 rounded-md border font-mono text-[11px]"
+                className="font-semibold px-2 py-0.5 rounded-md border text-[11px] leading-tight"
               >
-                {activeSubModule.replace(/_/g, ' ')}
+                {SUBMODULE_FRIENDLY_NAMES[activeSubModule] || activeSubModule.replace(/_/g, ' ')}
               </span>
             </li>
           </>
@@ -220,7 +245,7 @@ export const DynamicBreadcrumb: React.FC<DynamicBreadcrumbProps> = ({
               borderColor: theme.colors.borderColorHex,
               color: theme.colors.accentText
             }}
-            className="hidden md:inline-block bg-white/80 dark:bg-slate-800/80 border px-1 py-0.2 rounded text-[9px] font-mono font-bold"
+            className="hidden md:inline-block bg-white/80 dark:bg-slate-800/80 border px-1 py-0.5 leading-none rounded text-[9px] font-mono font-bold"
           >
             Ctrl+K
           </kbd>

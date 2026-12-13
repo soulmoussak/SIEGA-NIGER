@@ -27,6 +27,11 @@ import {
   Building2,
   UserCheck
 } from 'lucide-react';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 import { SIGEAUser } from '../../../types/sigea';
 import {
   ControleConformiteService,
@@ -106,112 +111,101 @@ export const ModuleControleConformite: React.FC<ModuleControleConformiteProps> =
       )}
 
       {/* Bannière institutionnelle */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-sm border border-slate-800">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                Direction du Contrôle de la Conformité (DCC)
-              </span>
-              <span className="text-xs text-slate-400">· Répertoire Juridique & Audit RH</span>
-            </div>
-            <h1 className="text-2xl font-black tracking-tight flex items-center gap-2.5">
-              <Scale className="w-6 h-6 text-amber-400" />
-              Direction du Contrôle de la Conformité Réglementaire & RH
-            </h1>
-            <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Contrôle automatisé de la légalité des dossiers administratifs du personnel enseignant, matrice de conformité croisant les activités des directions sectorielles avec la LOSEN et décrets ministériels, et émission des fiches d'écart pour arbitrage par le Secrétaire Général.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowNouvelleFicheModal(true)}
-              className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Générer Fiche d'Écart SG
-            </button>
-          </div>
-        </div>
-
+      <InstitutionalHeaderBanner
+        icon={Scale}
+        kickerSegments={[
+          'Direction du Contrôle de la Conformité (DCC)',
+          'Répertoire Juridique & Audit RH'
+        ]}
+        title="Direction du Contrôle de la Conformité Réglementaire & RH"
+        description="Contrôle automatisé de la légalité des dossiers administratifs du personnel enseignant, matrice de conformité croisant les activités des directions sectorielles avec la LOSEN et décrets ministériels, et émission des fiches d'écart pour arbitrage par le Secrétaire Général."
+        actions={
+          <button
+            onClick={() => setShowNouvelleFicheModal(true)}
+            className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
+          >
+            <Plus className="w-4 h-4" />
+            <span>Générer Fiche d'Écart SG</span>
+          </button>
+        }
+      >
         {/* Chiffres clés DCC */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10 text-xs">
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[10px] uppercase font-bold text-slate-400">Conformité RH Moyenne</span>
-            <p className="text-2xl font-black text-white mt-0.5">{statsRH.txConformiteMoyen}%</p>
-            <span className="text-[10px] text-emerald-400 font-semibold">{statsRH.conformes} dossiers conformes</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs tabular-nums">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-emerald-100">Conformité RH Moyenne</span>
+            <p className="text-xl font-black text-white mt-0.5">{statsRH.txConformiteMoyen}%</p>
+            <span className="text-[10px] text-emerald-200 font-semibold">{statsRH.conformes} dossiers conformes</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <span className="text-[10px] uppercase font-bold text-amber-300">Pièces Manquantes</span>
-            <p className="text-2xl font-black text-amber-300 mt-0.5">{statsRH.manquantes}</p>
-            <span className="text-[10px] text-amber-200">Alertes réglementaires</span>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-amber-200">Pièces Manquantes</span>
+            <p className="text-xl font-black text-amber-300 mt-0.5">{statsRH.manquantes}</p>
+            <span className="text-[10px] text-amber-100">Alertes réglementaires</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20">
-            <span className="text-[10px] uppercase font-bold text-purple-300">Pièces Périmées</span>
-            <p className="text-2xl font-black text-purple-300 mt-0.5">{statsRH.perimees}</p>
-            <span className="text-[10px] text-purple-200">Casiers & états de service</span>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-emerald-100">Pièces Périmées</span>
+            <p className="text-xl font-black text-white mt-0.5">{statsRH.perimees}</p>
+            <span className="text-[10px] text-emerald-200/80">Casiers & états de service</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
-            <span className="text-[10px] uppercase font-bold text-rose-300">Fiches d'Écart SG</span>
-            <p className="text-2xl font-black text-rose-400 mt-0.5">{fichesEcart.length}</p>
-            <span className="text-[10px] text-rose-300 font-semibold">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-rose-200">Fiches d'Écart SG</span>
+            <p className="text-xl font-black text-rose-300 mt-0.5">{fichesEcart.length}</p>
+            <span className="text-[10px] text-rose-200 font-semibold">
               {fichesEcart.filter(f => f.statut === 'TRANSMIS_SG').length} en attente de visa SG
             </span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Barre de navigation des onglets */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-1.5 gap-y-1 rounded-xl shadow-xs ">
+      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-3 py-1 rounded-xl shadow-xs">
         <button
           onClick={() => setActiveTab('AUDIT_RH')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'AUDIT_RH'
-              ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <UserCheck className="w-4 h-4 text-indigo-600" />
+          <UserCheck className="w-4 h-4" />
           <span>1. Audit de Conformité RH ({dossiers.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('MATRICE_REGLEMENTAIRE')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'MATRICE_REGLEMENTAIRE'
-              ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Scale className="w-4 h-4 text-emerald-600" />
+          <Scale className="w-4 h-4" />
           <span>2. Matrice Réglementaire & Activités Directeurs</span>
         </button>
 
         <button
           onClick={() => setActiveTab('FICHES_ECART_SG')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'FICHES_ECART_SG'
-              ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <FileCheck2 className="w-4 h-4 text-rose-600" />
+          <FileCheck2 className="w-4 h-4" />
           <span>3. Fiches d'Écart de Conformité SG ({fichesEcart.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('ALERTES_SYNTHESE')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
             activeTab === 'ALERTES_SYNTHESE'
-              ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#064E3B] text-[#064E3B] bg-[#ECFDF5]/60 rounded-t-lg'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <AlertTriangle className="w-4 h-4 text-amber-600" />
+          <AlertTriangle className="w-4 h-4" />
           <span>4. Synthèse & Alertes Automatiques</span>
         </button>
       </div>
@@ -219,43 +213,40 @@ export const ModuleControleConformite: React.FC<ModuleControleConformiteProps> =
       {/* ONGLET 1 : AUDIT DE CONFORMITÉ RH */}
       {activeTab === 'AUDIT_RH' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                  <UserCheck className="w-5 h-5 text-indigo-600" />
-                  Contrôle Automatique de la Validité des Dossiers Enseignants
-                </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Vérification systématique de l'ordonnancement légal : diplômes académiques et pédagogiques, arrêtés de nomination et d'affectation, états de service et extrait de casier judiciaire.
-                </p>
-              </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={UserCheck}
+              kickerSegments={['DCC', 'Vérification Ordonnancement Légal']}
+              title="Contrôle Automatique de la Validité des Dossiers Enseignants"
+              description="Vérification systématique des diplômes académiques et pédagogiques, arrêtés de nomination et d'affectation, états de service et extrait de casier judiciaire."
+              actions={
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2" />
+                    <input
+                      type="text"
+                      value={searchDossier}
+                      onChange={e => setSearchDossier(e.target.value)}
+                      placeholder="Matricule, nom, école..."
+                      className="pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-[#064E3B] w-48"
+                    />
+                  </div>
 
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={searchDossier}
-                    onChange={e => setSearchDossier(e.target.value)}
-                    placeholder="Matricule, nom, école..."
-                    className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 w-52"
-                  />
+                  <select
+                    value={filterStatutDossier}
+                    onChange={e => setFilterStatutDossier(e.target.value)}
+                    className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-[#064E3B] bg-white font-semibold"
+                  >
+                    <option value="TOUS">Tous les statuts</option>
+                    <option value="CONFORME">Conforme (100%)</option>
+                    <option value="PIECES_MANQUANTES">Pièces Manquantes</option>
+                    <option value="PIECES_PERIMEES">Pièces Périmées</option>
+                    <option value="NON_CONFORME_CRITIQUE">Non Conforme Critique</option>
+                  </select>
                 </div>
-
-                <select
-                  value={filterStatutDossier}
-                  onChange={e => setFilterStatutDossier(e.target.value)}
-                  className="px-3 py-1.5 text-xs rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                >
-                  <option value="TOUS">Tous les statuts</option>
-                  <option value="CONFORME">Conforme (100%)</option>
-                  <option value="PIECES_MANQUANTES">Pièces Manquantes</option>
-                  <option value="PIECES_PERIMEES">Pièces Périmées</option>
-                  <option value="NON_CONFORME_CRITIQUE">Non Conforme Critique</option>
-                </select>
-              </div>
-            </div>
+              }
+            />
 
             {/* Table des dossiers RH audités */}
             <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -363,16 +354,14 @@ export const ModuleControleConformite: React.FC<ModuleControleConformiteProps> =
       {/* ONGLET 2 : MATRICE RÉGLEMENTAIRE & ACTIVITÉS DIRECTEURS */}
       {activeTab === 'MATRICE_REGLEMENTAIRE' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5">
-            <div>
-              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                <Scale className="w-5 h-5 text-emerald-600" />
-                Matrice d'Alignement Réglementaire des Directeurs Sectoriels
-              </h3>
-              <p className="text-xs text-slate-500 mt-1">
-                Croisement continu entre les activités opérationnelles déclarées par chaque directeur et le corpus des textes législatifs (LOSEN, LOLF, Décret d'organisation 2021-349).
-              </p>
-            </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Scale}
+              kickerSegments={['DCC', 'LOSEN · LOLF · Décret 2021-349']}
+              title="Matrice d'Alignement Réglementaire des Directeurs Sectoriels"
+              description="Croisement continu entre les activités opérationnelles déclarées par chaque directeur et le corpus des textes législatifs."
+            />
 
             <div className="space-y-4">
               {matrice.map(item => (
@@ -426,26 +415,23 @@ export const ModuleControleConformite: React.FC<ModuleControleConformiteProps> =
       {/* ONGLET 3 : FICHES D'ÉCART DE CONFORMITÉ SG */}
       {activeTab === 'FICHES_ECART_SG' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                  <FileCheck2 className="w-5 h-5 text-rose-600" />
-                  Fiches d'Écart de Conformité Destinées au Secrétaire Général
-                </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Alertes formelles générées suite aux audits DCC constatant une violation des textes légaux, soumises au visa et à la décision du SG.
-                </p>
-              </div>
-
-              <button
-                onClick={() => setShowNouvelleFicheModal(true)}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs flex items-center gap-2 transition cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Rédiger une Fiche d'Écart
-              </button>
-            </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={FileCheck2}
+              kickerSegments={['DCC', 'Arbitrage Secrétariat Général']}
+              title="Fiches d'Écart de Conformité Destinées au Secrétaire Général"
+              description="Alertes formelles générées suite aux audits DCC constatant une violation des textes légaux, soumises au visa et à la décision du SG."
+              actions={
+                <button
+                  onClick={() => setShowNouvelleFicheModal(true)}
+                  className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Rédiger une Fiche d'Écart</span>
+                </button>
+              }
+            />
 
             <div className="space-y-4">
               {fichesEcart.map(fiche => (
@@ -546,14 +532,14 @@ export const ModuleControleConformite: React.FC<ModuleControleConformiteProps> =
       {/* ONGLET 4 : SYNTHÈSE & ALERTES AUTOMATIQUES */}
       {activeTab === 'ALERTES_SYNTHESE' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-500" />
-              Tableau de Synthèse des Alertes Réglementaires Actives
-            </h3>
-            <p className="text-xs text-slate-500">
-              Surveillance proactive des anomalies détectées par le moteur de conformité juridique du Ministère.
-            </p>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={AlertTriangle}
+              kickerSegments={['DCC', 'Veille Juridique']}
+              title="Tableau de Synthèse des Alertes Réglementaires Actives"
+              description="Surveillance proactive des anomalies détectées par le moteur de conformité juridique du Ministère."
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-2">

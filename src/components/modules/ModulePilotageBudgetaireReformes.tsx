@@ -43,6 +43,11 @@ import {
   BudgetaryPilotingService 
 } from '../../services/budgetaryPilotingService';
 import { SIGEAUser } from '../../types/sigea';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface ModulePilotageBudgetaireReformesProps {
   currentUser: SIGEAUser;
@@ -115,77 +120,61 @@ export const ModulePilotageBudgetaireReformes: React.FC<ModulePilotageBudgetaire
   return (
     <div className="space-y-6">
       {/* Header Institutionnel */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs relative overflow-hidden">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-800 text-white shadow-2xs">
-                <DollarSign className="w-3.5 h-3.5" />
-                PILOTAGE BUDGÉTAIRE LOLF (2026)
-              </span>
-              <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                Loi Organique N° 2012-09 & LF 2026
-              </span>
-              <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300">
-                Corrélation RH / Crédits
-              </span>
-            </div>
-
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-              <Calculator className="w-6 h-6 text-amber-700" />
-              Pilotage Budgétaire des Réformes & Corrélation des Restructurations RH
-            </h2>
-
-            <p className="text-xs text-slate-600 max-w-4xl leading-relaxed">
-              Assurez la soutenabilité financière des réformes ministérielles impulsées par <strong>Mr Le Ministre de l&apos;Éducation Nationale</strong> : chaque déplacement de structure, reclassement d'enseignants ou création d'échelon est immédiatement corrélé aux programmes <strong>021 (Fondamental)</strong>, <strong>022 (Secondaire)</strong> et <strong>023 (Pilotage)</strong> de la Loi de Finances pour garantir l'absence de dépassement de crédits.
-            </p>
-          </div>
-
+      <InstitutionalHeaderBanner
+        icon={Calculator}
+        headingAs="h2"
+        kickerSegments={[
+          'Pilotage Budgétaire LOLF (2026)',
+          'Loi Organique N° 2012-09 & LF 2026'
+        ]}
+        kickerHighlight="Corrélation RH / Crédits"
+        title="Pilotage Budgétaire des Réformes & Corrélation des Restructurations RH"
+        description="Soutenabilité financière des réformes ministérielles : chaque déplacement de structure, reclassement d'enseignants ou création d'échelon est corrélé aux programmes 021 (Fondamental), 022 (Secondaire) et 023 (Pilotage) de la Loi de Finances."
+        actions={
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer transition-all hover:scale-102 shrink-0"
+            className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
           >
-            <PlusCircle className="w-4 h-4 text-amber-300" />
-            Évaluer l'Impact d'une Réforme RH
+            <PlusCircle className="w-3.5 h-3.5 text-[#15803D]" />
+            <span>Évaluer l&apos;Impact d&apos;une Réforme RH</span>
           </button>
-        </div>
-
-        {/* Synthèse Chiffrée */}
-        <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] text-slate-500 font-semibold uppercase">Dotation Globale MEN 2026</span>
-            <div className="text-xl font-black text-slate-900 font-mono">
+        }
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Dotation Globale MEN 2026</span>
+            <div className="text-base sm:text-lg font-black text-white">
               {(synthese.totalDotationFCFA / 1000000000).toFixed(1)} Mds FCFA
             </div>
-            <div className="text-[10px] text-slate-500">Taux engagement : {synthese.tauxMoyenExecution}%</div>
+            <div className="text-[11px] text-emerald-200">Taux engagement : {synthese.tauxMoyenExecution}%</div>
           </div>
 
-          <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
-            <span className="text-[10px] text-blue-900 font-semibold uppercase">Crédits Disponibles</span>
-            <div className="text-xl font-black text-blue-900 font-mono">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Crédits Disponibles</span>
+            <div className="text-base sm:text-lg font-black text-white">
               {(synthese.totalDisponibleFCFA / 1000000000).toFixed(1)} Mds FCFA
             </div>
-            <div className="text-[10px] text-blue-700">Marge de manœuvre active</div>
+            <div className="text-[11px] text-emerald-200">Marge de manœuvre active</div>
           </div>
 
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[10px] text-emerald-900 font-semibold uppercase">Économies Identifiées</span>
-            <div className="text-xl font-black text-emerald-900 font-mono">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Économies Identifiées</span>
+            <div className="text-base sm:text-lg font-black text-emerald-300">
               +{(synthese.totalEconomiesIdentifieesFCFA / 1000000).toFixed(1)} M FCFA
             </div>
-            <div className="text-[10px] text-emerald-700 font-medium">Postes fantômes éradiqués</div>
+            <div className="text-[11px] text-emerald-200">Postes fantômes éradiqués</div>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <span className="text-[10px] text-amber-900 font-semibold uppercase">Postes RH Restructurés</span>
-            <div className="text-xl font-black text-amber-900 font-mono">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Postes RH Restructurés</span>
+            <div className="text-base sm:text-lg font-black text-amber-200">
               {synthese.totalPostesImpactes} agents
             </div>
-            <div className="text-[10px] text-amber-700">Gouvernance territoriale</div>
+            <div className="text-[11px] text-emerald-200">Gouvernance territoriale</div>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Visualisations Recharts LOLF */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -270,30 +259,27 @@ export const ModulePilotageBudgetaireReformes: React.FC<ModulePilotageBudgetaire
       </div>
 
       {/* Registre des Décisions de Restructuration et Impact Budgétaire */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h3 className="font-bold text-slate-900 text-sm">
-              Registre des Arbitrages Budgétaires des Réformes RH
-            </h3>
-            <p className="text-xs text-slate-500">
-              Corrélation directe entre actes de nomination/restructuration et lignes budgétaires
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 p-5 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Landmark}
+          kickerSegments={['Arbitrages Budgétaires', 'Programmes 021 · 022 · 023']}
+          kickerHighlight={`${filteredImpacts.length} Dossiers`}
+          title="Registre des Arbitrages Budgétaires des Réformes RH"
+          description="Corrélation directe entre actes de nomination/restructuration et lignes budgétaires LOLF."
+          actions={
             <select
               value={filterProgramme}
               onChange={(e) => setFilterProgramme(e.target.value)}
-              className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-600"
+              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
             >
               <option value="TOUS">Tous les Programmes LOLF</option>
               <option value="021">Prog. 021 - Fondamental</option>
               <option value="022">Prog. 022 - Secondaire</option>
               <option value="023">Prog. 023 - Pilotage & SI</option>
             </select>
-          </div>
-        </div>
+          }
+        />
 
         <div className="space-y-3">
           {filteredImpacts.map((imp) => (

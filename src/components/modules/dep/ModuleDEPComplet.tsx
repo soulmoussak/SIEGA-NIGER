@@ -36,6 +36,11 @@ import {
   FicheSaisieSectorielleDEP
 } from '../../../services/depDataService';
 import { DirectionCode, CentralDataRegistryService } from '../../../services/centralDataRegistryService';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface ModuleDEPCompletProps {
   currentUser: SIGEAUser;
@@ -191,118 +196,106 @@ export const ModuleDEPComplet: React.FC<ModuleDEPCompletProps> = ({
       )}
 
       {/* En-tête officiel DEP */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-hidden relative">
-        <div className="absolute top-0 left-0 right-0 h-1.5 flex">
-          <div className="w-1/3 bg-[#E05206]" />
-          <div className="w-1/3 bg-white border-y border-slate-200" />
-          <div className="w-1/3 bg-[#0D8738]" />
-        </div>
-
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pt-2">
-          <div>
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800 font-mono">
-                DIRECTION CENTRALE PILOTE · DÉCRET 2021-349 ART. 8
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                STATISTIQUES SCOLAIRES NATIONALES & ODD 4
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" />
-                CONSOLIDATION DU RAPPORT ANNUEL 360
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-              <TrendingUp className="w-7 h-7 text-blue-600" />
-              Direction des Études et de la Planification (DEP)
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-              Centralisation statistique des 21 850 établissements du Niger, programmation pluriannuelle des projets éducatifs (PSEF & partenaires), pilotage des indicateurs de performance et formulaires de saisie dédiés à chaque direction sectorielle.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+      <InstitutionalHeaderBanner
+        icon={TrendingUp}
+        headingAs="h1"
+        kickerSegments={[
+          'Direction Centrale Pilote · Décret 2021-349 Art. 8',
+          'Statistiques Nationales & ODD 4'
+        ]}
+        kickerHighlight="Consolidation Rapport Annuel 360"
+        title="Direction des Études et de la Planification (DEP)"
+        description="Centralisation statistique des 21 850 établissements du Niger, programmation pluriannuelle des projets éducatifs (PSEF & partenaires), pilotage des indicateurs de performance et formulaires de saisie dédiés."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => setActiveTab('SAISIE_SECTORIELLE')}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <FileCheck2 className="w-4 h-4" />
+              <FileCheck2 className="w-3.5 h-3.5 text-[#15803D]" />
               <span>Saisie Dédiée par Direction</span>
             </button>
             <button
+              type="button"
               onClick={() => {
                 CentralDataRegistryService.regenererRapportAnnuelDepuisSaisies();
                 showToast('✓ Données DEP réinjectées dans les 10 chapitres du Rapport Annuel 360 !');
               }}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
               <span>Régénérer Rapport 360</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Barre de navigation des sous-modules DEP */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-1.5 gap-y-1 rounded-xl shadow-xs ">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 shadow-2xs">
         <button
+          type="button"
           onClick={() => setActiveTab('STATISTIQUES')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'STATISTIQUES'
-              ? 'border-blue-600 text-blue-700 bg-blue-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <BarChart3 className="w-4 h-4 text-blue-600" />
-          <span>1. Statistiques Annuelles & Scolarisation ({stats.length} Niveaux)</span>
+          <BarChart3 className="w-3.5 h-3.5" />
+          <span>1. Statistiques Annuelles ({stats.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('PROJETS_EDUCATIFS')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'PROJETS_EDUCATIFS'
-              ? 'border-blue-600 text-blue-700 bg-blue-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Calendar className="w-4 h-4 text-emerald-600" />
-          <span>2. Programmation des Projets Éducatifs ({projets.length})</span>
+          <Calendar className="w-3.5 h-3.5" />
+          <span>2. Projets Éducatifs ({projets.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('INDICATEURS_PERFORMANCE')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'INDICATEURS_PERFORMANCE'
-              ? 'border-blue-600 text-blue-700 bg-blue-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <TrendingUp className="w-4 h-4 text-amber-600" />
-          <span>3. Indicateurs de Performance (KPI ODD 4) ({kpis.length})</span>
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>3. Indicateurs ODD 4 ({kpis.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('SAISIE_SECTORIELLE')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'SAISIE_SECTORIELLE'
-              ? 'border-blue-600 text-blue-700 bg-blue-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <FileCheck2 className="w-4 h-4 text-purple-600" />
-          <span>4. Formulaires de Saisie Dédiés aux Directions (9 Dir.)</span>
+          <FileCheck2 className="w-3.5 h-3.5" />
+          <span>4. Saisies Directions (9 Dir.)</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('TABLEAU_BORD')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'TABLEAU_BORD'
-              ? 'border-blue-600 text-blue-700 bg-blue-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Award className="w-4 h-4 text-indigo-600" />
-          <span>5. Synthèse & Tableau de Bord National DEP</span>
+          <Award className="w-3.5 h-3.5" />
+          <span>5. Tableau de Bord National DEP</span>
         </button>
       </div>
 
@@ -353,64 +346,57 @@ export const ModuleDEPComplet: React.FC<ModuleDEPCompletProps> = ({
           </div>
 
           {/* Tableau détaillé des cycles d'enseignement */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-blue-600" />
-                  Tableau Statistique Annuel Récapitulatif par Niveau d'Enseignement (Année 2025-2026)
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Agrégation nationale issue des fiches d'enquête scolaires certifiées par les 115 inspections ICEP.
-                </p>
-              </div>
-
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-                Certifié Conforme DEP
-              </span>
-            </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-xs p-5 space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={BarChart3}
+              kickerSegments={['Annuaire Statistique DEP', '115 Circonscriptions ICEP']}
+              kickerHighlight="Certifié Conforme DEP"
+              title="Tableau Statistique Annuel Récapitulatif par Niveau d'Enseignement (2025-2026)"
+              description="Agrégation nationale issue des fiches d'enquête scolaires certifiées par les 115 inspections ICEP."
+            />
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-y border-slate-200 text-slate-600 uppercase font-bold text-[10px] tracking-wider">
                     <th className="py-3 px-4">Cycle & Niveau</th>
-                    <th className="py-3 px-4">Effectif Total</th>
-                    <th className="py-3 px-4">Filles (%)</th>
-                    <th className="py-3 px-4">Établissements</th>
-                    <th className="py-3 px-4">TBS (%)</th>
-                    <th className="py-3 px-4">Achèvement</th>
-                    <th className="py-3 px-4">Ratio É/M</th>
-                    <th className="py-3 px-4">Ratio É/S</th>
+                    <th className="py-3 px-4 text-right">Effectif Total</th>
+                    <th className="py-3 px-4 text-right">Filles (%)</th>
+                    <th className="py-3 px-4 text-right">Établissements</th>
+                    <th className="py-3 px-4 text-right">TBS (%)</th>
+                    <th className="py-3 px-4 text-right">Achèvement</th>
+                    <th className="py-3 px-4 text-right">Ratio É/M</th>
+                    <th className="py-3 px-4 text-right">Ratio É/S</th>
                     <th className="py-3 px-4">Statut Légal</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {stats.map(s => (
                     <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3.5 px-4 font-bold text-slate-900">
+                      <td className="py-3 px-4 font-bold text-slate-900">
                         {s.niveauEnseignement.replace(/_/g, ' ')}
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-slate-900">
                         {s.effectifTotal.toLocaleString()}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums">
                         <span className="font-bold text-purple-700">{s.pourcentageFilles}%</span>{' '}
                         <span className="text-[10px] text-slate-400">({s.effectifFilles.toLocaleString()})</span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-700">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
                         {s.nombreEtablissements.toLocaleString()}
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-blue-700">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-blue-700">
                         {s.tauxBrutScolarisation}%
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-emerald-700">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-emerald-700">
                         {s.tauxAchevement}%
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-700">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
                         1 / {s.ratioElevesParMaitre}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-700">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
                         {s.ratioElevesParSalle}
                       </td>
                       <td className="py-3.5 px-4">
@@ -459,16 +445,15 @@ export const ModuleDEPComplet: React.FC<ModuleDEPCompletProps> = ({
           </div>
 
           {/* Liste des projets éducatifs */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="mb-6">
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-emerald-600" />
-                Portefeuille des Projets Éducatifs Sectoriels (Programmation Pluriannuelle PSEF 2023-2027)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Suivi conjoint avec les Partenaires Techniques et Financiers (Banque Mondiale, AFD, UNICEF, GPE, PAM).
-              </p>
-            </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-xs p-5 space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={Calendar}
+              kickerSegments={['Programmation Pluriannuelle', 'PSEF 2023-2027']}
+              kickerHighlight={`${projets.length} Projets`}
+              title="Portefeuille des Projets Éducatifs Sectoriels (Programmation PSEF)"
+              description="Suivi conjoint avec les Partenaires Techniques et Financiers (Banque Mondiale, AFD, UNICEF, GPE, PAM)."
+            />
 
             <div className="space-y-4">
               {projets.map(prj => (
@@ -549,15 +534,16 @@ export const ModuleDEPComplet: React.FC<ModuleDEPCompletProps> = ({
                     </span>
 
                     <button
+                      type="button"
                       onClick={() => {
                         setSelectedProjetUpdate(prj);
                         setProjetAvancementInput(prj.pourcentageRealisationPhysique);
                         setProjetStatutInput(prj.statutAvancement);
                         setProjetDecaissementInput(prj.decaissementsCumulesFCFA);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shadow-xs"
+                      className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                     >
-                      Actualiser Avancement & Décaissements
+                      Actualiser Avancement &amp; Décaissements
                     </button>
                   </div>
                 </div>
@@ -570,22 +556,15 @@ export const ModuleDEPComplet: React.FC<ModuleDEPCompletProps> = ({
       {/* ONGLET 3 : GESTION DES INDICATEURS DE PERFORMANCE */}
       {activeTab === 'INDICATEURS_PERFORMANCE' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-amber-600" />
-                  Indicateurs Clés de Performance (KPIs Nationaux & ODD 4)
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Suivi des cibles ministérielles 2026, comparaison pluriannuelle et alertes méthodologiques.
-                </p>
-              </div>
-
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 self-start sm:self-auto">
-                Norme UNESCO-ISU
-              </span>
-            </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-xs p-5 space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={TrendingUp}
+              kickerSegments={['Norme UNESCO-ISU', 'Cibles Ministérielles 2026']}
+              kickerHighlight={`${kpis.length} KPIs`}
+              title="Indicateurs Clés de Performance (KPIs Nationaux & ODD 4)"
+              description="Suivi des cibles ministérielles 2026, comparaison pluriannuelle et alertes méthodologiques."
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {kpis.map(kpi => (
@@ -634,12 +613,13 @@ export const ModuleDEPComplet: React.FC<ModuleDEPCompletProps> = ({
                       Atteinte Cible : {kpi.cibleAtteintePourcentage}%
                     </span>
                     <button
+                      type="button"
                       onClick={() => {
                         setSelectedKPIUpdate(kpi);
                         setKpiValeurInput(kpi.valeurActuelle);
                         setKpiAnalyseInput(kpi.observationsAnalyse);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shadow-xs"
+                      className={INSTITUTIONAL_BUTTON_STYLES.surfaceSecondary}
                     >
                       Ajuster KPI
                     </button>
@@ -654,36 +634,36 @@ export const ModuleDEPComplet: React.FC<ModuleDEPCompletProps> = ({
       {/* ONGLET 4 : FORMULAIRES DE SAISIE DÉDIÉS AUX DIRECTIONS SECTORIELLES */}
       {activeTab === 'SAISIE_SECTORIELLE' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="mb-6">
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <FileCheck2 className="w-4 h-4 text-purple-600" />
-                Guichet de Saisie Sectorielle Dédié à Chaque Direction du Ministère
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Chaque directeur sectoriel (ou son point focal) renseigne ses indicateurs légaux. La validation répercute automatiquement les données dans le Registre Central du SIGEA.
-              </p>
-            </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 shadow-xs p-5 space-y-4">
+            <InstitutionalTrackingHeader
+              variant="subtle"
+              icon={FileCheck2}
+              kickerSegments={['Guichet Sectoriel DEP', 'Synchronisation Registre Central']}
+              kickerHighlight="9 Directions"
+              title="Guichet de Saisie Sectorielle Dédié à Chaque Direction du Ministère"
+              description="Chaque directeur sectoriel (ou son point focal) renseigne ses indicateurs légaux. La validation répercute automatiquement les données dans le Registre Central du SIGEA."
+            />
 
             {/* Sélecteur de direction sectorielle */}
-            <div className="flex flex-wrap items-center gap-2 pb-3 mb-6 border-b border-slate-100">
+            <div className="flex flex-wrap items-center gap-1.5 pb-3 border-b border-slate-100 dark:border-slate-800">
               {(Object.keys(fichesSectorielles) as DirectionCode[]).map(dirCode => {
                 const fiche = fichesSectorielles[dirCode];
                 const isSelected = selectedDirectionSaisie === dirCode;
                 return (
                   <button
                     key={dirCode}
+                    type="button"
                     onClick={() => setSelectedDirectionSaisie(dirCode)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 border ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 border ${
                       isSelected
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
+                        : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
                     }`}
                   >
                     <span>{dirCode}</span>
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-                        isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                        isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
                       }`}
                     >
                       {fiche ? `${fiche.nombreChampsRenseignes}/${fiche.nombreChampsTotal}` : ''}

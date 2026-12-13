@@ -34,6 +34,10 @@ import { useSahelianTheme } from '../../context/ThemeContext';
 import { ModuleInterconnectionBar } from '../common/ModuleInterconnectionBar';
 import { ActiveModuleId } from '../layout/Sidebar';
 import { MinisterialPdfSecurityService } from '../../services/ministerialPdfSecurityService';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 export interface ProjetFinancePTF {
   id: string;
@@ -240,104 +244,94 @@ export const ModulePortailPTF: React.FC<ModulePortailPTFProps> = ({
       />
 
       {/* En-tête officiel */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-800 font-mono">
-                DEP / MINISTÈRE DES FINANCES · COOPÉRATION MULTILATÉRALE
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                TRANSPARENCE & AUDITABILITÉ DES FONDS
-              </span>
-            </div>
-            <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
-              <Handshake className="w-7 h-7 text-blue-700" />
-              Portail des Bailleurs & Partenaires Techniques et Financiers (PTF)
-            </h1>
-            <p className="text-xs text-slate-600 mt-1 max-w-3xl">
-              Espace dédié aux bailleurs de fonds internationaux pour le suivi de l'exécution physique et budgétaire des conventions de financement, le téléchargement des états financiers certifiés et la soumission d'audits externes.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <button
-              onClick={() => setIsAuditModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm flex items-center gap-2 cursor-pointer transition-all hover:opacity-90"
-              style={{ backgroundColor: theme.colors.accentPrimary }}
-            >
-              <UploadCloud className="w-4 h-4" />
-              <span>Déposer un Rapport d'Audit Externe</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Chiffres clés */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100">
-          <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
-            <span className="text-[11px] font-medium text-blue-800 block">Engagements Totaux</span>
-            <div className="text-xl font-black text-blue-900 mt-0.5">
+      <InstitutionalHeaderBanner
+        icon={Handshake}
+        headingAs="h1"
+        kickerSegments={[
+          'DEP · Ministère des Finances',
+          'Coopération Multilatérale'
+        ]}
+        kickerHighlight="Transparence & Auditabilité des Fonds"
+        title="Portail des Bailleurs & Partenaires Techniques et Financiers (PTF)"
+        description="Espace dédié aux bailleurs de fonds internationaux pour le suivi de l'exécution physique et budgétaire des conventions de financement, le téléchargement des états financiers certifiés et la soumission d'audits externes."
+        actions={
+          <button
+            type="button"
+            onClick={() => setIsAuditModalOpen(true)}
+            className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+          >
+            <UploadCloud className="w-3.5 h-3.5 text-[#15803D]" />
+            <span>Déposer un Rapport d&apos;Audit Externe</span>
+          </button>
+        }
+      >
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 tabular-nums">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Engagements Totaux</span>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">
               {(projets.reduce((acc, p) => acc + p.montantConventionFcfa, 0) / 1000000000).toFixed(1)} Mds FCFA
             </div>
-            <span className="text-[10px] text-blue-700">3 Grands programmes</span>
+            <span className="text-[11px] text-emerald-200">3 Grands programmes</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[11px] font-medium text-emerald-800 block">Total Décaissements</span>
-            <div className="text-xl font-black text-emerald-900 mt-0.5">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Total Décaissements</span>
+            <div className="text-base sm:text-lg font-black text-emerald-300 mt-0.5">
               {(projets.reduce((acc, p) => acc + p.montantDecaisseFcfa, 0) / 1000000000).toFixed(1)} Mds FCFA
             </div>
-            <span className="text-[10px] text-emerald-700 font-semibold">Taux moyen : 72.8%</span>
+            <span className="text-[11px] text-emerald-100 font-semibold">Taux moyen : 72.8%</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-purple-50 border border-purple-200">
-            <span className="text-[11px] font-medium text-purple-800 block">Avancement Physique</span>
-            <div className="text-xl font-black text-purple-900 mt-0.5">78.5%</div>
-            <span className="text-[10px] text-purple-700">Conformité aux jalons PEEF</span>
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Avancement Physique</span>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">78.5%</div>
+            <span className="text-[11px] text-emerald-200">Conformité aux jalons PEEF</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <span className="text-[11px] font-medium text-amber-800 block">Audits Validés WORM</span>
-            <div className="text-xl font-black text-amber-900 mt-0.5">{audits.length} Audits</div>
-            <span className="text-[10px] text-amber-700">Opinion sans réserve</span>
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Audits Validés WORM</span>
+            <div className="text-base sm:text-lg font-black text-amber-200 mt-0.5">{audits.length} Audits</div>
+            <span className="text-[11px] text-emerald-200">Opinion sans réserve</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Toast */}
       {toastMessage && (
-        <div className="p-4 rounded-xl bg-emerald-800 text-white text-xs font-semibold flex items-center justify-between shadow-lg animate-fade-in">
+        <div className="p-3.5 rounded-xl bg-[#064E3B] text-white text-xs font-semibold flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-300" />
             <span>{toastMessage}</span>
           </div>
-          <button onClick={() => setToastMessage(null)} className="text-emerald-200 hover:text-white">✕</button>
+          <button type="button" onClick={() => setToastMessage(null)} className="text-emerald-200 hover:text-white cursor-pointer">✕</button>
         </div>
       )}
 
       {/* Barre d'onglets */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-1.5 gap-y-1 rounded-t-xl shadow-xs ">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 shadow-2xs">
         <button
+          type="button"
           onClick={() => setActiveTab('PROJETS_FINANCES')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'PROJETS_FINANCES'
-              ? 'border-blue-600 text-blue-700 bg-blue-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Building2 className="w-4 h-4" />
+          <Building2 className="w-3.5 h-3.5" />
           <span>1. Portefeuille des Projets ({projets.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('RAPPORTS_FINANCIERS')}
-          className={`px-4 py-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+          className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'RAPPORTS_FINANCIERS'
-              ? 'border-blue-600 text-blue-700 bg-blue-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <FileText className="w-4 h-4 text-emerald-700" />
+          <FileText className="w-3.5 h-3.5" />
           <span>2. Rapports Financiers & Décaissements</span>
         </button>
 

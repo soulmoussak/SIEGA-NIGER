@@ -13,6 +13,10 @@ import {
   Sparkles,
   RefreshCw
 } from 'lucide-react';
+import {
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 export interface RegionalRiskCell {
   region: string;
@@ -315,54 +319,41 @@ export const D3RiskHeatmapByRegion: React.FC = () => {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-rose-500/10 text-rose-700 rounded-xl border border-rose-500/20">
-            <ShieldAlert className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-bold text-base text-slate-900">
-                Heatmap Visuelle des Risques de Conformité (Moteur D3.js)
-              </h3>
-              <span className="text-[10px] font-mono font-bold bg-rose-100 text-rose-900 px-2 py-0.5 rounded-full">
-                D3.js Data Driven
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Cartographie matricielle dynamique des zones de non-conformité par région administrative (8 DREN) et domaine ministériel
-            </p>
-          </div>
-        </div>
+      <InstitutionalTrackingHeader
+        variant="subtle"
+        icon={ShieldAlert}
+        kickerSegments={['Cartographie D3.js', '8 DREN · 6 Domaines Ministériels']}
+        title="Heatmap Visuelle des Risques de Conformité (Moteur D3.js)"
+        description="Cartographie matricielle dynamique des zones de non-conformité par région administrative (8 DREN) et domaine ministériel."
+        actions={
+          <div className="flex items-center gap-2 flex-wrap">
+            <select
+              value={filterRegion}
+              onChange={(e) => setFilterRegion(e.target.value)}
+              className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-white"
+            >
+              <option value="TOUS">Toutes les Régions (8)</option>
+              {REGIONS.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
 
-        {/* Filtres et Sélecteurs */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <select
-            value={filterRegion}
-            onChange={(e) => setFilterRegion(e.target.value)}
-            className="p-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-white"
-          >
-            <option value="TOUS">Toutes les Régions (8)</option>
-            {REGIONS.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={filterCriticite}
-            onChange={(e) => setFilterCriticite(e.target.value)}
-            className="p-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-white"
-          >
-            <option value="TOUS">Toutes Criticité</option>
-            <option value="CRITIQUE">Critique (Score &ge; 15)</option>
-            <option value="ELEVE">Élevé (10 - 14)</option>
-            <option value="MOYEN">Moyen (6 - 9)</option>
-            <option value="FAIBLE">Faible (&le; 5)</option>
-          </select>
-        </div>
-      </div>
+            <select
+              value={filterCriticite}
+              onChange={(e) => setFilterCriticite(e.target.value)}
+              className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-white"
+            >
+              <option value="TOUS">Toutes Criticité</option>
+              <option value="CRITIQUE">Critique (Score &ge; 15)</option>
+              <option value="ELEVE">Élevé (10 - 14)</option>
+              <option value="MOYEN">Moyen (6 - 9)</option>
+              <option value="FAIBLE">Faible (&le; 5)</option>
+            </select>
+          </div>
+        }
+      />
 
       {/* Cartes d'indicateurs rapides de conformité */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -400,10 +391,10 @@ export const D3RiskHeatmapByRegion: React.FC = () => {
 
       {/* Panneau de détails lorsqu'une cellule de la heatmap est sélectionnée */}
       {selectedCell && (
-        <div className="p-4 bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl shadow-lg border border-slate-700 space-y-3 animate-in fade-in text-xs">
-          <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-amber-400" />
+        <div className="p-4 bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#047857] text-white rounded-xl shadow-lg border border-emerald-700/60 space-y-3 animate-in fade-in text-xs">
+          <div className="flex items-center justify-between border-b border-white/15 pb-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <MapPin className="w-4 h-4 text-amber-300" />
               <span className="font-bold text-white text-sm">
                 Focus Régional : {selectedCell.region} · {selectedCell.domaine}
               </span>
@@ -422,7 +413,7 @@ export const D3RiskHeatmapByRegion: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedCell(null)}
-              className="text-slate-400 hover:text-white font-bold"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
               Fermer Focus
             </button>

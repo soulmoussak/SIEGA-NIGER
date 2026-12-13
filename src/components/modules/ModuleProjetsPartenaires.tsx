@@ -34,6 +34,11 @@ import {
 } from 'recharts';
 import { SIGEAUser } from '../../types/sigea';
 import { AuditLogger } from '../../services/auditLogger';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface ModuleProjetsPartenairesProps {
   currentUser: SIGEAUser;
@@ -183,94 +188,92 @@ export const ModuleProjetsPartenaires: React.FC<ModuleProjetsPartenairesProps> =
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header Titre II.6 DEP & Titre V.10 */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold uppercase text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                Direction DEP · Titre V.10
-              </span>
-              <span className="text-xs font-semibold text-slate-500">
-                Partenaires Techniques et Financiers (PTF) & Projets
-              </span>
-            </div>
-            <h2 className="text-xl font-black text-slate-900">
-              Programmation Sectorielle, Conventions PTF & Projets Éducatifs
-            </h2>
-            <p className="text-xs text-slate-600 max-w-2xl">
-              Coordination du Plan de Transition du Secteur de l'Éducation (PTSE/PSEF), conventions de financement bilatérales/multilatérales et suivi fiduciaire rigoureux.
-            </p>
-          </div>
-
+      <InstitutionalHeaderBanner
+        icon={FolderGit2}
+        headingAs="h2"
+        kickerSegments={[
+          'Direction DEP · Titre V.10',
+          'Partenaires Techniques & Financiers (PTF)'
+        ]}
+        kickerHighlight="Conventions PTSE / PSEF"
+        title="Programmation Sectorielle, Conventions PTF & Projets Éducatifs"
+        description="Coordination du Plan de Transition du Secteur de l'Éducation (PTSE/PSEF), conventions de financement bilatérales/multilatérales et suivi fiduciaire rigoureux."
+        actions={
           <button
+            type="button"
             onClick={() => setShowNewProjectModal(true)}
-            className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+            className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
           >
-            <PlusCircle className="w-4 h-4" />
-            Nouvelle Fiche Projet (FORM_DEP_03)
+            <PlusCircle className="w-3.5 h-3.5 text-[#15803D]" />
+            <span>Nouvelle Fiche Projet (FORM_DEP_03)</span>
           </button>
-        </div>
+        }
+      />
 
-        {successToast && (
-          <div className="mt-4 p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-xs animate-fadeIn">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{successToast}</span>
-          </div>
-        )}
-      </div>
+      {successToast && (
+        <div className="p-3 bg-[#ECFDF5] border border-[#A7F3D0] text-[#064E3B] rounded-xl text-xs font-semibold flex items-center gap-2 shadow-2xs">
+          <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" />
+          <span>{successToast}</span>
+        </div>
+      )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1 ">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 shadow-2xs">
         <button
+          type="button"
           onClick={() => setActiveTab('PROJETS')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'PROJETS' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'PROJETS' ? 'bg-[#064E3B] text-white shadow-xs' : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
           <FolderGit2 className="w-3.5 h-3.5" />
-          Projets & Programmes PTF (PEEF, BM...)
+          <span>Projets &amp; Programmes PTF</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('UNICEF')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'UNICEF' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'UNICEF' ? 'bg-[#064E3B] text-white shadow-xs' : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Heart className="w-3.5 h-3.5 text-rose-600" />
-          Partenariats UNICEF & Scolarisation Filles
+          <Heart className="w-3.5 h-3.5" />
+          <span>Partenariats UNICEF &amp; Filles</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('FIDUCIAIRE')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'FIDUCIAIRE' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'FIDUCIAIRE' ? 'bg-[#064E3B] text-white shadow-xs' : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <DollarSign className="w-3.5 h-3.5 text-amber-600" />
-          Suivi des Décaissements & Fiduciaire
+          <DollarSign className="w-3.5 h-3.5" />
+          <span>Suivi des Décaissements &amp; Fiduciaire</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('PARTENAIRES')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'PARTENAIRES' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'PARTENAIRES' ? 'bg-[#064E3B] text-white shadow-xs' : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
           <Handshake className="w-3.5 h-3.5" />
-          Répertoire des Bailleurs & Accords-Cadres
+          <span>Répertoire Bailleurs &amp; Accords-Cadres</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('ANALYTICS_ONG')}
-          className={`px-4 py-2 text-xs font-bold rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'ANALYTICS_ONG' ? 'bg-white border-t border-x border-slate-200 text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            activeTab === 'ANALYTICS_ONG' ? 'bg-[#064E3B] text-white shadow-xs' : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <BarChart3 className="w-3.5 h-3.5 text-indigo-600" />
-          Tableau Analytique Recharts (ONG & Régions)
+          <BarChart3 className="w-3.5 h-3.5" />
+          <span>Tableau Analytique (ONG &amp; Régions)</span>
         </button>
       </div>
 
@@ -315,17 +318,14 @@ export const ModuleProjetsPartenaires: React.FC<ModuleProjetsPartenairesProps> =
       {/* TAB 2: UNICEF & FILLES */}
       {activeTab === 'UNICEF' && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Heart className="w-4 h-4 text-rose-600" />
-                Programmes Prioritaires Scolarisation & Rétention des Filles (Partenariat UNICEF)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Lutte contre la déscolarisation précoce, bourses directes aux mères d'élèves et espaces protecteurs en milieu scolaire.
-              </p>
-            </div>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Heart}
+            kickerSegments={['Partenariat UNICEF', 'Équité & Maintien Scolaire']}
+            kickerHighlight="8 DREN"
+            title="Programmes Prioritaires Scolarisation & Rétention des Filles"
+            description="Lutte contre la déscolarisation précoce, bourses directes aux mères d'élèves et espaces protecteurs en milieu scolaire."
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="p-3.5 bg-rose-50 rounded-lg border border-rose-200">
@@ -370,17 +370,14 @@ export const ModuleProjetsPartenaires: React.FC<ModuleProjetsPartenairesProps> =
       {/* TAB 3: FIDUCIAIRE */}
       {activeTab === 'FIDUCIAIRE' && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-emerald-600" />
-                Tableau de Suivi Fiduciaire & Taux de Décaissement des Bailleurs
-              </h3>
-              <p className="text-xs text-slate-500">
-                Alignement sur les procédures de gestion financière de l'État et des accords de dons/prêts des partenaires.
-              </p>
-            </div>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={DollarSign}
+            kickerSegments={['Suivi Fiduciaire PTF', 'Exécution Conventions']}
+            kickerHighlight={`${projetsList.length} Conventions`}
+            title="Tableau de Suivi Fiduciaire & Taux de Décaissement des Bailleurs"
+            description="Alignement sur les procédures de gestion financière de l'État et des accords de dons et prêts des partenaires."
+          />
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -449,76 +446,66 @@ export const ModuleProjetsPartenaires: React.FC<ModuleProjetsPartenairesProps> =
       {activeTab === 'ANALYTICS_ONG' && (
         <div className="space-y-5">
           {/* Bannière de synthèse analytique */}
-          <div className="bg-linear-to-r from-indigo-950 via-slate-900 to-teal-950 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                    Analytique Avancée Recharts · DEP / PTF
-                  </span>
-                  <span className="text-xs text-slate-300">Cartographie Financière & Retombées ODD4</span>
-                </div>
-                <h3 className="text-xl font-black text-white flex items-center gap-2.5">
-                  <BarChart3 className="w-6 h-6 text-indigo-400" />
-                  Répartition des Financements ONG par Région & Typologie d'Impact
-                </h3>
-                <p className="text-xs text-slate-300 max-w-2xl mt-1 leading-relaxed">
-                  Visualisation multi-critères des engagements et décaissements des ONG et partenaires multilatéraux/bilatéraux à travers les 8 académies régionales du Niger et ventilation par domaines d'impact socio-éducatif direct.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={() => {
-                    setSuccessToast('Export analytique consolidé téléchargé au format officiel DEP/PTF.');
-                    setTimeout(() => setSuccessToast(null), 4000);
-                  }}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  Exporter Données (XLSX/PDF)
-                </button>
-              </div>
-            </div>
-
+          <InstitutionalHeaderBanner
+            headingAs="h2"
+            kickerSegments={[
+              'Analytique Avancée Recharts',
+              'DEP / PTF',
+              'Cartographie Financière & ODD4'
+            ]}
+            kickerHighlight="ONG"
+            title="Répartition des Financements ONG par Région & Typologie d'Impact"
+            description="Visualisation multi-critères des engagements et décaissements des ONG et partenaires multilatéraux et bilatéraux à travers les 8 académies régionales du Niger."
+            actions={
+              <button
+                onClick={() => {
+                  setSuccessToast('Export analytique consolidé téléchargé au format officiel DEP/PTF.');
+                  setTimeout(() => setSuccessToast(null), 4000);
+                }}
+                className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+              >
+                <Download className="w-4 h-4" />
+                Exporter Données (XLSX/PDF)
+              </button>
+            }
+          >
             {/* 4 Chiffres analytiques clés */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/10 text-xs">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] text-indigo-300 uppercase font-black block">Total Financements ONG</span>
-                <span className="text-lg font-black text-white font-mono mt-0.5 block">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                <span className="text-[10px] text-emerald-200 uppercase font-black block tracking-wider">Total Financements ONG</span>
+                <span className="text-lg font-black text-white font-mono tabular-nums mt-0.5 block">
                   {dataFinancementParRegion.reduce((acc, r) => acc + r.alloueMilliards, 0).toFixed(1)} Mds FCFA
                 </span>
-                <p className="text-[10px] text-slate-300">Sur les 8 régions du Niger</p>
+                <p className="text-[10px] text-emerald-100/80">Sur les 8 régions du Niger</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] text-teal-300 uppercase font-black block">Montant Décaissé Effectif</span>
-                <span className="text-lg font-black text-teal-300 font-mono mt-0.5 block">
+              <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                <span className="text-[10px] text-emerald-200 uppercase font-black block tracking-wider">Montant Décaissé Effectif</span>
+                <span className="text-lg font-black text-emerald-200 font-mono tabular-nums mt-0.5 block">
                   {dataFinancementParRegion.reduce((acc, r) => acc + r.decaisseMilliards, 0).toFixed(1)} Mds FCFA
                 </span>
-                <p className="text-[10px] text-slate-300">
+                <p className="text-[10px] text-emerald-100/80 tabular-nums">
                   Taux moyen : {((dataFinancementParRegion.reduce((acc, r) => acc + r.decaisseMilliards, 0) / dataFinancementParRegion.reduce((acc, r) => acc + r.alloueMilliards, 0)) * 100).toFixed(1)}%
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] text-rose-300 uppercase font-black block">Domaines d'Impact Prioritaires</span>
-                <span className="text-lg font-black text-white font-mono mt-0.5 block">
+              <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                <span className="text-[10px] text-amber-200 uppercase font-black block tracking-wider">Domaines d'Impact Prioritaires</span>
+                <span className="text-lg font-black text-white font-mono tabular-nums mt-0.5 block">
                   6 Volets ODD4
                 </span>
-                <p className="text-[10px] text-slate-300">Infrastructures, filles, cantines...</p>
+                <p className="text-[10px] text-emerald-100/80">Infrastructures, filles, cantines</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] text-amber-300 uppercase font-black block">Organisations Actives</span>
-                <span className="text-lg font-black text-amber-300 font-mono mt-0.5 block">
+              <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+                <span className="text-[10px] text-amber-200 uppercase font-black block tracking-wider">Organisations Actives</span>
+                <span className="text-lg font-black text-amber-200 font-mono tabular-nums mt-0.5 block">
                   {dataFinancementParRegion.reduce((acc, r) => acc + r.ongsActives, 0)} Antennes
                 </span>
-                <p className="text-[10px] text-slate-300">Présentes sur le terrain</p>
+                <p className="text-[10px] text-emerald-100/80">Présentes sur le terrain</p>
               </div>
             </div>
-          </div>
+          </InstitutionalHeaderBanner>
 
           {/* Deux graphiques Recharts côte à côte */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

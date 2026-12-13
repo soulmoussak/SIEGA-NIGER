@@ -31,6 +31,10 @@ import {
 import { ETABLISSEMENTS_DETAILLES_DATA } from '../../../data/etablissementsDetailData';
 import { PERSONNEL_REF } from '../../../data/masterData';
 import { useSahelianTheme } from '../../../context/ThemeContext';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader
+} from '../../common/InstitutionalHeaderBanner';
 
 export const StaffEtablissementsAnalytics: React.FC = () => {
   const { currentTheme } = useSahelianTheme();
@@ -153,54 +157,32 @@ export const StaffEtablissementsAnalytics: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Analytique */}
-      <div 
-        className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
-        style={{ borderColor: currentTheme.colors.borderColorHex }}
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span 
-                className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border"
-                style={{ 
-                  backgroundColor: currentTheme.colors.accentLight,
-                  color: currentTheme.colors.accentPrimary,
-                  borderColor: currentTheme.colors.accentPrimary + '40'
-                }}
-              >
-                Analytique RH & Dossiers Scolaires
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                Visualisations Recharts
-              </span>
-            </div>
-            <h2 className="text-xl font-black text-stone-900">
-              Tableau de Bord Analytique des Effectifs & Dossiers Scolaires
-            </h2>
-            <p className="text-xs text-stone-600 max-w-3xl">
-              Consolidation statistique nationale et locale des effectifs (élèves, enseignants, administration) et état d'avancement des dossiers scolaires réglementaires (Loi 98-12, Décret CCT).
-            </p>
+      <InstitutionalHeaderBanner
+        headingAs="h2"
+        icon={GraduationCap}
+        kickerSegments={[
+          'Analytique RH & Dossiers Scolaires',
+          'Visualisations Recharts'
+        ]}
+        title="Tableau de Bord Analytique des Effectifs & Dossiers Scolaires"
+        description="Consolidation statistique nationale et locale des effectifs (élèves, enseignants, administration) et état d'avancement des dossiers scolaires réglementaires (Loi 98-12, Décret CCT)."
+        actions={
+          <div className="flex items-center gap-2 text-xs bg-white/10 px-2.5 py-1.5 rounded-xl border border-white/20">
+            <Filter className="w-4 h-4 text-emerald-200 shrink-0" />
+            <span className="font-semibold text-emerald-100">Périmètre :</span>
+            <select
+              value={selectedEtabFilter}
+              onChange={(e) => setSelectedEtabFilter(e.target.value)}
+              className="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold focus:outline-none text-xs cursor-pointer"
+            >
+              <option value="TOUS">Tous les Établissements Consolidés</option>
+              {ETABLISSEMENTS_DETAILLES_DATA.map(e => (
+                <option key={e.id} value={e.id}>{e.nom} ({e.codeUEI})</option>
+              ))}
+            </select>
           </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-xs">
-              <Filter className="w-4 h-4 text-stone-400" />
-              <span className="font-semibold text-stone-700">Périmètre:</span>
-              <select
-                value={selectedEtabFilter}
-                onChange={(e) => setSelectedEtabFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border bg-white text-stone-900 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
-                style={{ borderColor: currentTheme.colors.borderColorHex }}
-              >
-                <option value="TOUS">Tous les Établissements Consolidés</option>
-                {ETABLISSEMENTS_DETAILLES_DATA.map(e => (
-                  <option key={e.id} value={e.id}>{e.nom} ({e.codeUEI})</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Cartes KPI Consolidées */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -301,18 +283,13 @@ export const StaffEtablissementsAnalytics: React.FC = () => {
           className="lg:col-span-2 p-5 rounded-2xl border bg-white shadow-xs space-y-4"
           style={{ borderColor: currentTheme.colors.borderColorHex }}
         >
-          <div className="border-b border-stone-100 pb-3 flex items-center justify-between">
-            <div>
-              <h3 className="font-bold text-sm text-stone-900 flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-600" />
-                Répartition des Effectifs par Établissement Scolaire
-              </h3>
-              <p className="text-[11px] text-stone-500">
-                Comparatif des effectifs élèves, enseignants et personnel administratif
-              </p>
-            </div>
-            <span className="text-xs font-mono font-bold text-stone-500">Effectifs réels</span>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Users}
+            kickerSegments={['Effectifs Réels', 'Consolidation Établissements']}
+            title="Répartition des Effectifs par Établissement Scolaire"
+            description="Comparatif des effectifs élèves, enseignants et personnel administratif."
+          />
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -337,13 +314,13 @@ export const StaffEtablissementsAnalytics: React.FC = () => {
           className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
           style={{ borderColor: currentTheme.colors.borderColorHex }}
         >
-          <div className="border-b border-stone-100 pb-3">
-            <h3 className="font-bold text-sm text-stone-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-600" />
-              Proportion des Catégories d'Acteurs
-            </h3>
-            <p className="text-[11px] text-stone-500">Part relative de chaque corps dans la communauté scolaire</p>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Sparkles}
+            kickerSegments={['Communauté Scolaire']}
+            title="Proportion des Catégories d'Acteurs"
+            description="Part relative de chaque corps dans la communauté scolaire."
+          />
 
           <div className="h-52 w-full flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
@@ -389,20 +366,13 @@ export const StaffEtablissementsAnalytics: React.FC = () => {
           className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
           style={{ borderColor: currentTheme.colors.borderColorHex }}
         >
-          <div className="border-b border-stone-100 pb-3 flex items-center justify-between">
-            <div>
-              <h3 className="font-bold text-sm text-stone-900 flex items-center gap-2">
-                <FileCheck2 className="w-4 h-4 text-emerald-600" />
-                État d'Avancement des Pièces & Dossiers Scolaires
-              </h3>
-              <p className="text-[11px] text-stone-500">
-                Volume de dossiers réglementaires certifiés ANId, livrets archivés et santé
-              </p>
-            </div>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
-              Loi 98-12
-            </span>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={FileCheck2}
+            kickerSegments={['Loi 98-12', 'Conformité CCT']}
+            title="État d'Avancement des Pièces & Dossiers Scolaires"
+            description="Volume de dossiers réglementaires certifiés ANId, livrets archivés et santé."
+          />
 
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -428,20 +398,13 @@ export const StaffEtablissementsAnalytics: React.FC = () => {
           className="p-5 rounded-2xl border bg-white shadow-xs space-y-4"
           style={{ borderColor: currentTheme.colors.borderColorHex }}
         >
-          <div className="border-b border-stone-100 pb-3 flex items-center justify-between">
-            <div>
-              <h3 className="font-bold text-sm text-stone-900 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-sky-600" />
-                Dynamique Mensuelle de Conformité des Dossiers
-              </h3>
-              <p className="text-[11px] text-stone-500">
-                Progression des dossiers complets vs pièces manquantes au fil de l'année
-              </p>
-            </div>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold font-mono">
-              2024-2025
-            </span>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={ShieldCheck}
+            kickerSegments={['Suivi Annuel 2024-2025']}
+            title="Dynamique Mensuelle de Conformité des Dossiers"
+            description="Progression des dossiers complets vs pièces manquantes au fil de l'année."
+          />
 
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">

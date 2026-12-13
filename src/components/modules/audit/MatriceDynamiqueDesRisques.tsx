@@ -19,6 +19,11 @@ import {
 } from 'lucide-react';
 import { SIGEAUser } from '../../../types/sigea';
 import { D3RiskHeatmapByRegion } from './D3RiskHeatmapByRegion';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 export interface VulnerabiliteCartographiee {
   id: string;
@@ -205,60 +210,52 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
   return (
     <div className="space-y-6">
       {/* Header cartographie */}
-      <div className="p-6 rounded-2xl bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-sm border border-slate-800">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                Direction du Contrôle Interne et de l'Audit (DCIA)
-              </span>
-              <span className="text-xs text-slate-400">· Matrice Dynamique COSO / MEN</span>
-            </div>
-            <h2 className="text-2xl font-black tracking-tight flex items-center gap-2.5">
-              <ShieldAlert className="w-6 h-6 text-amber-400" />
-              Matrice Dynamique des Risques & Vulnérabilités par Direction
-            </h2>
-            <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Cartographie en temps réel des risques opérationnels, budgétaires et réglementaires du Ministère de l'Éducation Nationale, avec pilotage automatisé des plans d'atténuation et indicateurs d'efficacité résiduelle.
-            </p>
-          </div>
-
+      <InstitutionalHeaderBanner
+        icon={ShieldAlert}
+        kickerSegments={[
+          'Direction du Contrôle Interne et de l\'Audit (DCIA)',
+          'Matrice Dynamique COSO / MEN'
+        ]}
+        title="Matrice Dynamique des Risques & Vulnérabilités par Direction"
+        description="Cartographie en temps réel des risques opérationnels, budgétaires et réglementaires du Ministère de l'Éducation Nationale, avec pilotage automatisé des plans d'atténuation et indicateurs d'efficacité résiduelle."
+        actions={
           <button
+            type="button"
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer self-start md:self-auto"
+            className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
           >
-            <Plus className="w-4 h-4" />
-            Identifier une Vulnérabilité
+            <Plus className="w-3.5 h-3.5" />
+            <span>Identifier une Vulnérabilité</span>
           </button>
-        </div>
-
-        {/* Chiffres clés */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10">
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[10px] uppercase font-bold text-slate-400">Total Vulnérabilités</span>
-            <p className="text-2xl font-black text-white mt-0.5">{stats.total}</p>
-            <span className="text-[10px] text-slate-400">Cartographiées</span>
+        }
+        headingAs="h2"
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-emerald-100">Total Vulnérabilités</span>
+            <p className="text-xl font-black text-white mt-0.5">{stats.total}</p>
+            <span className="text-[10px] text-emerald-200">Cartographiées</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
-            <span className="text-[10px] uppercase font-bold text-rose-300">Risques Critiques</span>
-            <p className="text-2xl font-black text-rose-400 mt-0.5">{stats.critiques}</p>
-            <span className="text-[10px] text-rose-300 font-semibold">Action d'urgence requise</span>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-rose-200">Risques Critiques</span>
+            <p className="text-xl font-black text-white mt-0.5">{stats.critiques}</p>
+            <span className="text-[10px] text-rose-200 font-semibold">Action d&apos;urgence requise</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <span className="text-[10px] uppercase font-bold text-amber-300">Mesures Correctives</span>
-            <p className="text-2xl font-black text-amber-300 mt-0.5">{stats.totalMesures}</p>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-amber-200">Mesures Correctives</span>
+            <p className="text-xl font-black text-white mt-0.5">{stats.totalMesures}</p>
             <span className="text-[10px] text-amber-200">{stats.mesuresValidees} validées ou auditées</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-[10px] uppercase font-bold text-emerald-300">Taux de Mitigation</span>
-            <p className="text-2xl font-black text-emerald-400 mt-0.5">{stats.tauxMitigation}%</p>
-            <span className="text-[10px] text-emerald-300 font-semibold">Risque résiduel maîtrisé</span>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[10px] uppercase font-bold text-emerald-100">Taux de Mitigation</span>
+            <p className="text-xl font-black text-white mt-0.5">{stats.tauxMitigation}%</p>
+            <span className="text-[10px] text-emerald-200 font-semibold">Risque résiduel maîtrisé</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Tableau de Bord Visuel D3.js : Heatmap des Risques par Région Administrative */}
       <D3RiskHeatmapByRegion />
@@ -267,15 +264,13 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Heatmap 5x5 */}
         <div className="lg:col-span-1 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div>
-            <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-indigo-600" />
-              Matrice de Criticité 5 × 5
-            </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Probabilité (vertical) × Impact (horizontal)
-            </p>
-          </div>
+          <InstitutionalTrackingHeader
+            variant="subtle"
+            icon={Layers}
+            kickerSegments={['Analyse Probabilité × Impact', 'Grille COSO']}
+            title="Matrice de Criticité 5 × 5"
+            description="Probabilité (vertical) × Impact (horizontal)"
+          />
 
           {/* Grille 5x5 interactive */}
           <div className="space-y-1">
@@ -363,7 +358,7 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
                 onClick={() => setSelectedVuln(v)}
                 className={`p-4 rounded-xl border transition-all cursor-pointer ${
                   selectedVuln?.id === v.id
-                    ? 'border-indigo-600 bg-indigo-50/30 ring-2 ring-indigo-500/20'
+                    ? 'border-[#064E3B] bg-[#ECFDF5]/60 ring-2 ring-[#15803D]/20'
                     : 'border-slate-200 hover:border-slate-300 bg-slate-50/50'
                 }`}
               >
@@ -372,7 +367,7 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
                     <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">
                       {v.codeVuln}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-[#064E3B]">
                       {v.direction} · {v.section}
                     </span>
                   </div>
@@ -426,7 +421,7 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 text-xs max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="font-mono text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                <span className="font-mono text-[10px] font-bold text-[#064E3B] bg-emerald-50 px-2 py-0.5 rounded">
                   {selectedVuln.codeVuln}
                 </span>
                 <h3 className="font-bold text-base text-slate-900 mt-1">{selectedVuln.intitule}</h3>
@@ -481,7 +476,7 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
                     </div>
                     <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                       <div
-                        className="bg-indigo-600 h-2 rounded-full transition-all"
+                        className="bg-[#15803D] h-2 rounded-full transition-all"
                         style={{ width: `${mesure.avancementPct}%` }}
                       ></div>
                     </div>
@@ -498,8 +493,9 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
               <button
+                type="button"
                 onClick={() => setSelectedVuln(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
               >
                 Fermer
               </button>
@@ -662,13 +658,13 @@ export const MatriceDynamiqueDesRisques: React.FC<MatriceDynamiqueDesRisquesProp
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg cursor-pointer"
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg cursor-pointer shadow-xs"
+                  className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                 >
                   Enregistrer dans la Matrice
                 </button>

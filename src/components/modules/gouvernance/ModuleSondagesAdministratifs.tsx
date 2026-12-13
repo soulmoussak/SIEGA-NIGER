@@ -25,6 +25,10 @@ import {
 } from 'lucide-react';
 import { SIGEAUser } from '../../../types/sigea';
 import { useSahelianTheme } from '../../../context/ThemeContext';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface SondageOption {
   id: string;
@@ -168,37 +172,24 @@ export const ModuleSondagesAdministratifs: React.FC<ModuleSondagesAdministratifs
       )}
 
       {/* En-tête Institutionnel Sondages */}
-      <div className="rounded-2xl border p-5 shadow-xs bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 text-white">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0">
-              <Vote className="w-7 h-7 text-indigo-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                  Démocratie Participative & Concertation DFPC/MEN
-                </span>
-                <span className="text-slate-400 text-xs">·</span>
-                <span className="text-xs text-slate-300">Secrétariat Général du Ministère</span>
-              </div>
-              <h2 className="text-2xl font-black mt-1 tracking-tight">
-                Sondages Administratifs & Réformes Pédagogiques
-              </h2>
-              <p className="text-xs text-slate-300 max-w-2xl mt-1 leading-relaxed">
-                Exprimez votre avis de praticien sur les réformes nationales en cours. Vos réponses alimentent en temps réel les arbitrages ministériels et les commissions d'orientation.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 bg-white/10 p-2.5 rounded-xl border border-white/10 self-start lg:self-center">
-            <Users className="w-4 h-4 text-emerald-400" />
-            <span className="text-xs font-bold text-white">
+      <InstitutionalHeaderBanner
+        headingAs="h2"
+        kickerSegments={[
+          'Démocratie Participative & Concertation DFPC/MEN',
+          'Secrétariat Général du Ministère'
+        ]}
+        kickerHighlight="Sondages"
+        title="Sondages Administratifs & Réformes Pédagogiques"
+        description="Exprimez votre avis de praticien sur les réformes nationales en cours. Vos réponses alimentent en temps réel les arbitrages ministériels et les commissions d'orientation."
+        actions={
+          <div className="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl border border-white/15">
+            <Users className="w-4 h-4 text-emerald-200" />
+            <span className="text-xs font-bold text-white tabular-nums">
               {surveys.reduce((a, b) => a + b.totalRepondants, 0).toLocaleString()} voix citoyennes
             </span>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Liste des Consultations Ouvertes */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -212,12 +203,12 @@ export const ModuleSondagesAdministratifs: React.FC<ModuleSondagesAdministratifs
               onClick={() => setSelectedSurveyId(survey.id)}
               className={`p-5 rounded-2xl border transition-all cursor-pointer ${
                 isSelected
-                  ? 'border-indigo-600 bg-indigo-50/20 shadow-md ring-2 ring-indigo-500/20'
+                  ? 'border-[#064E3B] bg-emerald-50/40 shadow-md ring-2 ring-emerald-700/15'
                   : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900">
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-[#064E3B]">
                   {survey.code}
                 </span>
                 <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
@@ -328,7 +319,7 @@ export const ModuleSondagesAdministratifs: React.FC<ModuleSondagesAdministratifs
                     type="button"
                     disabled={!selectedOptionId}
                     onClick={() => handleVote(currentSurvey.id, selectedOptionId)}
-                    className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-colors"
+                    className={`w-full justify-center ${INSTITUTIONAL_BUTTON_STYLES.surfacePrimary} disabled:opacity-50`}
                   >
                     <Send className="w-4 h-4" />
                     <span>Enregistrer mon Avis Officiel</span>

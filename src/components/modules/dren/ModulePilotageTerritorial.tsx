@@ -28,6 +28,10 @@ import {
 } from 'lucide-react';
 import { SIGEAUser } from '../../../types/sigea';
 import { D3StatisticalCorrelationPanel } from '../../analytics/D3StatisticalCorrelationPanel';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 export interface RemonteeActiviteTerritoriale {
   id: string;
@@ -313,131 +317,127 @@ export const ModulePilotageTerritorial: React.FC<ModulePilotageTerritorialProps>
   });
 
   return (
-    <div className="space-y-6 p-4 sm:p-6 bg-slate-50 min-h-screen text-slate-800">
+    <div className="space-y-4">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 animate-fade-in text-xs font-bold border border-slate-700">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+        <div className="fixed top-5 right-5 z-50 bg-[#064E3B] text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-bold border border-emerald-500/40">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-300" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-blue-950 via-slate-900 to-indigo-950 text-white p-6 sm:p-8 shadow-xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-3 py-1 rounded-full text-[10px] font-black tracking-wider uppercase bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                Administration Déconcentrée & Territoires
-              </span>
-              <span className="text-xs text-slate-300">Cabinet du Ministre & 8 Académies Régionales</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              <Compass className="w-8 h-8 text-blue-400" />
-              Pilotage des Directions Régionales & Départementales (DREN / DDEP)
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-              Consolidation descendante et remontée en temps réel des activités opérationnelles des 8 régions et 63 départements du Niger. Tableau de bord territorial pour le Cabinet du Ministre et suivi des taux d'exécution des missions régaliennes.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
+      <InstitutionalHeaderBanner
+        icon={Compass}
+        headingAs="h1"
+        kickerSegments={[
+          'Administration Déconcentrée & Territoires',
+          'Cabinet du Ministre & 8 Académies Régionales'
+        ]}
+        kickerHighlight="8 Régions · 63 Départements"
+        title="Pilotage des Directions Régionales & Départementales (DREN / DDEP)"
+        description="Consolidation descendante et remontée en temps réel des activités opérationnelles des 8 régions et 63 départements du Niger. Tableau de bord territorial et suivi des taux d'exécution des missions régaliennes."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => setShowRemonteeModal(true)}
-              className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-md flex items-center gap-2 cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <Plus className="w-4 h-4" />
-              Nouvelle Remontée d'Activité
+              <Plus className="w-3.5 h-3.5 text-[#15803D]" />
+              <span>Nouvelle Remontée d&apos;Activité</span>
             </button>
             <button
+              type="button"
               onClick={() => showToast('Synthèse territoriale consolidée téléchargée.')}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs transition border border-white/15 flex items-center gap-2 cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Download className="w-4 h-4" />
-              Synthèse Territoriale (PDF)
+              <Download className="w-3.5 h-3.5 text-emerald-200" />
+              <span>Synthèse Territoriale (PDF)</span>
             </button>
-          </div>
-        </div>
-
-        {/* 4 Indicateurs Nationaux */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10">
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-blue-300 text-xs font-semibold">
-              <TrendingUp className="w-4 h-4" />
-              <span>Taux d'Exécution Moyen</span>
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 tabular-nums">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <div className="flex items-center gap-1.5 text-emerald-200 text-[11px] font-semibold">
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>Taux d&apos;Exécution Moyen</span>
             </div>
-            <div className="text-xl font-black text-white mt-1">{tauxMoyenNational}%</div>
-            <p className="text-[10px] text-slate-300">Moyenne des 8 Académies</p>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">{tauxMoyenNational}%</div>
+            <p className="text-[11px] text-emerald-100/90">Moyenne des 8 Académies</p>
           </div>
 
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold">
-              <CheckCircle2 className="w-4 h-4" />
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <div className="flex items-center gap-1.5 text-emerald-300 text-[11px] font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Missions Exécutées</span>
             </div>
-            <div className="text-xl font-black text-white mt-1">{totalMissionsTerminees}</div>
-            <p className="text-[10px] text-slate-300">Activités régaliennes clôturées</p>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">{totalMissionsTerminees}</div>
+            <p className="text-[11px] text-emerald-100/90">Activités régaliennes clôturées</p>
           </div>
 
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-rose-300 text-xs font-semibold">
-              <AlertTriangle className="w-4 h-4" />
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <div className="flex items-center gap-1.5 text-amber-300 text-[11px] font-semibold">
+              <AlertTriangle className="w-3.5 h-3.5" />
               <span>Retards Constatés</span>
             </div>
-            <div className="text-xl font-black text-white mt-1">{totalMissionsRetard}</div>
-            <p className="text-[10px] text-slate-300">Missions sous vigilance</p>
+            <div className="text-base sm:text-lg font-black text-amber-200 mt-0.5">{totalMissionsRetard}</div>
+            <p className="text-[11px] text-emerald-100/90">Missions sous vigilance</p>
           </div>
 
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold">
-              <Award className="w-4 h-4" />
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <div className="flex items-center gap-1.5 text-emerald-200 text-[11px] font-semibold">
+              <Award className="w-3.5 h-3.5" />
               <span>Indice Gouvernance</span>
             </div>
-            <div className="text-xl font-black text-white mt-1">
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">
               {Math.round(academies.reduce((acc, a) => acc + a.indiceGouvernance, 0) / academies.length)}/100
             </div>
-            <p className="text-[10px] text-slate-300">Conformité des délais de visa</p>
+            <p className="text-[11px] text-emerald-100/90">Conformité des délais de visa</p>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Onglets */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2">
-        <div className="flex flex-wrap items-center gap-2 ">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
+            type="button"
             onClick={() => setActiveTab('VUE_CABINET_MINISTRE')}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs transition cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'VUE_CABINET_MINISTRE'
-                ? 'bg-blue-900 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <Building2 className="w-4 h-4" />
-            <span>Vue Consolidée Cabinet du Ministre (8 Académies)</span>
+            <Building2 className="w-3.5 h-3.5" />
+            <span>Vue Consolidée Cabinet (8 Académies)</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('SUIVI_GEOGRAPHIQUE')}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs transition cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'SUIVI_GEOGRAPHIQUE'
-                ? 'bg-blue-900 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <MapPin className="w-4 h-4" />
-            <span>Suivi Géographique des Taux d'Exécution</span>
+            <MapPin className="w-3.5 h-3.5" />
+            <span>Suivi Géographique des Taux d&apos;Exécution</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('REMONTEES_ACTIVITES')}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs transition cursor-pointer flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'REMONTEES_ACTIVITES'
-                ? 'bg-blue-900 text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#064E3B] text-white shadow-xs'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
             }`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className="w-3.5 h-3.5" />
             <span>Formulaires & Registre des Remontées ({remontees.length})</span>
           </button>
         </div>

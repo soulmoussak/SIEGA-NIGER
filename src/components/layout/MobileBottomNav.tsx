@@ -21,6 +21,7 @@ import { TRANSLATIONS } from '../../data/translations';
 import { getNavSections, checkModuleAccess, NavItem, ActiveModuleId } from './Sidebar';
 import { useSahelianTheme } from '../../context/ThemeContext';
 import { buildModuleHierarchy } from '../../data/moduleHierarchyRegistry';
+import type { CamosRoleProfile } from '../../data/camosProfiles';
 
 import type { ContextualToolboxTab } from '../toolbox/ContextualModuleToolboxModal';
 
@@ -35,6 +36,8 @@ interface MobileBottomNavProps {
   onOpen: () => void;
   onClose: () => void;
   onOpenToolbox?: (tab?: ContextualToolboxTab) => void;
+  activeProfile?: CamosRoleProfile | null;
+  supervisorAllModules?: boolean;
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
@@ -47,7 +50,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   isOpen,
   onOpen,
   onClose,
-  onOpenToolbox
+  onOpenToolbox,
+  activeProfile,
+  supervisorAllModules = false
 }) => {
   const { theme } = useSahelianTheme();
   const t = TRANSLATIONS[currentLanguage];
@@ -74,18 +79,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     return getNavSections(t, pendingWorkflowsCount);
   }, [t, pendingWorkflowsCount]);
 
-  // Tous les modules autorisés pour l'utilisateur connecté
+  // Tous les modules autorisés pour l'utilisateur et le profil connecté
   const allAuthorizedItems = useMemo(() => {
     const items: { item: NavItem; category: string }[] = [];
     navSections.forEach(section => {
       section.items.forEach(item => {
-        if (checkModuleAccess(item, currentUser)) {
+        if (checkModuleAccess(item, currentUser, activeProfile, supervisorAllModules)) {
           items.push({ item, category: section.sectionTitle });
         }
       });
     });
     return items;
-  }, [navSections, currentUser]);
+  }, [navSections, currentUser, activeProfile, supervisorAllModules]);
 
   // Liste des catégories pour le filtre rapide
   const categories = useMemo(() => {
@@ -111,9 +116,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   // 4 destinations prioritaires au pouce pour l'accès immédiat
   const primaryDestinations: { id: ActiveModuleId; label: string; icon: React.ReactNode }[] = [
     {
-      id: 'WORKSPACE',
-      label: 'Espace',
-      icon: <Compass className="w-5 h-5" />
+      id: 'CAMOS_PRIMATURE',
+      label: 'CAMOS',
+      icon: <Globe2 className="w-5 h-5" />
     },
     {
       id: 'DASHBOARD',
@@ -126,9 +131,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       icon: <Building2 className="w-5 h-5" />
     },
     {
-      id: 'STAFF_ETABLISSEMENT',
-      label: 'Maîtres & RH',
-      icon: <Users className="w-5 h-5" />
+      id: 'WORKSPACE',
+      label: 'Espace',
+      icon: <Compass className="w-5 h-5" />
     }
   ];
 

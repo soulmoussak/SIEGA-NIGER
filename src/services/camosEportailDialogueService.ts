@@ -14,6 +14,7 @@ import { EsuReferralStorageService } from './esuReferralStorageService';
 import { CamosPrimatureService } from './camosPrimatureService';
 import { DeduplicationEngine } from './deduplicationEngine';
 import { DataQualityEngine } from './dataQualityEngine';
+import { CamosCentralDbService } from './camosCentralDbService';
 
 export type ConnectionMode = 'API_TEMPS_REEL' | 'SYNCHRO_BATCH' | 'MANUEL_EPORTAIL';
 
@@ -869,20 +870,12 @@ export class CamosEportailDialogueService {
   // 2. CONNECTEURS INTERMINISTÉRIELS & SOUS-ENTITÉS (API vs e-PORTAIL)
   // ---------------------------------------------------------------------------
   public static getConnectors(): CamosSystemConnector[] {
-    if (!this.hasStorage()) return DEFAULT_CONNECTORS;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_CONNECTORS);
-      if (!raw) return DEFAULT_CONNECTORS;
-      const parsed = JSON.parse(raw) as CamosSystemConnector[];
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_CONNECTORS;
-    } catch {
-      return DEFAULT_CONNECTORS;
-    }
+    const parsed = CamosCentralDbService.readCollection<CamosSystemConnector[]>(STORAGE_CONNECTORS, []);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_CONNECTORS;
   }
 
   private static saveConnectors(list: CamosSystemConnector[]): void {
-    if (!this.hasStorage()) return;
-    window.localStorage.setItem(STORAGE_CONNECTORS, JSON.stringify(list));
+    CamosCentralDbService.writeCollection(STORAGE_CONNECTORS, list);
   }
 
   public static toggleSubEntityConnectionMode(
@@ -987,20 +980,12 @@ export class CamosEportailDialogueService {
   // 3. FORMULAIRES e-PORTAIL & TRANSMISSION VERS CAMOS
   // ---------------------------------------------------------------------------
   public static getEportailSubmissions(): CamosEportailSubmission[] {
-    if (!this.hasStorage()) return DEFAULT_SUBMISSIONS;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_EPORTAIL);
-      if (!raw) return DEFAULT_SUBMISSIONS;
-      const parsed = JSON.parse(raw) as CamosEportailSubmission[];
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_SUBMISSIONS;
-    } catch {
-      return DEFAULT_SUBMISSIONS;
-    }
+    const parsed = CamosCentralDbService.readCollection<CamosEportailSubmission[]>(STORAGE_EPORTAIL, []);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_SUBMISSIONS;
   }
 
   private static saveEportailSubmissions(list: CamosEportailSubmission[]): void {
-    if (!this.hasStorage()) return;
-    window.localStorage.setItem(STORAGE_EPORTAIL, JSON.stringify(list));
+    CamosCentralDbService.writeCollection(STORAGE_EPORTAIL, list);
   }
 
   public static submitEportailForm(
@@ -1205,20 +1190,12 @@ export class CamosEportailDialogueService {
   // 4. INTERACTIONS MULTI-ACTEURS, DEMANDES D'INFO & SUGGESTIONS CRÉATIVES
   // ---------------------------------------------------------------------------
   public static getInteractionThreads(): CamosActorInteractionThread[] {
-    if (!this.hasStorage()) return DEFAULT_THREADS;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_DIALOGUE);
-      if (!raw) return DEFAULT_THREADS;
-      const parsed = JSON.parse(raw) as CamosActorInteractionThread[];
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_THREADS;
-    } catch {
-      return DEFAULT_THREADS;
-    }
+    const parsed = CamosCentralDbService.readCollection<CamosActorInteractionThread[]>(STORAGE_DIALOGUE, []);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_THREADS;
   }
 
   private static saveInteractionThreads(list: CamosActorInteractionThread[]): void {
-    if (!this.hasStorage()) return;
-    window.localStorage.setItem(STORAGE_DIALOGUE, JSON.stringify(list));
+    CamosCentralDbService.writeCollection(STORAGE_DIALOGUE, list);
   }
 
   public static createInteractionThread(

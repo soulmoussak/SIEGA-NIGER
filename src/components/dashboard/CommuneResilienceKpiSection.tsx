@@ -26,6 +26,10 @@ import { ActiveModuleId } from '../layout/Sidebar';
 import { VeilleIntelligenceService } from '../../services/veilleIntelligenceService';
 import { GlobalTableExportButton } from '../common/GlobalTableExportButton';
 import { ModaliteContinuiteBadge } from '../../data/resilienceIntelligenceData';
+import {
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 interface CommuneResilienceKpiSectionProps {
   onNavigateToModule: (moduleId: ActiveModuleId, subModuleId?: string) => void;
@@ -94,46 +98,36 @@ export const CommuneResilienceKpiSection: React.FC<CommuneResilienceKpiSectionPr
       style={{ borderColor: isDarkMode ? '#334155' : theme.colors.borderColorHex }}
     >
       {/* En-tête de section */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-mono font-bold uppercase text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800">
-              Bibliothèque KPIs · Résilience Scolaire par Commune
-            </span>
-            <span className="text-slate-500 dark:text-slate-400 font-semibold tabular-nums">
-              {filteredCommunes.length} communes analysées · {summary.communesCritiques} en zone
-              critique
-            </span>
-          </div>
-          <h3 className="text-lg font-black text-slate-900 dark:text-white">
-            Scolarisation des Réfugiés, Ratio Personnel/Élèves en Zone de Crise &amp; Continuité
-            Pédagogique
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Suivi désagrégé au niveau communal de l&apos;intégration des enfants réfugiés et PDI,
-            de la pression sur l&apos;encadrement et du maintien des apprentissages malgré les
-            interruptions sécuritaires.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <GlobalTableExportButton
-            variant="compact"
-            filename="SIGEA_KPI_Resilience_Scolaire_Communes"
-            title="Indicateurs de Résilience Scolaire par Commune"
-            tableSelector="#table-resilience-communes"
-          />
-          <button
-            type="button"
-            onClick={() => onNavigateToModule('VEILLE_INTELLIGENCE_SCOLAIRE', 'veille_carte')}
-            className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
-          >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            <span>Ouvrir Veille &amp; Intelligence Scolaire</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
+      <InstitutionalTrackingHeader
+        variant="subtle"
+        icon={ShieldAlert}
+        kickerSegments={[
+          'Bibliothèque KPIs · Résilience Scolaire par Commune',
+          `${filteredCommunes.length} communes analysées`,
+          `${summary.communesCritiques} en zone critique`
+        ]}
+        title="Scolarisation des Réfugiés, Ratio Personnel/Élèves en Zone de Crise & Continuité Pédagogique"
+        description="Suivi désagrégé au niveau communal de l'intégration des enfants réfugiés et PDI, de la pression sur l'encadrement et du maintien des apprentissages malgré les interruptions sécuritaires."
+        actions={
+          <>
+            <GlobalTableExportButton
+              variant="compact"
+              filename="SIGEA_KPI_Resilience_Scolaire_Communes"
+              title="Indicateurs de Résilience Scolaire par Commune"
+              tableSelector="#table-resilience-communes"
+            />
+            <button
+              type="button"
+              onClick={() => onNavigateToModule('VEILLE_INTELLIGENCE_SCOLAIRE', 'veille_carte')}
+              className={INSTITUTIONAL_BUTTON_STYLES.heroDanger}
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>Ouvrir Veille &amp; Intelligence Scolaire</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          </>
+        }
+      />
 
       {/* Bandeau synthétique des 4 KPIs de Résilience */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -236,16 +230,13 @@ export const CommuneResilienceKpiSection: React.FC<CommuneResilienceKpiSectionPr
       </div>
 
       {/* Graphique comparatif Recharts par commune */}
-      <div className="bg-slate-50/60 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-slate-800 dark:text-slate-100">
-            Comparatif Communal : Scolarisation Réfugiés (%), Continuité Pédagogique (%) &amp; Ratio
-            Personnel/Élèves
-          </span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            Ligne verte : Norme encadrement 40:1
-          </span>
-        </div>
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={GraduationCap}
+          kickerSegments={['Comparatif Communal', 'Norme encadrement 40:1']}
+          title="Scolarisation Réfugiés (%), Continuité Pédagogique (%) & Ratio Personnel/Élèves"
+        />
 
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -422,9 +413,9 @@ export const CommuneResilienceKpiSection: React.FC<CommuneResilienceKpiSectionPr
                     onClick={() =>
                       onNavigateToModule('VEILLE_INTELLIGENCE_SCOLAIRE', 'veille_carte')
                     }
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                   >
-                    <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                    <ShieldCheck className="w-3 h-3 text-[#15803D] dark:text-emerald-400" />
                     <span>Carte</span>
                   </button>
                 </td>

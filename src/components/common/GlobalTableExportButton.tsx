@@ -169,27 +169,27 @@ export const GlobalTableExportButton: React.FC<GlobalTableExportButtonProps> = (
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           title="Exporter le tableau vers Excel ou CSV"
-          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all shadow-2xs cursor-pointer active:scale-95"
+          className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-[#ECFDF5] dark:hover:bg-slate-700 text-[#064E3B] dark:text-emerald-300 transition-all shadow-2xs cursor-pointer active:scale-95 shrink-0"
         >
-          <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <FileSpreadsheet className="w-4 h-4 text-[#15803D] dark:text-emerald-400" />
         </button>
       ) : variant === 'compact' ? (
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           title="Exporter vers Excel ou CSV"
-          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 text-emerald-900 dark:text-emerald-200 transition-all shadow-2xs cursor-pointer active:scale-95"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-[#A7F3D0] dark:border-emerald-700 bg-[#ECFDF5] hover:bg-[#D1FAE5] dark:bg-emerald-950/70 dark:hover:bg-emerald-900 text-[#064E3B] dark:text-emerald-200 transition-all shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
         >
-          <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          <FileSpreadsheet className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" />
           <span>Excel / CSV</span>
-          <ChevronDown className="w-3 h-3 text-emerald-700" />
+          <ChevronDown className="w-3 h-3 text-[#064E3B] dark:text-emerald-300" />
         </button>
       ) : (
-        <div className="inline-flex rounded-xl shadow-2xs">
+        <div className="inline-flex rounded-lg shadow-xs shrink-0">
           <button
             type="button"
             onClick={handleExportExcel}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-l-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-all cursor-pointer active:scale-98 shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-l-lg bg-[#15803D] hover:bg-[#166534] text-white border border-emerald-300/40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             title="Exporter directement ce tableau dans Microsoft Excel (.xlsx)"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-100" />
@@ -198,7 +198,7 @@ export const GlobalTableExportButton: React.FC<GlobalTableExportButtonProps> = (
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="px-2 rounded-r-xl bg-emerald-700 hover:bg-emerald-800 text-white border-l border-emerald-500/50 transition-colors cursor-pointer"
+            className="px-2 rounded-r-lg bg-[#064E3B] hover:bg-[#022C22] text-white border border-l-0 border-emerald-300/40 transition-colors cursor-pointer shrink-0"
             title="Options d'exportation CSV et Tableur"
           >
             <ChevronDown className="w-3.5 h-3.5" />

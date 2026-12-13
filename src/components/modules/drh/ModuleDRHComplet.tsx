@@ -40,6 +40,10 @@ import {
 import { DollarSign, Calendar, GraduationCap, TrendingUp, ArrowRightLeft } from 'lucide-react';
 import { DrhRecruitmentPredictionPanel } from './DrhRecruitmentPredictionPanel';
 import { DrhMobilitySankeyPanel } from './DrhMobilitySankeyPanel';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface ModuleDRHCompletProps {
   currentUser: SIGEAUser;
@@ -269,146 +273,141 @@ export const ModuleDRHComplet: React.FC<ModuleDRHCompletProps> = ({
       )}
 
       {/* En-tête officiel DRH */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-mono font-semibold text-indigo-700 dark:text-indigo-400">
-                Direction Centrale Métier · Décret 2021-349 Art. 12
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                92 430 enseignants
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Procédures scellées WORM
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2.5 leading-tight">
-              <Users className="w-7 h-7 text-indigo-600 dark:text-indigo-400 shrink-0" />
-              Direction des Ressources Humaines (DRH)
-            </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
-              Pilotage ministériel des mouvements de personnel, rédaction et diffusion des notes de service, homologation des fiches de poste réglementaires et parapheur électronique de validation hiérarchique des arrêtés.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap shrink-0">
+      <InstitutionalHeaderBanner
+        icon={Users}
+        headingAs="h1"
+        kickerSegments={[
+          'Direction Centrale Métier · Décret 2021-349 Art. 12',
+          '92 430 Enseignants'
+        ]}
+        kickerHighlight="Procédures Scellées WORM"
+        title="Direction des Ressources Humaines (DRH)"
+        description="Pilotage ministériel des mouvements de personnel, rédaction et diffusion des notes de service, homologation des fiches de poste réglementaires et parapheur électronique de validation hiérarchique des arrêtés."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => setShowNewMouvModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 text-[#15803D]" />
               <span>Nouveau Mouvement</span>
             </button>
             <button
+              type="button"
               onClick={() => setShowNewNoteModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer whitespace-nowrap"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <FileText className="w-4 h-4 text-amber-400" />
+              <FileText className="w-3.5 h-3.5 text-emerald-200" />
               <span>Rédiger Note de Service</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Barre de navigation des sous-modules DRH */}
-      <div className="flex flex-wrap items-center gap-1 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 rounded-xl shadow-xs">
+      <div className="flex flex-wrap items-center gap-1.5 border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 rounded-xl shadow-2xs">
         <button
+          type="button"
           onClick={() => setActiveTab('MOUVEMENTS')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'MOUVEMENTS'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <UserCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+          <UserCheck className="w-3.5 h-3.5" />
           <span>1. Mouvements ({mouvements.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('NOTES_SERVICE')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'NOTES_SERVICE'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+          <FileText className="w-3.5 h-3.5" />
           <span>2. Notes de Service ({notes.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('FICHES_POSTE')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'FICHES_POSTE'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Scale className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+          <Scale className="w-3.5 h-3.5" />
           <span>3. Fiches de Poste ({fiches.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('PARAPHEUR_ACTES')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'PARAPHEUR_ACTES'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Stamp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          <Stamp className="w-3.5 h-3.5" />
           <span>4. Parapheur &amp; Validation</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('TABLEAU_BORD')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'TABLEAU_BORD'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Award className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+          <Award className="w-3.5 h-3.5" />
           <span>5. Pyramide &amp; Stats RH</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('DEPARTS_RETRAITE')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'DEPARTS_RETRAITE'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Clock className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+          <Clock className="w-3.5 h-3.5" />
           <span>6. Retraites ({retraites.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('PREDICTION_RECRUTEMENT')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'PREDICTION_RECRUTEMENT'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <TrendingUp className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+          <TrendingUp className="w-3.5 h-3.5" />
           <span>7. Prédiction Recrutement</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('SANKEY_MOBILITE')}
-          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === 'SANKEY_MOBILITE'
-              ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <ArrowRightLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+          <ArrowRightLeft className="w-3.5 h-3.5" />
           <span>8. Parcours Mobilité (Sankey)</span>
         </button>
       </div>

@@ -65,6 +65,10 @@ import { CrossModuleAnalyticsService } from '../../services/crossModuleAnalytics
 import { OperationsAnticipationConsole } from '../toolbox/OperationsAnticipationConsole';
 import { GlobalPerformanceIndexCard } from '../dashboard/GlobalPerformanceIndexCard';
 import { PredictiveAlertSystem } from '../dashboard/PredictiveAlertSystem';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../common/InstitutionalHeaderBanner';
 
 export type NiveauActeur =
   | 'DECISIONNEL_CABINET'
@@ -442,52 +446,47 @@ export const ModuleTableauDeBordNational: React.FC<ModuleTableauDeBordNationalPr
         </div>
       </div>
 
-      {/* En-tête officiel du Tableau de Bord National */}
-      <div className="bg-slate-900 dark:bg-slate-950 text-white rounded-2xl border border-slate-800 shadow-sm p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-              Cabinet Ministre · Secrétariat Général · DREN · Société Civile &amp; Diaspora
-            </div>
-            <h1
-              className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight flex items-center gap-2.5"
-              style={{ textWrap: 'balance' }}
-            >
-              <Globe2 className="w-7 h-7 text-emerald-400 shrink-0" />
-              <span>Tableau de Bord National des Activités Ministérielles</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-4xl leading-relaxed">
-              Supervision consolidée des opérations de l&apos;ensemble des acteurs : Cabinet, Directions Régionales (DREN), Société Civile (CGDES/ONG) et Diaspora.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+      {/* En-tête officiel du Tableau de Bord National (Vert Souverain CAMOS) */}
+      <InstitutionalHeaderBanner
+        icon={Globe2}
+        kickerSegments={[
+          'Cabinet Ministre',
+          'Secrétariat Général',
+          '8 DREN'
+        ]}
+        kickerHighlight="Société Civile & Diaspora"
+        title="Tableau de Bord National des Activités Ministérielles"
+        description="Supervision consolidée des opérations de l'ensemble des acteurs : Cabinet, Directions Régionales (DREN), Société Civile (CGDES/ONG) et Diaspora."
+        actions={
+          <>
             {onNavigateToModule && (
               <button
                 type="button"
                 onClick={() => onNavigateToModule('CAMOS_PRIMATURE', 'camos_cockpit_3d')}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                className={INSTITUTIONAL_BUTTON_STYLES.heroWarning}
               >
-                <Landmark className="w-4 h-4" />
+                <Landmark className="w-3.5 h-3.5" />
                 <span>Cockpit 3D CAMOS</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={() => setIsAuditModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
               title="Vérifier la conformité de l'injection des permissions et données organisationnelles"
             >
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-200" />
               <span>Audit Contexte &amp; RBAC</span>
             </button>
 
             <button
+              type="button"
               onClick={handleExportRapportSecurise}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
               title="Générer le rapport PDF officiel certifié conforme aux normes du Ministère de l'Éducation Nationale (Décret N° 2021-349/PRN)"
             >
-              <FileText className="w-4 h-4 text-emerald-200" />
+              <FileText className="w-3.5 h-3.5 text-[#15803D]" />
               <span>Rapport PDF Certifié MEN</span>
             </button>
 
@@ -512,76 +511,77 @@ export const ModuleTableauDeBordNational: React.FC<ModuleTableauDeBordNationalPr
             />
 
             <button
+              type="button"
               onClick={() => {
                 window.print();
                 showToast('Impression de la synthèse exécutive nationale...');
               }}
-              className="px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <Printer className="w-4 h-4 text-slate-600" />
+              <Printer className="w-3.5 h-3.5" />
               <span>Imprimer Synthèse</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Chiffres clés consolidés */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2.5 mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800">
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Taux d'Avancement Global</span>
-            <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5 flex items-center justify-between tabular-nums">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+          <div className="p-2.5 rounded-xl bg-black/20 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">Taux d&apos;Avancement Global</span>
+            <div className="text-lg font-black text-white mt-0.5 flex items-center justify-between tabular-nums">
               <span>{kpis.tauxGlobal}%</span>
-              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <TrendingUp className="w-4 h-4 text-emerald-300" />
             </div>
-            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5 block">
+            <span className="text-[10px] text-emerald-200 font-semibold mt-0.5 block">
               Feuille de route en bonne voie
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-            <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 block">Chantiers Achevés</span>
-            <div className="text-lg font-black text-emerald-900 dark:text-emerald-100 mt-0.5 flex items-center justify-between tabular-nums">
+          <div className="p-2.5 rounded-xl bg-black/20 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">Chantiers Achevés</span>
+            <div className="text-lg font-black text-white mt-0.5 flex items-center justify-between tabular-nums">
               <span>{kpis.terminees} / {kpis.total}</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-300" />
             </div>
-            <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium mt-0.5 block">
+            <span className="text-[10px] text-emerald-200 font-medium mt-0.5 block">
               100% conformes aux jalons
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800">
-            <span className="text-[11px] font-bold text-blue-800 dark:text-blue-300 block">8 Régions DREN</span>
-            <div className="text-lg font-black text-blue-900 dark:text-blue-100 mt-0.5 flex items-center justify-between tabular-nums">
+          <div className="p-2.5 rounded-xl bg-black/20 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">8 Régions DREN</span>
+            <div className="text-lg font-black text-white mt-0.5 flex items-center justify-between tabular-nums">
               <span>36 ICEP</span>
-              <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Building2 className="w-4 h-4 text-emerald-300" />
             </div>
-            <span className="text-[10px] text-blue-700 dark:text-blue-300 font-medium mt-0.5 block">
+            <span className="text-[10px] text-emerald-200 font-medium mt-0.5 block">
               Déconcentration territoriale
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800">
-            <span className="text-[11px] font-bold text-purple-800 dark:text-purple-300 block">Apport Diaspora (HCNE)</span>
-            <div className="text-lg font-black text-purple-900 dark:text-purple-100 mt-0.5 flex items-center justify-between tabular-nums">
+          <div className="p-2.5 rounded-xl bg-black/20 border border-white/15">
+            <span className="text-[11px] font-medium text-emerald-100 block">Apport Diaspora (HCNE)</span>
+            <div className="text-lg font-black text-white mt-0.5 flex items-center justify-between tabular-nums">
               <span>350 M FCFA</span>
-              <HeartHandshake className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <HeartHandshake className="w-4 h-4 text-emerald-300" />
             </div>
-            <span className="text-[10px] text-purple-700 dark:text-purple-300 font-medium mt-0.5 block">
+            <span className="text-[10px] text-emerald-200 font-medium mt-0.5 block">
               50 Labos solaires &amp; bourses
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 col-span-2 lg:col-span-1">
-            <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 block">Société Civile (COGES)</span>
-            <div className="text-lg font-black text-amber-900 dark:text-amber-100 mt-0.5 flex items-center justify-between tabular-nums">
+          <div className="p-2.5 rounded-xl bg-black/20 border border-white/15 col-span-2 lg:col-span-1">
+            <span className="text-[11px] font-medium text-emerald-100 block">Société Civile (COGES)</span>
+            <div className="text-lg font-black text-white mt-0.5 flex items-center justify-between tabular-nums">
               <span>1 240 Comités</span>
-              <Users className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Users className="w-4 h-4 text-emerald-300" />
             </div>
-            <span className="text-[10px] text-amber-700 dark:text-amber-300 font-medium mt-0.5 block">
+            <span className="text-[10px] text-emerald-200 font-medium mt-0.5 block">
               185k repas cantines PAM
             </span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Toast de notification */}
       {toastMessage && (

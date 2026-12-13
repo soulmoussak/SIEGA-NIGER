@@ -37,6 +37,10 @@ import {
 } from '../../../services/camosGovernanceEnrichmentService';
 import { CamosPrimatureService } from '../../../services/camosPrimatureService';
 import { MessagerieStorageService } from '../../../services/messagerieStorageService';
+import {
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface CamosGovernanceProtocolsPanelProps {
   currentUser: SIGEAUser;
@@ -175,20 +179,14 @@ export const CamosGovernanceProtocolsPanel: React.FC<CamosGovernanceProtocolsPan
     <div className="space-y-5">
       {/* SECTION 1 : CADRE INSTITUTIONNEL & 4 ORGANES STATUTAIRES DE GOUVERNANCE */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-              <span>Cadre Institutionnel &amp; 4 Organes de Gouvernance PSEF / FCSE</span>
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-              Architecture juridique complète issue de l&apos;Arrêté du 5 juillet 2017 (opérationnalisé en 2019) et de la Lettre d&apos;Entente Commune État–PTF.
-            </p>
-          </div>
-          <div className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-            Rattachement : Cabinet du Premier Ministre (Primature)
-          </div>
-        </div>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Landmark}
+          kickerSegments={['Arrêté 5 Juillet 2017', 'Lettre d’Entente État–PTF']}
+          kickerHighlight="Cabinet du Premier Ministre"
+          title="Cadre Institutionnel & 4 Organes de Gouvernance PSEF / FCSE"
+          description="Architecture juridique complète issue de l'Arrêté du 5 juillet 2017 (opérationnalisé en 2019) et de la Lettre d'Entente Commune État–PTF."
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {GOVERNANCE_ORGANS.map((org) => (
@@ -221,30 +219,28 @@ export const CamosGovernanceProtocolsPanel: React.FC<CamosGovernanceProtocolsPan
 
       {/* SECTION 2 : SIMULATEUR INTERACTIF D'ARBITRAGE BUDGÉTAIRE RÉGIONAL N+1 */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span>Simulateur d&apos;Arbitrage Budgétaire N+1 (Équité Besoins vs Performance Absorption)</span>
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-              Outil de préparation des Conférences Budgétaires CAMOS–DGB–8 DREN : ajustez la pondération entre vulnérabilité territoriale (paillotes, PDI, STR) et prime à l&apos;absorption FCSE.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              CamosPrimatureService.exportCamosOfficialPdf(
-                currentUser,
-                `Note d'Arbitrage Budgétaire Régional N+1 (${poidsBesoins}% Besoins / ${poidsPerformance}% Perf. · ${budgetGlobalMds} Mds)`
-              )
-            }
-            className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <FileDown className="w-3.5 h-3.5" />
-            <span>Éditer Note d&apos;Arbitrage PDF</span>
-          </button>
-        </div>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Sliders}
+          kickerSegments={['Conférences Budgétaires', 'CAMOS · DGB · 8 DREN']}
+          title="Simulateur d'Arbitrage Budgétaire N+1 (Équité Besoins vs Performance Absorption)"
+          description="Outil de préparation des Conférences Budgétaires CAMOS–DGB–8 DREN : ajustez la pondération entre vulnérabilité territoriale (paillotes, PDI, STR) et prime à l'absorption FCSE."
+          actions={
+            <button
+              type="button"
+              onClick={() =>
+                CamosPrimatureService.exportCamosOfficialPdf(
+                  currentUser,
+                  `Note d'Arbitrage Budgétaire Régional N+1 (${poidsBesoins}% Besoins / ${poidsPerformance}% Perf. · ${budgetGlobalMds} Mds)`
+                )
+              }
+              className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span>Éditer Note d&apos;Arbitrage PDF</span>
+            </button>
+          }
+        />
 
         {/* Sliders de pondération */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
@@ -316,45 +312,45 @@ export const CamosGovernanceProtocolsPanel: React.FC<CamosGovernanceProtocolsPan
           </ResponsiveContainer>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="table-responsive">
+          <table className="camos-data-table w-full text-left text-xs border-collapse tabular-nums">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-                <th className="py-2 pr-3 font-bold">DREN / URSE</th>
-                <th className="py-2 pr-3 font-bold">Score Besoin</th>
-                <th className="py-2 pr-3 font-bold">Absorption N</th>
-                <th className="py-2 pr-3 font-bold">Dotation N</th>
-                <th className="py-2 pr-3 font-bold">Proposée N+1</th>
-                <th className="py-2 pr-3 font-bold">Variation</th>
-                <th className="py-2 font-bold">Motif d&apos;Arbitrage CAMOS</th>
+              <tr className="bg-[#F0FDF4] dark:bg-slate-800/90 border-b border-[#CBD5E1] dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-[#064E3B] dark:text-emerald-200">
+                <th className="py-2.5 px-3 text-left">DREN / URSE</th>
+                <th className="py-2.5 px-3 text-right">Score Besoin</th>
+                <th className="py-2.5 px-3 text-right">Absorption N</th>
+                <th className="py-2.5 px-3 text-right">Dotation N</th>
+                <th className="py-2.5 px-3 text-right">Proposée N+1</th>
+                <th className="py-2.5 px-3 text-right">Variation</th>
+                <th className="py-2.5 px-3 text-left">Motif d&apos;Arbitrage CAMOS</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {arbitrageRows.map((r) => (
-                <tr key={r.regionCode} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <td className="py-2 pr-3 font-bold text-slate-900 dark:text-white">{r.regionNom}</td>
-                  <td className="py-2 pr-3 tabular-nums text-slate-700 dark:text-slate-300">
+                <tr key={r.regionCode} className="hover:bg-[#F0FDF4]/80 dark:hover:bg-slate-800/50">
+                  <td className="py-2.5 px-3 font-bold text-[#064E3B] dark:text-white whitespace-nowrap">{r.regionNom}</td>
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                     {r.scoreBesoinPct} / 100
                   </td>
-                  <td className="py-2 pr-3 tabular-nums font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
                     {r.tauxAbsorptionPct}%
                   </td>
-                  <td className="py-2 pr-3 tabular-nums text-slate-600 dark:text-slate-400">
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600 dark:text-slate-400 whitespace-nowrap">
                     {r.dotationActuelleMds.toFixed(1)} Mds
                   </td>
-                  <td className="py-2 pr-3 tabular-nums font-black text-emerald-700 dark:text-emerald-400">
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums font-black text-[#15803D] dark:text-emerald-400 whitespace-nowrap">
                     {r.enveloppeProposeeN1Mds.toFixed(1)} Mds
                   </td>
                   <td
-                    className={`py-2 pr-3 tabular-nums font-bold ${
+                    className={`py-2.5 px-3 text-right font-mono tabular-nums font-bold whitespace-nowrap ${
                       r.ajustementPct >= 0
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-amber-700 dark:text-amber-400'
+                        ? 'text-[#15803D] dark:text-emerald-400'
+                        : 'text-[#B45309] dark:text-amber-400'
                     }`}
                   >
                     {r.ajustementPct >= 0 ? `+${r.ajustementPct}%` : `${r.ajustementPct}%`}
                   </td>
-                  <td className="py-2 text-slate-600 dark:text-slate-300">{r.motifArbitrage}</td>
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">{r.motifArbitrage}</td>
                 </tr>
               ))}
             </tbody>
@@ -364,25 +360,23 @@ export const CamosGovernanceProtocolsPanel: React.FC<CamosGovernanceProtocolsPan
 
       {/* SECTION 3 : SALLE D'ÉCHANGES & SIGNATURE DES PROTOCOLES INTERMINISTÉRIELS */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Handshake className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-              <span>Salle d&apos;Échanges &amp; Protocoles d&apos;Engagement Interministériels</span>
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-              Formalisation et suivi des pactes opérationnels entre Ministères (MEN, MFPTE, MFIN, MESRI/T, MJCAS, MASPFPE, MSP) et agences (ANFICT, FAFPA).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowNewProtoForm((v) => !v)}
-            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Nouveau Protocole Interministériel</span>
-          </button>
-        </div>
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Handshake}
+          kickerSegments={['Parapheur Interministériel', 'MEN · MFIN · MFPTE · ANFICT · PTF']}
+          title="Salle d'Échanges & Protocoles d'Engagement Interministériels"
+          description="Formalisation et suivi des pactes opérationnels entre Ministères (MEN, MFPTE, MFIN, MESRI/T, MJCAS, MASPFPE, MSP) et agences (ANFICT, FAFPA)."
+          actions={
+            <button
+              type="button"
+              onClick={() => setShowNewProtoForm((v) => !v)}
+              className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Nouveau Protocole Interministériel</span>
+            </button>
+          }
+        />
 
         {showNewProtoForm && (
           <form
@@ -433,13 +427,13 @@ export const CamosGovernanceProtocolsPanel: React.FC<CamosGovernanceProtocolsPan
               <button
                 type="button"
                 onClick={() => setShowNewProtoForm(false)}
-                className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer"
+                className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
               >
                 Publier au Parapheur Interministériel
               </button>
@@ -530,7 +524,7 @@ export const CamosGovernanceProtocolsPanel: React.FC<CamosGovernanceProtocolsPan
                       <button
                         type="button"
                         onClick={() => handleSignProtocol(proto)}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
                       >
                         <ShieldCheck className="w-3.5 h-3.5" />
                         <span>Apposer Visa Interministériel</span>
@@ -539,9 +533,9 @@ export const CamosGovernanceProtocolsPanel: React.FC<CamosGovernanceProtocolsPan
                       <button
                         type="button"
                         onClick={() => handleNotifyMessagerie(proto)}
-                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className={INSTITUTIONAL_BUTTON_STYLES.surfaceOutline}
                       >
-                        <Send className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                        <Send className="w-3.5 h-3.5 text-[#064E3B] dark:text-emerald-400" />
                         <span>Notifier Messagerie</span>
                       </button>
                     </div>

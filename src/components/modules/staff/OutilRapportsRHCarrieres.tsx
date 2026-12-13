@@ -23,6 +23,11 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { SIGEAUser } from '../../../types/sigea';
+import {
+  InstitutionalHeaderBanner,
+  InstitutionalTrackingHeader,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 import { useSahelianTheme } from '../../../context/ThemeContext';
 
 interface GradeDistribution {
@@ -186,69 +191,54 @@ export const OutilRapportsRHCarrieres: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Bandeau d'En-tête */}
-      <div className="rounded-2xl border p-5 shadow-xs bg-linear-to-r from-blue-950 via-slate-900 to-indigo-950 text-white">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
-              <FileText className="w-7 h-7 text-blue-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                  Direction Générale des Ressources Humaines (DGRH / MEN)
-                </span>
-                <span className="text-slate-400 text-xs">·</span>
-                <span className="text-xs text-slate-300">Arrêté d'Avancement & Plan Décennal</span>
-              </div>
-              <h2 className="text-2xl font-black mt-1 tracking-tight">
-                Générateur Automatisé de Rapports RH & Carrières
-              </h2>
-              <p className="text-xs text-slate-300 max-w-2xl mt-1 leading-relaxed">
-                Produisez instantanément les synthèses réglementaires sur la structure des grades, la pyramide d’ancienneté et la cartographie prospective des besoins en formation par région.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-center">
-            <button
-              type="button"
-              onClick={handleGenerateReport}
-              disabled={isGenerating}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>{isGenerating ? 'Compilation en cours...' : 'Générer le Rapport Officiel 2026'}</span>
-            </button>
-          </div>
-        </div>
-
+      <InstitutionalHeaderBanner
+        headingAs="h2"
+        icon={FileText}
+        kickerSegments={[
+          'Direction Générale des Ressources Humaines (DGRH / MEN)',
+          "Arrêté d'Avancement & Plan Décennal"
+        ]}
+        title="Générateur Automatisé de Rapports RH & Carrières"
+        description="Produisez instantanément les synthèses réglementaires sur la structure des grades, la pyramide d’ancienneté et la cartographie prospective des besoins en formation par région."
+        actions={
+          <button
+            type="button"
+            onClick={handleGenerateReport}
+            disabled={isGenerating}
+            className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>{isGenerating ? 'Compilation en cours...' : 'Générer le Rapport Officiel 2026'}</span>
+          </button>
+        }
+      >
         {/* Chiffres Globaux RH */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10">
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Corps Enseignant Total</span>
-            <span className="text-2xl font-black text-white mt-1 block">83 050</span>
-            <span className="text-[10px] text-slate-400">Agents répertoriés au SIGEA</span>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 tabular-nums">
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Corps Enseignant Total</span>
+            <span className="text-xl font-black text-white mt-0.5 block">83 050</span>
+            <span className="text-[10px] text-emerald-200/80">Agents répertoriés au SIGEA</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Éligibles Avancement</span>
-            <span className="text-2xl font-black text-amber-300 mt-1 block">19 850</span>
-            <span className="text-[10px] text-slate-400">Échelons et CAP 2026</span>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Éligibles Avancement</span>
+            <span className="text-xl font-black text-amber-300 mt-0.5 block">19 850</span>
+            <span className="text-[10px] text-emerald-200/80">Échelons et CAP 2026</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Heures DFPC Cibles</span>
-            <span className="text-2xl font-black text-emerald-400 mt-1 block">3.32 M h</span>
-            <span className="text-[10px] text-slate-400">Quota national 40h/agent</span>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Heures DFPC Cibles</span>
+            <span className="text-xl font-black text-emerald-300 mt-0.5 block">3.32 M h</span>
+            <span className="text-[10px] text-emerald-200/80">Quota national 40h/agent</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-            <span className="text-[11px] font-semibold text-slate-300 block">Couverture DFPC Moyenne</span>
-            <span className="text-2xl font-black text-cyan-300 mt-1 block">57.0%</span>
-            <span className="text-[10px] text-slate-400">Objectif 75% fin 2027</span>
+          <div className="p-2.5 rounded-xl bg-white/10 border border-white/15">
+            <span className="text-[11px] font-semibold text-emerald-100 block">Couverture DFPC Moyenne</span>
+            <span className="text-xl font-black text-white mt-0.5 block">57.0%</span>
+            <span className="text-[10px] text-emerald-200/80">Objectif 75% fin 2027</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* Alerte Rapport Généré */}
       {generatedSuccess && (
@@ -268,7 +258,7 @@ export const OutilRapportsRHCarrieres: React.FC = () => {
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-700 cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.surfacePrimary}
             >
               <Printer className="w-4 h-4" />
               <span>Imprimer</span>
@@ -278,18 +268,14 @@ export const OutilRapportsRHCarrieres: React.FC = () => {
       )}
 
       {/* SECTION 1 : RÉPARTITION DES GRADES ET CORPS ENSEIGNANTS */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <Award className="w-5 h-5 text-blue-600" />
-              <span>Répartition Statutaire des Corps & Grades d’Enseignants</span>
-            </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Pyramide des échelons, proportion contractuelle / titulaire et éligibilité à l’avancement de carrière
-            </p>
-          </div>
-        </div>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={Award}
+          kickerSegments={['DGRH 2026', 'Structure des Échelons']}
+          title="Répartition Statutaire des Corps & Grades d’Enseignants"
+          description="Pyramide des échelons, proportion contractuelle / titulaire et éligibilité à l’avancement de carrière."
+        />
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -343,23 +329,18 @@ export const OutilRapportsRHCarrieres: React.FC = () => {
       </div>
 
       {/* SECTION 2 : BESOINS EN FORMATION CONTINUE PAR RÉGION */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-emerald-600" />
-              <span>Cartographie des Besoins en Formation Continue par Région</span>
-            </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Identification des priorités didactiques et projection budgétaire des sessions DFPC
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <InstitutionalTrackingHeader
+          variant="subtle"
+          icon={MapPin}
+          kickerSegments={['DFPC', 'Planification Régionale']}
+          title="Cartographie des Besoins en Formation Continue par Région"
+          description="Identification des priorités didactiques et projection budgétaire des sessions DFPC."
+          actions={
             <select
               value={selectedRegionFilter}
               onChange={(e) => setSelectedRegionFilter(e.target.value)}
-              className="p-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer"
+              className="p-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer"
             >
               <option value="TOUTES">Toutes les 8 Régions</option>
               <option value="Maradi">Maradi</option>
@@ -371,8 +352,8 @@ export const OutilRapportsRHCarrieres: React.FC = () => {
               <option value="Diffa">Diffa</option>
               <option value="Agadez">Agadez</option>
             </select>
-          </div>
-        </div>
+          }
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           {filteredNeeds.map((need) => (

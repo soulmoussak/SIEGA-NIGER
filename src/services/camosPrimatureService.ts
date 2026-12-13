@@ -20,6 +20,13 @@ import { CentralDataRegistryService } from './centralDataRegistryService';
 import { AuditLogger } from './auditLogger';
 import { DocumentExportService } from './documentExport';
 import { MinisterialPdfExportService } from '../utils/ministerialPdfExport';
+import { CamosCentralDbService } from './camosCentralDbService';
+import { DAFDataService } from './dafDataService';
+import { ExamensDataService } from './examensDataService';
+import { CarteBiometriqueService } from './carteBiometriqueService';
+import { CantinesDataService } from './cantinesDataService';
+import { LogistiqueDataService } from './logistiqueDataService';
+import { CamosMealService } from './camosMealService';
 
 export type CamosLevelFilter =
   | 'TOUS'
@@ -1205,26 +1212,13 @@ const INITIAL_APPROVAL_CHAINS: CamosApprovalChainItem[] = [
 ];
 
 function safeLoad<T>(key: string, fallback: T[]): T[] {
-  if (typeof localStorage === 'undefined') return fallback;
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // fallback silencieux
-  }
+  const parsed = CamosCentralDbService.readCollection<T[]>(key, []);
+  if (Array.isArray(parsed) && parsed.length > 0) return parsed;
   return fallback;
 }
 
 function safeSave<T>(key: string, data: T[]): void {
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch {
-    // quota sécurisé
-  }
+  CamosCentralDbService.writeCollection(key, data);
 }
 
 export class CamosPrimatureService {
@@ -1445,7 +1439,35 @@ export class CamosPrimatureService {
   }
 
   /**
-   * Matrice 360° consolidant les KPIs de TOUS les modules SIGEA + Institutions accompagnées par CAMOS
+   * Agrégation directe ligne à ligne des registres réels SIGEA (sans aucune simulation externe)
+   */
+  static getLiveSigeaLineByLineAggregation() {
+    const dafSummary = DAFDataService.getAggregatedLolfSummary();
+    const examensSummary = ExamensDataService.getAggregatedSummary();
+    const biometrieSummary = CarteBiometriqueService.getStatistiquesControle();
+    const cantinesSummary = CantinesDataService.getAggregatedSummary();
+    const logistiqueSummary = LogistiqueDataService.getAggregatedSummary();
+    const mealLessons = CamosMealService.getLessons();
+    const syncStats = CamosCentralDbService.getSyncStats();
+
+    return {
+      generatedAtIso: new Date().toISOString(),
+      syncStats,
+      dafSummary,
+      examensSummary,
+      biometrieSummary,
+      cantinesSummary,
+      logistiqueSummary,
+      mealStats: {
+        total: mealLessons.length,
+        ministeresCount: mealLessons.filter((l) => l.volet === 'MINISTERES_ETAT').length,
+        ptfCount: mealLessons.filter((l) => l.volet === 'PARTENAIRES_PTF').length
+      }
+    };
+  }
+
+  /**
+   * Matrice 360° consolidant les KPIs réels de TOUS les modules SIGEA + Institutions accompagnées par CAMOS
    */
   static getAllModulesKpiMatrix(): CamosCrossModuleKpiRow[] {
     const obsSnap = CrossModuleAnalyticsService.getGlobalObservatorySnapshot();
@@ -1455,8 +1477,14 @@ export class CamosPrimatureService {
     const referralsCount = EsuReferralStorageService.getReferrals().length;
     const registryDocs = CentralDataRegistryService.getActivites().length;
 
+    // Agrégations réelles ligne à ligne des services SIGEA
+    const dafAgg = DAFDataService.getAggregatedLolfSummary();
+    const examAgg = ExamensDataService.getAggregatedSummary();
+    const bioAgg = CarteBiometriqueService.getStatistiquesControle();
+    const cantAgg = CantinesDataService.getAggregatedSummary();
+    const logAgg = LogistiqueDataService.getAggregatedSummary();
+
     const drh = sgKpis.find(k => k.codeDirection === 'DRH');
-    const daf = sgKpis.find(k => k.codeDirection === 'DAF');
     const dep = sgKpis.find(k => k.codeDirection === 'DEP');
 
     return [
@@ -1489,6 +1517,20 @@ export class CamosPrimatureService {
         commentaireCamos: `Cohérence inter-modules à ${obsSnap.tauxCoherenceInterModules}% ; ${registryDocs} enregistrements centraux certifiés.`
       },
       {
+        id: 'KPI-MOD-BIOMETRIE',
+        moduleId: 'CARTE_PROFESSIONNELLE_BIOMETRIQUE',
+        moduleNom: 'Contrôle Biométrique & Assiduité RH (CPB-MEN)',
+        niveauCible: 'MINISTERE_EPA',
+        acteurSource: 'DRH MEN & IGS (Registre Nominatif Live)',
+        indicateur: 'Enrôlement Certifié, Litiges & Économies Solde',
+        valeurActuelle: `${bioAgg.tauxCouvertureBiometriquePct}% certifiés · ${bioAgg.litigesAnomalies} litiges · ${(bioAgg.economieTotaleFcfa / 1000000).toFixed(1)} M récup.`,
+        ciblePsef: '100% enrôlés · 0 litige actif',
+        tauxAtteintePct: bioAgg.tauxCouvertureBiometriquePct,
+        tendance: bioAgg.litigesAnomalies > 0 ? 'STABLE' : 'HAUSSE',
+        statut: bioAgg.litigesAnomalies > 1 ? 'VIGILANCE' : 'OPTIMAL',
+        commentaireCamos: `Assiduité moyenne mesurée à ${bioAgg.assiduiteMoyenne}% sur ${bioAgg.total} dossiers contrôlés (${bioAgg.alertesNominatives.length} alertes nominatives).`
+      },
+      {
         id: 'KPI-MOD-DRH',
         moduleId: 'DRH',
         moduleNom: 'Ressources Humaines & MFPTE',
@@ -1505,16 +1547,30 @@ export class CamosPrimatureService {
       {
         id: 'KPI-MOD-DAF',
         moduleId: 'DAF',
-        moduleNom: 'Affaires Financières LOLF & FCSE',
+        moduleNom: 'Affaires Financières LOLF & Crédits Délégués',
         niveauCible: 'MINISTERE_EPA',
-        acteurSource: 'DAF MEN & DGB / DGTCP Finances',
-        indicateur: 'Exécution LOLF & Décentralisation Crédits',
-        valeurActuelle: `${daf ? daf.tauxExecutionGlobal : 82.4}% · 82.1% déconcentrés`,
-        ciblePsef: '>= 80% déconcentrés',
-        tauxAtteintePct: Math.round(daf ? daf.tauxExecutionGlobal : 82.4),
+        acteurSource: 'DAF MEN & DGB / DGTCP (Registres LOLF Live)',
+        indicateur: 'Exécution Pondérée LOLF & Justification Délégations',
+        valeurActuelle: `${dafAgg.tauxExecutionPonderePct}% engagé · ${dafAgg.tauxJustificationMoyenPct}% justifié`,
+        ciblePsef: '>= 85% exécuté · >= 95% justifié',
+        tauxAtteintePct: Math.round(dafAgg.tauxExecutionPonderePct),
         tendance: 'HAUSSE',
-        statut: 'OPTIMAL',
-        commentaireCamos: 'Règle des 80% de crédits décentralisés aux DREN/Communes respectée sur les comptes BCEAO.'
+        statut: dafAgg.lignesEnVigilance > 1 || dafAgg.delegationsAvecReservesOuAttente > 1 ? 'VIGILANCE' : 'OPTIMAL',
+        commentaireCamos: `${dafAgg.lignesCount} lignes LOLF (${(dafAgg.totalCreditsOuvertsFcfa / 1e9).toFixed(1)} Mds FCFA ouverts), ${dafAgg.mandatsPayes}/${dafAgg.mandatsCount} mandats payés, ${dafAgg.delegationsCount} délégations territoriales.`
+      },
+      {
+        id: 'KPI-MOD-EXAMENS',
+        moduleId: 'EXAMENS',
+        moduleNom: 'Examens Nationaux & Concours (DEC/OS)',
+        niveauCible: 'MINISTERE_EPA',
+        acteurSource: 'DEC/OS MEN (Registre Sessions & Jurys Live)',
+        indicateur: 'Admissibilité Pondérée BAC / BEPC / CEP',
+        valeurActuelle: `${examAgg.tauxAdmissibilitePonderePct}% (${examAgg.totalInscrits.toLocaleString('fr-FR')} inscrits · ${examAgg.totalCentres} centres)`,
+        ciblePsef: '>= 65% réussite pondérée',
+        tauxAtteintePct: Math.round(examAgg.tauxAdmissibilitePonderePct),
+        tendance: 'STABLE',
+        statut: examAgg.tauxAdmissibilitePonderePct >= 60 ? 'OPTIMAL' : 'VIGILANCE',
+        commentaireCamos: `${examAgg.sessions.length} sessions consolidées (~${examAgg.totalAdmisEstimes.toLocaleString('fr-FR')} admis estimés), ${examAgg.jurysClotures}/${examAgg.jurysTotal} jurys clôturés.`
       },
       {
         id: 'KPI-MOD-DEP',
@@ -1545,18 +1601,32 @@ export class CamosPrimatureService {
         commentaireCamos: 'Formule de péréquation ANFICT priorisant à 45% les communes à fort déficit de paillotes.'
       },
       {
+        id: 'KPI-MOD-CANTINES',
+        moduleId: 'CANTINES_NUTRITION',
+        moduleNom: 'Cantines & Nutrition Scolaire (DIES / PAM)',
+        niveauCible: 'VILLAGE_CGDES',
+        acteurSource: 'DIES MEN & PAM (Registre Vivres & Convois Live)',
+        indicateur: 'Rationnaires, Cantines Critiques & Stocks Vivres',
+        valeurActuelle: `${cantAgg.totalRationnaires.toLocaleString('fr-FR')} élèves · ${cantAgg.cantinesCritiques} critiques · ${(cantAgg.stockTotalKg / 1000).toFixed(1)} t`,
+        ciblePsef: '0 cantine en tension alimentaire',
+        tauxAtteintePct: cantAgg.totalCantines > 0 ? Math.round((cantAgg.cantinesPleinRegime / cantAgg.totalCantines) * 100) : 100,
+        tendance: cantAgg.cantinesCritiques > 0 ? 'BAISSE' : 'HAUSSE',
+        statut: cantAgg.cantinesCritiques > 0 ? 'VIGILANCE' : 'OPTIMAL',
+        commentaireCamos: `${cantAgg.totalFilles} filles nourries ; ${cantAgg.stocksSousSeuil} lots sous seuil d’alerte ; ${cantAgg.tonnageConvoisEnRoute} t en convoi actif.`
+      },
+      {
         id: 'KPI-MOD-LOG',
         moduleId: 'LOGISTIQUE',
-        moduleNom: 'Logistique Manuels, Tables-Bancs & Cantines',
+        moduleNom: 'Logistique Manuels, Tables-Bancs & Kits ESU',
         niveauCible: 'COMMUNE_ANFICT',
-        acteurSource: 'Direction Logistique & DREN',
-        indicateur: 'Acheminement Central → DREN → Écoles Villages',
-        valeurActuelle: '92.4% livraisons · 3 850 cantines',
-        ciblePsef: '98% rentrée J+15',
-        tauxAtteintePct: 92.4,
-        tendance: 'HAUSSE',
-        statut: 'OPTIMAL',
-        commentaireCamos: 'Goulots identifiés sur 2 corridors enclavés (Agadez Nord / Diffa Est) sous suivi D3.'
+        acteurSource: 'Direction Logistique DRFM & DREN (Registre Live)',
+        indicateur: 'Disponibilité Articles, Alertes & Expéditions',
+        valeurActuelle: `${logAgg.expeditionsLivrees}/${logAgg.totalExpeditions} livrés · ${logAgg.articlesCritiquesCount} alertes critiques`,
+        ciblePsef: '0 rupture critique · 100% livrés J+15',
+        tauxAtteintePct: Math.max(40, Math.round(((logAgg.totalArticlesReferences - logAgg.articlesCritiquesCount) / Math.max(1, logAgg.totalArticlesReferences)) * 100)),
+        tendance: logAgg.articlesCritiquesCount > 0 ? 'STABLE' : 'HAUSSE',
+        statut: logAgg.articlesCritiquesCount > 0 ? 'VIGILANCE' : 'OPTIMAL',
+        commentaireCamos: `Stock valorisé à ${(logAgg.valeurStockDisponibleFcfa / 1e6).toFixed(1)} M FCFA · ${logAgg.totalDemandes} réquisitions dont ${logAgg.demandesUrgenceEsu} urgence absolue ESU.`
       },
       {
         id: 'KPI-MOD-RESIL',

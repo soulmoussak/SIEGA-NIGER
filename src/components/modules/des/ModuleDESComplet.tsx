@@ -27,6 +27,10 @@ import {
   RapportPerformanceCycle,
   CycleEnseignement
 } from '../../../services/desDataService';
+import {
+  InstitutionalHeaderBanner,
+  INSTITUTIONAL_BUTTON_STYLES
+} from '../../common/InstitutionalHeaderBanner';
 
 interface ModuleDESCompletProps {
   currentUser: SIGEAUser;
@@ -226,134 +230,124 @@ export const ModuleDESComplet: React.FC<ModuleDESCompletProps> = ({
       )}
 
       {/* HEADER OFFICIEL */}
-      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-2 text-blue-200 text-xs font-semibold tracking-wider uppercase mb-1">
-              <span className="bg-blue-950/60 px-2.5 py-0.5 rounded-full border border-blue-400/30">
-                RÉPUBLIQUE DU NIGER • MEN
-              </span>
-              <span>Décret N° 2021-349/PRN/MEN Art. 14-15 • Homologation INDRAP</span>
-            </div>
-            <h1 className="text-2xl lg:text-3xl font-extrabold flex items-center gap-3">
-              <GraduationCap className="w-8 h-8 text-amber-300" />
-              Direction de l'Enseignement et de la Scolarité (DES)
-            </h1>
-            <p className="text-blue-100 text-sm mt-1 max-w-2xl">
-              Pilotage des curricula nationaux, suivi du calendrier scolaire officiel (respect des 900 heures réglementaires annuelles) et collecte des rapports de performance académique par cycle d'enseignement.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+      <InstitutionalHeaderBanner
+        icon={GraduationCap}
+        headingAs="h1"
+        kickerSegments={[
+          'République du Niger · MEN',
+          'Décret N° 2021-349/PRN/MEN Art. 14-15'
+        ]}
+        kickerHighlight="Homologation INDRAP"
+        title="Direction de l'Enseignement et de la Scolarité (DES)"
+        description="Pilotage des curricula nationaux, suivi du calendrier scolaire officiel (respect des 900 heures réglementaires annuelles) et collecte des rapports de performance académique par cycle d'enseignement."
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => setShowFormulairePerformance(true)}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg border border-emerald-300/30 flex items-center space-x-2 transition cursor-pointer"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroHighlight}
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 text-[#15803D]" />
               <span>Saisir Rapport Performance</span>
             </button>
             <button
+              type="button"
               onClick={() => setShowCurriculumModal(true)}
-              className="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition cursor-pointer flex items-center space-x-2"
+              className={INSTITUTIONAL_BUTTON_STYLES.heroSecondary}
             >
-              <BookOpen className="w-4 h-4" />
+              <BookOpen className="w-3.5 h-3.5 text-emerald-200" />
               <span>Homologuer Curriculum</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* BAROMÈTRE SYNTHÉTIQUE DES */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-5 border-t border-blue-800/60">
-          <div className="bg-blue-950/40 rounded-xl p-3 border border-blue-700/40">
-            <span className="text-xs text-blue-300 block">Curricula Homologués</span>
-            <span className="text-xl font-black text-white">{statistiques.totalCurriculaHomologues}</span>
-            <span className="text-[11px] text-blue-200 block mt-0.5">{statistiques.curriculaAPCDeployes} déployés APC</span>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 tabular-nums">
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Curricula Homologués</span>
+            <span className="text-base sm:text-lg font-black text-white">{statistiques.totalCurriculaHomologues}</span>
+            <span className="text-[11px] text-emerald-200 block">{statistiques.curriculaAPCDeployes} déployés APC</span>
           </div>
-          <div className="bg-blue-950/40 rounded-xl p-3 border border-blue-700/40">
-            <span className="text-xs text-blue-300 block">Temps Moyen Réalisé</span>
-            <span className="text-xl font-black text-amber-300">{statistiques.moyenneNationaleHeuresEffectives}h</span>
-            <span className="text-[11px] text-blue-200 block mt-0.5">{statistiques.pourcentageObjectif900h}% de la norme 900h</span>
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Temps Moyen Réalisé</span>
+            <span className="text-base sm:text-lg font-black text-amber-200">{statistiques.moyenneNationaleHeuresEffectives}h</span>
+            <span className="text-[11px] text-emerald-200 block">{statistiques.pourcentageObjectif900h}% de la norme 900h</span>
           </div>
-          <div className="bg-blue-950/40 rounded-xl p-3 border border-blue-700/40">
-            <span className="text-xs text-blue-300 block">Régions Conformes 900h</span>
-            <span className="text-xl font-black text-emerald-300">{statistiques.regionsConformes900h} / 8</span>
-            <span className="text-[11px] text-blue-200 block mt-0.5">{statistiques.regionsCritiques} en déficit</span>
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Régions Conformes 900h</span>
+            <span className="text-base sm:text-lg font-black text-emerald-300">{statistiques.regionsConformes900h} / 8</span>
+            <span className="text-[11px] text-emerald-200 block">{statistiques.regionsCritiques} en déficit</span>
           </div>
-          <div className="bg-blue-950/40 rounded-xl p-3 border border-blue-700/40">
-            <span className="text-xs text-blue-300 block">Rapports Enregistrés</span>
-            <span className="text-xl font-black text-white">{statistiques.totalRapportsPerformance}</span>
-            <span className="text-[11px] text-blue-200 block mt-0.5">par cycle & circo</span>
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Rapports Enregistrés</span>
+            <span className="text-base sm:text-lg font-black text-white">{statistiques.totalRapportsPerformance}</span>
+            <span className="text-[11px] text-emerald-200 block">par cycle &amp; circo</span>
           </div>
-          <div className="bg-blue-950/40 rounded-xl p-3 border border-blue-700/40">
-            <span className="text-xs text-blue-300 block">Taux de Réussite Moyen</span>
-            <span className="text-xl font-black text-emerald-300">{statistiques.moyenneNationaleTauxReussite}%</span>
-            <span className="text-[11px] text-blue-200 block mt-0.5">tous cycles confondus</span>
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Taux de Réussite Moyen</span>
+            <span className="text-base sm:text-lg font-black text-emerald-300">{statistiques.moyenneNationaleTauxReussite}%</span>
+            <span className="text-[11px] text-emerald-200 block">tous cycles confondus</span>
           </div>
-          <div className="bg-blue-950/40 rounded-xl p-3 border border-blue-700/40">
-            <span className="text-xs text-blue-300 block">Élèves Évalués</span>
-            <span className="text-xl font-black text-cyan-300">{statistiques.totalElevesEvalues.toLocaleString()}</span>
-            <span className="text-[11px] text-blue-200 block mt-0.5">{statistiques.totalFillesEvaluees.toLocaleString()} filles</span>
+          <div className="bg-black/20 rounded-xl p-2.5 border border-white/10">
+            <span className="text-[11px] font-medium text-emerald-100 block">Élèves Évalués</span>
+            <span className="text-base sm:text-lg font-black text-white">{statistiques.totalElevesEvalues.toLocaleString('fr-FR')}</span>
+            <span className="text-[11px] text-emerald-200 block">{statistiques.totalFillesEvaluees.toLocaleString('fr-FR')} filles</span>
           </div>
         </div>
-      </div>
+      </InstitutionalHeaderBanner>
 
       {/* NAVIGATION PAR ONGLETS */}
-      <div className="flex flex-wrap border-b border-gray-200 bg-white rounded-t-xl px-4 py-1.5 gap-y-1 shadow-sm ">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 rounded-xl p-1.5 border border-[#E2E8F0] dark:border-slate-700 shadow-2xs">
         <button
+          type="button"
           onClick={() => setActiveTab('CURRICULA')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`px-3 py-2 rounded-lg font-bold text-xs whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
             activeTab === 'CURRICULA'
-              ? 'border-blue-600 text-blue-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span>1. Curricula Nationaux & Réformes APC</span>
-          <span className="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
-            {curricula.length}
-          </span>
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>1. Curricula &amp; Réformes APC ({curricula.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('CALENDRIER')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`px-3 py-2 rounded-lg font-bold text-xs whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
             activeTab === 'CALENDRIER'
-              ? 'border-blue-600 text-blue-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <Calendar className="w-4 h-4" />
-          <span>2. Calendrier Scolaire & Suivi des 900 Heures</span>
-          <span className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
-            900h
-          </span>
+          <Calendar className="w-3.5 h-3.5" />
+          <span>2. Calendrier &amp; 900 Heures</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('PERFORMANCES')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`px-3 py-2 rounded-lg font-bold text-xs whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
             activeTab === 'PERFORMANCES'
-              ? 'border-blue-600 text-blue-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <BarChart3 className="w-4 h-4" />
-          <span>3. Rapports de Performance par Cycle</span>
-          <span className="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1.5">
-            {rapportsPerformance.length}
-          </span>
+          <BarChart3 className="w-3.5 h-3.5" />
+          <span>3. Rapports Performance ({rapportsPerformance.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('SYNTHESE')}
-          className={`py-3 px-4 font-semibold text-sm border-b-2 whitespace-nowrap flex items-center space-x-2 transition ${
+          className={`px-3 py-2 rounded-lg font-bold text-xs whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
             activeTab === 'SYNTHESE'
-              ? 'border-blue-600 text-blue-700 font-bold'
-              : 'border-transparent text-gray-500 hover:text-gray-800'
+              ? 'bg-[#064E3B] text-white shadow-xs'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-[#ECFDF5] hover:text-[#064E3B]'
           }`}
         >
-          <TrendingUp className="w-4 h-4" />
-          <span>4. Synthèse & Rapport Annuel 360</span>
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>4. Synthèse &amp; Rapport Annuel 360</span>
         </button>
       </div>
 
